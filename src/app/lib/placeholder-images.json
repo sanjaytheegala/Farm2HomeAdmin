@@ -12,6 +12,30 @@
       "description": "A portrait of a modern consumer",
       "imageUrl": "https://picsum.photos/seed/consumer1/100/100",
       "imageHint": "person portrait"
+    },
+    {
+      "id": "crop-corn",
+      "description": "A field of golden corn",
+      "imageUrl": "https://picsum.photos/seed/corn/600/400",
+      "imageHint": "corn field"
+    },
+    {
+      "id": "crop-wheat",
+      "description": "Wheat swaying in the wind",
+      "imageUrl": "https://picsum.photos/seed/wheat/600/400",
+      "imageHint": "wheat agriculture"
+    },
+    {
+      "id": "tractor",
+      "description": "A modern agricultural tractor",
+      "imageUrl": "https://picsum.photos/seed/tractor/600/400",
+      "imageHint": "tractor farming"
+    },
+    {
+      "id": "tools",
+      "description": "Farming hand tools",
+      "imageUrl": "https://picsum.photos/seed/tools/600/400",
+      "imageHint": "farming tools"
     }
   ]
 }

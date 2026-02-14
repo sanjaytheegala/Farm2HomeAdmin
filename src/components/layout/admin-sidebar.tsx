@@ -2,6 +2,8 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import {
   LayoutDashboard,
   Users,
@@ -31,27 +33,26 @@ const navItems = [
     title: "Dashboard",
     icon: LayoutDashboard,
     url: "/",
-    isActive: true,
   },
   {
     title: "Manage Users",
     icon: Users,
-    url: "#",
+    url: "/users",
   },
   {
     title: "Manage Crops",
     icon: Sprout,
-    url: "#",
+    url: "/crops",
   },
   {
     title: "Equipment Rentals",
     icon: Truck,
-    url: "#",
+    url: "/rentals",
   },
   {
     title: "Orders",
     icon: ShoppingCart,
-    url: "#",
+    url: "/orders",
   },
 ]
 
@@ -69,15 +70,17 @@ const secondaryNavItems = [
 ]
 
 export function AdminSidebar() {
+  const pathname = usePathname()
+
   return (
     <Sidebar collapsible="icon" className="border-r">
       <SidebarHeader className="h-16 flex items-center px-4 border-b">
-        <div className="flex items-center gap-2 font-headline font-bold text-primary">
+        <Link href="/" className="flex items-center gap-2 font-headline font-bold text-primary">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Leaf className="h-5 w-5" />
           </div>
           <span className="truncate group-data-[collapsible=icon]:hidden">Farm2Home</span>
-        </div>
+        </Link>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -88,13 +91,13 @@ export function AdminSidebar() {
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
-                    isActive={item.isActive}
+                    isActive={pathname === item.url}
                     tooltip={item.title}
                   >
-                    <a href={item.url}>
+                    <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -109,10 +112,10 @@ export function AdminSidebar() {
               {secondaryNavItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild size="sm" tooltip={item.title}>
-                    <a href={item.url}>
+                    <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
