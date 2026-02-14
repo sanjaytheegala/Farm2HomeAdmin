@@ -1,0 +1,17 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "farmer-avatar",
+      "description": "A portrait of a happy farmer in a field",
+      "imageUrl": "https://picsum.photos/seed/farmer1/100/100",
+      "imageHint": "farmer agriculture"
+    },
+    {
+      "id": "consumer-avatar",
+      "description": "A portrait of a modern consumer",
+      "imageUrl": "https://picsum.photos/seed/consumer1/100/100",
+      "imageHint": "person portrait"
+    }
+  ]
+}
