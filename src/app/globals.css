@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -84,5 +85,8 @@
   }
   .glass-effect {
     @apply bg-background/80 backdrop-blur-md border-white/20;
+  }
+  .font-cursive {
+    font-family: 'Dancing Script', cursive;
   }
 }

@@ -75,8 +75,8 @@ export function AdminSidebar() {
     <Sidebar collapsible="icon" className="border-r shadow-none z-40 bg-sidebar">
       <SidebarHeader className="h-16 flex items-center px-4 border-b">
         <Link href="/" className="flex items-center gap-3 font-semibold text-foreground">
-          <span className="truncate group-data-[collapsible=icon]:hidden text-lg tracking-tight">
-            Farm2Home <span className="text-muted-foreground font-normal">Console</span>
+          <span className="truncate group-data-[collapsible=icon]:hidden text-2xl tracking-tight font-cursive text-primary">
+            Farm2Home Console
           </span>
         </Link>
       </SidebarHeader>
