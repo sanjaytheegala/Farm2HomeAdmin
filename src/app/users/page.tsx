@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -8,7 +7,23 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { MoreVertical, UserPlus, Users as UsersIcon, Tractor, ShoppingBasket } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select"
+import { 
+  UserPlus, 
+  Tractor, 
+  ShoppingBasket, 
+  Search, 
+  Eye, 
+  Pencil,
+  Filter
+} from "lucide-react"
 
 const users = [
   { id: 1, name: "John Doe", email: "john@example.com", role: "Farmer", status: "Active", avatar: "https://picsum.photos/seed/farmer1/100/100" },
@@ -20,8 +35,18 @@ const users = [
 ]
 
 export default function UsersPage() {
-  const farmers = users.filter(user => user.role === "Farmer")
-  const consumers = users.filter(user => user.role === "Consumer")
+  const [searchTerm, setSearchTerm] = useState("")
+  const [statusFilter, setStatusFilter] = useState("all")
+
+  const filteredUsers = users.filter(user => {
+    const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                          user.email.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesStatus = statusFilter === "all" || user.status.toLowerCase() === statusFilter.toLowerCase()
+    return matchesSearch && matchesStatus
+  })
+
+  const farmers = filteredUsers.filter(user => user.role === "Farmer")
+  const consumers = filteredUsers.filter(user => user.role === "Consumer")
 
   const UserTable = ({ data }: { data: typeof users }) => (
     <Table>
@@ -31,7 +56,7 @@ export default function UsersPage() {
           <TableHead>Name</TableHead>
           <TableHead>Email</TableHead>
           <TableHead>Status</TableHead>
-          <TableHead className="text-right">Action</TableHead>
+          <TableHead className="text-right">Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -51,19 +76,31 @@ export default function UsersPage() {
               </Badge>
             </TableCell>
             <TableCell className="text-right">
-              <Button variant="ghost" size="icon">
-                <MoreVertical className="h-4 w-4" />
-              </Button>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" size="icon" className="h-8 w-8">
+                  <Eye className="h-4 w-4" />
+                </Button>
+                <Button variant="outline" size="icon" className="h-8 w-8">
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </div>
             </TableCell>
           </TableRow>
         ))}
+        {data.length === 0 && (
+          <TableRow>
+            <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
+              No users found.
+            </TableCell>
+          </TableRow>
+        )}
       </TableBody>
     </Table>
   )
 
   return (
     <main className="flex-1 space-y-8 p-4 pt-6 sm:p-6 lg:p-8">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h2 className="text-3xl font-headline font-bold tracking-tight text-primary">User Management</h2>
           <p className="text-muted-foreground">Oversee and manage the community of farmers and consumers.</p>
@@ -73,13 +110,38 @@ export default function UsersPage() {
         </Button>
       </div>
 
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input 
+            placeholder="Search by name or email..." 
+            className="pl-9"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <div className="flex items-center gap-2">
+          <Filter className="h-4 w-4 text-muted-foreground" />
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-[150px]">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
       <Tabs defaultValue="farmers" className="space-y-4">
         <TabsList className="grid w-full max-w-md grid-cols-2">
           <TabsTrigger value="farmers" className="gap-2">
-            <Tractor className="h-4 w-4" /> Farmers
+            <Tractor className="h-4 w-4" /> Farmers ({farmers.length})
           </TabsTrigger>
           <TabsTrigger value="consumers" className="gap-2">
-            <ShoppingBasket className="h-4 w-4" /> Consumers
+            <ShoppingBasket className="h-4 w-4" /> Consumers ({consumers.length})
           </TabsTrigger>
         </TabsList>
 
