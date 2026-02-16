@@ -58,20 +58,25 @@ export function StatsCards() {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat) => (
-        <Card key={stat.title} className="shadow-none border-border bg-card">
+        <Card 
+          key={stat.title} 
+          className="shadow-sm border-primary/10 bg-gradient-to-br from-primary/[0.03] to-background hover:shadow-md transition-all duration-300"
+        >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {stat.title}
             </CardTitle>
-            <stat.icon className="h-4 w-4 text-muted-foreground/50" />
+            <div className="p-1.5 rounded-full bg-primary/5">
+              <stat.icon className="h-3.5 w-3.5 text-primary/60" />
+            </div>
           </CardHeader>
           <CardContent>
             {stat.isLoading ? (
               <Loader2 className="h-6 w-6 animate-spin text-primary/30" />
             ) : (
-              <div className="text-2xl font-bold tracking-tight">{stat.value.toLocaleString()}</div>
+              <div className="text-2xl font-bold tracking-tight text-foreground">{stat.value.toLocaleString()}</div>
             )}
-            <p className="text-[10px] text-muted-foreground mt-1">Real-time database count</p>
+            <p className="text-[10px] text-muted-foreground mt-1 font-medium">Real-time database count</p>
           </CardContent>
         </Card>
       ))}
