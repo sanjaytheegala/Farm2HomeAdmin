@@ -3,6 +3,7 @@ import './globals.css';
 import { AdminHeader } from "@/components/layout/admin-header"
 import { AdminSidebar } from "@/components/layout/admin-sidebar"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { Footer } from "@/components/layout/footer"
 
 export const metadata: Metadata = {
   title: 'Farm2Home Admin Panel',
@@ -30,9 +31,7 @@ export default function RootLayout({
               <div className="flex-1 animate-in fade-in slide-in-from-bottom-2 duration-500 ease-out">
                 {children}
               </div>
-              <footer className="border-t bg-muted/20 p-6 text-center text-xs text-muted-foreground">
-                © {new Date().getFullYear()} Farm2Home Agriculture Platform Admin. Built with sustainability in mind.
-              </footer>
+              <Footer />
             </SidebarInset>
           </div>
         </SidebarProvider>
