@@ -53,7 +53,7 @@ export default function LoginPage() {
 
   if (isUserLoading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-[#f0f2f5]">
+      <div className="flex h-screen w-full items-center justify-center bg-[#f8fafc]">
         <Loader2 className="h-10 w-10 animate-spin text-[#4c1d95]" />
       </div>
     )
@@ -61,7 +61,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] p-4 font-body">
-      <Card className="w-full max-w-[400px] bg-gradient-to-b from-[#8b5cf6] to-[#4c1d95] border-none shadow-2xl rounded-[2rem] overflow-hidden py-8 animate-in fade-in zoom-in-95 duration-500">
+      <Card className="w-full max-w-[380px] bg-gradient-to-b from-[#8b5cf6] to-[#4c1d95] border-none shadow-2xl rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none overflow-hidden py-10 animate-in fade-in zoom-in-95 duration-500">
         <CardContent className="px-10">
           {error && (
             <Alert variant="destructive" className="mb-6 py-2.5 px-4 border-none bg-white/20 text-white rounded-xl flex items-center gap-3">
@@ -85,7 +85,7 @@ export default function LoginPage() {
                 required 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-12 bg-white/10 border-white/20 text-white placeholder:text-white/30 focus-visible:ring-white/40 focus-visible:border-white/50 rounded-xl transition-all duration-300"
+                className="h-12 bg-white/10 border-white/20 text-white placeholder:text-white/30 focus-visible:ring-white/40 focus-visible:border-white/50 rounded-none rounded-tr-xl rounded-bl-xl transition-all duration-300"
               />
             </div>
             
@@ -103,13 +103,13 @@ export default function LoginPage() {
                 required 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-12 bg-white/10 border-white/20 text-white placeholder:text-white/30 focus-visible:ring-white/40 focus-visible:border-white/50 rounded-xl transition-all duration-300"
+                className="h-12 bg-white/10 border-white/20 text-white placeholder:text-white/30 focus-visible:ring-white/40 focus-visible:border-white/50 rounded-none rounded-tr-xl rounded-bl-xl transition-all duration-300"
               />
             </div>
 
             <Button 
               type="submit" 
-              className="w-full bg-white hover:bg-white/90 text-[#4c1d95] h-12 rounded-xl font-bold text-[12px] uppercase tracking-wider transition-all duration-300 mt-4 shadow-lg active:scale-[0.98]" 
+              className="w-full bg-white hover:bg-white/90 text-[#4c1d95] h-12 rounded-none rounded-tr-xl rounded-bl-xl font-bold text-[12px] uppercase tracking-wider transition-all duration-300 mt-4 shadow-lg active:scale-[0.98]" 
               disabled={isSubmitting}
             >
               {isSubmitting ? (
