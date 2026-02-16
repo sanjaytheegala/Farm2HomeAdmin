@@ -1,0 +1,494 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user within the Farm2Home platform, including farmers, consumers, and administrators. This entity stores core user details and their assigned role.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The primary email address of the user, used for communication and login (handled by external auth system).",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user within the platform (e.g., 'farmer', 'consumer', 'admin')."
+        },
+        "addressLine1": {
+          "type": "string",
+          "description": "The first line of the user's primary address."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city component of the user's address."
+        },
+        "state": {
+          "type": "string",
+          "description": "The state or province component of the user's address."
+        },
+        "zipCode": {
+          "type": "string",
+          "description": "The postal or zip code component of the user's address."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user account was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user account was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "role",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a crop or other agricultural product available for purchase on the Farm2Home platform. Products are offered by farmers.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Product entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the product (e.g., 'Organic Carrots', 'Fresh Tomatoes')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the product."
+        },
+        "pricePerUnit": {
+          "type": "number",
+          "description": "The price of one unit of the product."
+        },
+        "unit": {
+          "type": "string",
+          "description": "The unit of measurement for the product (e.g., 'kg', 'piece', 'dozen', 'bushel')."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to an image of the product.",
+          "format": "uri"
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the product (e.g., 'vegetable', 'fruit', 'grain', 'dairy')."
+        },
+        "status": {
+          "type": "string",
+          "description": "The availability status of the product (e.g., 'active', 'inactive', 'seasonal', 'out-of-stock')."
+        },
+        "farmerId": {
+          "type": "string",
+          "description": "Reference to the User who is the farmer offering this product. (Relationship: User 1:N Product)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the product was added.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the product details were last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "pricePerUnit",
+        "unit",
+        "category",
+        "status",
+        "farmerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents a customer's purchase order for products from a farmer(s). This entity tracks the overall transaction details.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Order entity."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to the User who placed the order (customer). (Relationship: User 1:N Order)"
+        },
+        "farmerId": {
+          "type": "string",
+          "description": "Reference to the User who is fulfilling the order (farmer). (Relationship: User 1:N Order)"
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "The date and time when the order was placed.",
+          "format": "date-time"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The total monetary amount of the order, including all items and any fees."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the order (e.g., 'Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled')."
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "description": "The full delivery address for the order."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "description": "The payment status of the order (e.g., 'Paid', 'Pending', 'Refunded')."
+        },
+        "orderItemIds": {
+          "type": "array",
+          "description": "References to the OrderItem entities associated with this order. (Relationship: Order N:N Product via OrderItem)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the order record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the order record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "customerId",
+        "farmerId",
+        "orderDate",
+        "totalAmount",
+        "status",
+        "deliveryAddress",
+        "paymentStatus",
+        "orderItemIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrderItem",
+      "type": "object",
+      "description": "Represents a single product item within a specific order, detailing quantity and price at the time of purchase.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the OrderItem entity."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to the Order this item belongs to. (Relationship: Order 1:N OrderItem)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to the Product being purchased. (Relationship: Product 1:N OrderItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the product ordered."
+        },
+        "priceAtPurchase": {
+          "type": "number",
+          "description": "The price of a single unit of the product at the time the order was placed."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the order item record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the order item record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "productId",
+        "quantity",
+        "priceAtPurchase",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Equipment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Equipment",
+      "type": "object",
+      "description": "Represents an agricultural equipment piece available for rental on the Farm2Home platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Equipment entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the equipment (e.g., 'Tractor', 'Rotary Tiller')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the equipment, including specifications."
+        },
+        "rentalRatePerDay": {
+          "type": "number",
+          "description": "The daily rental rate for the equipment."
+        },
+        "availabilityStatus": {
+          "type": "string",
+          "description": "The current availability status of the equipment (e.g., 'Available', 'Rented', 'Under Maintenance')."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Reference to the User who owns and offers this equipment for rental. (Relationship: User 1:N Equipment)"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to an image of the equipment.",
+          "format": "uri"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the equipment record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the equipment record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "rentalRatePerDay",
+        "availabilityStatus",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EquipmentRental": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "EquipmentRental",
+      "type": "object",
+      "description": "Records an instance of a user renting a piece of equipment, including rental period and cost.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the EquipmentRental entity."
+        },
+        "equipmentId": {
+          "type": "string",
+          "description": "Reference to the Equipment being rented. (Relationship: Equipment 1:N EquipmentRental)"
+        },
+        "renterId": {
+          "type": "string",
+          "description": "Reference to the User who is renting the equipment. (Relationship: User 1:N EquipmentRental)"
+        },
+        "rentalStartDate": {
+          "type": "string",
+          "description": "The date and time when the equipment rental period begins.",
+          "format": "date-time"
+        },
+        "rentalEndDate": {
+          "type": "string",
+          "description": "The date and time when the equipment rental period ends.",
+          "format": "date-time"
+        },
+        "totalCost": {
+          "type": "number",
+          "description": "The total cost for the entire rental period."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the rental (e.g., 'Booked', 'Active', 'Completed', 'Cancelled')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the rental record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the rental record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "equipmentId",
+        "renterId",
+        "rentalStartDate",
+        "rentalEndDate",
+        "totalCost",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles, including their general information and assigned role (farmer, consumer, admin). Access is path-based for personal data. Admins have read/write access to all users. Users can only read/update their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, matching Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Contains products offered by farmers. Includes 'farmerId' for ownership and 'status' for availability. Consumers can list active products, farmers can manage their own, and admins can manage all. Supports querying for 'active' products or by 'farmerId'.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique ID of the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores customer purchase orders. Includes 'customerId' and 'farmerId' for direct authorization. Customers can view their own orders, farmers can view orders they fulfill, and admins can view all orders. Supports querying by 'customerId' or 'farmerId'.",
+          "params": [
+            {
+              "name": "orderId",
+              "description": "The unique ID of the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/orders/{orderId}/orderItems/{orderItemId}",
+        "definition": {
+          "entityName": "OrderItem",
+          "schema": {
+            "$ref": "#/backend/entities/OrderItem"
+          },
+          "description": "Details individual items within a specific order. Includes denormalized 'customerId' and 'farmerId' from the parent order for authorization independence. Access is granted if the current user is the customer or the fulfilling farmer of the parent order, or an admin.",
+          "params": [
+            {
+              "name": "orderId",
+              "description": "The unique ID of the parent order."
+            },
+            {
+              "name": "orderItemId",
+              "description": "The unique ID of the order item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/equipment/{equipmentId}",
+        "definition": {
+          "entityName": "Equipment",
+          "schema": {
+            "$ref": "#/backend/entities/Equipment"
+          },
+          "description": "Contains agricultural equipment available for rental. Includes 'ownerId' for ownership and 'availabilityStatus' for rental status. Equipment owners manage their own equipment, others can view available equipment, and admins can manage all.",
+          "params": [
+            {
+              "name": "equipmentId",
+              "description": "The unique ID of the equipment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/equipmentRentals/{rentalId}",
+        "definition": {
+          "entityName": "EquipmentRental",
+          "schema": {
+            "$ref": "#/backend/entities/EquipmentRental"
+          },
+          "description": "Records instances of equipment rentals. Includes 'renterId' and denormalized 'equipmentOwnerId' (from the Equipment entity) for authorization independence. Renters view their own rentals, equipment owners view rentals for their equipment, and admins view all.",
+          "params": [
+            {
+              "name": "rentalId",
+              "description": "The unique ID of the equipment rental record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{uid}",
+        "definition": {
+          "entityName": "AdminRole",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "A dedicated collection for explicit administrator roles (DBAC - existence over content). A document exists here if the UID belongs to an administrator. Used for robust and efficient admin authorization checks across the application without relying on the User document's 'role' field.",
+          "params": [
+            {
+              "name": "uid",
+              "description": "The Firebase Authentication UID of the administrator."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to be secure, scalable, and debuggable, strictly adhering to the core design principles and strategy mandates. \n\n**Authorization Independence via Denormalization:**\n- For `OrderItem` documents, the `customerId` and `farmerId` from their parent `Order` document will be denormalized and stored directly within each `OrderItem` document. This allows security rules to evaluate access to individual order items (e.g., \"Can this customer view this item?\" or \"Can this farmer view this item?\") without requiring a `get()` call to the parent `Order` document. This is crucial for atomic operations and simplifying rules.\n- For `EquipmentRental` documents, the `ownerId` of the associated `Equipment` will be denormalized as `equipmentOwnerId` within each `EquipmentRental` document. This enables security rules to determine if the equipment owner can view a specific rental without performing a `get()` call to the `Equipment` document.\n- All top-level collections (`/users`, `/products`, `/orders`, `/equipment`, `/equipmentRentals`) inherently support authorization independence as their primary owner/related IDs (e.g., `id`, `farmerId`, `customerId`, `ownerId`, `renterId`) are present within the document itself or as part of the path.\n\n**QAP (Rules are not Filters) Support:**\n- **Structural Segregation and Explicit Ownership/Relationship:**\n    - `/users/{userId}`: Allows path-based ownership. Admins can list all users. Individual users can only read/update their own profile. For example, `match /users/{userId} { allow read, update: if request.auth.uid == userId; allow list: if isAdmin(); }`.\n    - `/products/{productId}`: Products are globally discoverable but include `farmerId`. Consumers can list active products (`status == 'active'`). Farmers can list/manage their own products (`farmerId == request.auth.uid`). Admins can list/manage all products. This allows `list` queries by `status` for consumers and `farmerId` for farmers, adhering to QAP.\n    - `/orders/{orderId}`: Orders are top-level and include `customerId` and `farmerId`. Customers can list/view their own orders. Farmers can list/view orders where they are the fulfilling farmer. Admins can list/view all orders. This supports `list` queries by `customerId` or `farmerId`.\n    - `/equipment/{equipmentId}`: Equipment is globally discoverable but includes `ownerId` and `availabilityStatus`. Potential renters can list available equipment. Owners can list/manage their own equipment. Admins can list/manage all equipment. This supports `list` queries by `availabilityStatus` for public and `ownerId` for owners.\n    - `/equipmentRentals/{rentalId}`: Equipment rentals include `renterId` and denormalized `equipmentOwnerId`. Renters can list/view their own rentals. Equipment owners can list/view rentals for their equipment. Admins can list/view all rentals. This supports `list` queries by `renterId` or `equipmentOwnerId`.\n    - `/roles_admin/{uid}`: This dedicated collection uses \"Existence over Content\" for admin roles. Rules can simply check `exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid))` for efficient and clear admin authorization across any collection, enabling QAPs for admin `list` operations without complex data filtering.\n\n**Clarity of Intent (Debuggability):**\n- Consistent naming conventions (e.g., `userId`, `farmerId`, `ownerId`).\n- Explicit state fields (`status`, `availabilityStatus`, `paymentStatus`) simplify rule logic and reduce ambiguity.\n- Structural segregation ensures that each collection largely contains documents with a homogeneous security posture, making rules concise and easy to understand.\n\n**DBAC (No Custom Claims):**\n- Roles are managed via the `/roles_admin/{uid}` collection for high-privilege access and the `User.role` field for display/application-level roles. This ensures authorization relies solely on `request.auth.uid` and database content.\n\nThis structure provides clear separation of concerns, denormalized authorization context for subcollections, and dedicated role collections, making it robust for security rules and efficient for queries, especially for an admin dashboard requiring broad data access while maintaining user-specific data privacy."
+  }
+}
