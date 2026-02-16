@@ -47,33 +47,34 @@ export default function LoginPage() {
     setIsSubmitting(true)
     initiateEmailSignIn(auth, email, password)
     
+    // Reset submitting state after a timeout if login hasn't redirected
     setTimeout(() => setIsSubmitting(false), 2000)
   }
 
   if (isUserLoading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      <div className="flex h-screen w-full items-center justify-center bg-[#f0f2f5]">
+        <Loader2 className="h-10 w-10 animate-spin text-[#4c1d95]" />
       </div>
     )
   }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#f0f2f5] p-4 font-body">
-      <Card className="w-full max-w-[400px] bg-gradient-to-t from-[#4c1d95] to-[#8b5cf6] border-none shadow-2xl rounded-3xl overflow-hidden py-14 animate-in fade-in zoom-in-95 duration-500">
-        <CardContent className="px-10">
+      <Card className="w-full max-w-[420px] bg-gradient-to-t from-[#4c1d95] to-[#8b5cf6] border-none shadow-2xl rounded-[2.5rem] overflow-hidden py-12 animate-in fade-in zoom-in-95 duration-500">
+        <CardContent className="px-12 pt-4">
           {error && (
-            <Alert variant="destructive" className="mb-6 py-2 px-3 border-none bg-white/20 text-white rounded-xl flex items-center gap-2">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription className="text-xs font-semibold">{error}</AlertDescription>
+            <Alert variant="destructive" className="mb-6 py-3 px-4 border-none bg-white/20 text-white rounded-2xl flex items-center gap-3">
+              <AlertCircle className="h-5 w-5 shrink-0" />
+              <AlertDescription className="text-xs font-semibold leading-tight">{error}</AlertDescription>
             </Alert>
           )}
           
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-2">
+          <form onSubmit={handleSubmit} className="space-y-8">
+            <div className="space-y-3">
               <Label 
                 htmlFor="email" 
-                className="text-[11px] font-bold text-white/90 uppercase tracking-widest block ml-1"
+                className="text-[12px] font-extrabold text-white/95 uppercase tracking-[0.15em] ml-1"
               >
                 Email
               </Label>
@@ -84,14 +85,14 @@ export default function LoginPage() {
                 required 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-12 bg-white/10 border-white/20 text-white placeholder:text-white/40 focus-visible:ring-white/30 focus-visible:border-white/50 rounded-xl transition-all duration-300"
+                className="h-14 bg-white/10 border-white/30 text-white placeholder:text-white/40 focus-visible:ring-white/40 focus-visible:border-white/60 rounded-2xl transition-all duration-300"
               />
             </div>
             
-            <div className="space-y-2">
+            <div className="space-y-3">
               <Label 
                 htmlFor="password" 
-                className="text-[11px] font-bold text-white/90 uppercase tracking-widest block ml-1"
+                className="text-[12px] font-extrabold text-white/95 uppercase tracking-[0.15em] ml-1"
               >
                 Password
               </Label>
@@ -102,18 +103,18 @@ export default function LoginPage() {
                 required 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-12 bg-white/10 border-white/20 text-white placeholder:text-white/40 focus-visible:ring-white/30 focus-visible:border-white/50 rounded-xl transition-all duration-300"
+                className="h-14 bg-white/10 border-white/30 text-white placeholder:text-white/40 focus-visible:ring-white/40 focus-visible:border-white/60 rounded-2xl transition-all duration-300"
               />
             </div>
 
             <Button 
               type="submit" 
-              className="w-full bg-white hover:bg-white/90 text-[#4c1d95] h-12 rounded-xl font-bold text-sm transition-all duration-300 mt-4 active:scale-[0.98]" 
+              className="w-full bg-white hover:bg-white/90 text-[#4c1d95] h-14 rounded-2xl font-black text-[13px] uppercase tracking-widest transition-all duration-300 mt-6 shadow-xl active:scale-[0.97]" 
               disabled={isSubmitting}
             >
               {isSubmitting ? (
-                <div className="flex items-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                <div className="flex items-center gap-3">
+                  <Loader2 className="h-5 w-5 animate-spin" />
                   <span>Verifying...</span>
                 </div>
               ) : (
