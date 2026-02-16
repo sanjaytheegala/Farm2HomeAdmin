@@ -1,6 +1,8 @@
 "use client"
 
 import { useState } from "react"
+import { collection } from "firebase/firestore"
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -22,33 +24,30 @@ import {
   Search, 
   Eye, 
   Pencil,
-  Filter
+  Filter,
+  Loader2
 } from "lucide-react"
-
-const users = [
-  { id: 1, name: "John Doe", email: "john@example.com", role: "Farmer", status: "Active", avatar: "https://picsum.photos/seed/farmer1/100/100" },
-  { id: 2, name: "Jane Smith", email: "jane@example.com", role: "Consumer", status: "Active", avatar: "https://picsum.photos/seed/consumer1/100/100" },
-  { id: 3, name: "Robert Green", email: "robert@valley.com", role: "Farmer", status: "Inactive", avatar: "https://picsum.photos/seed/farmer2/100/100" },
-  { id: 4, name: "Maria Garcia", email: "maria@fresh.com", role: "Consumer", status: "Active", avatar: "https://picsum.photos/seed/person1/100/100" },
-  { id: 5, name: "Samuel Oak", email: "oak@pallett.com", role: "Farmer", status: "Active", avatar: "https://picsum.photos/seed/farmer3/100/100" },
-  { id: 6, name: "Ash Ketchum", email: "ash@league.com", role: "Consumer", status: "Active", avatar: "https://picsum.photos/seed/person2/100/100" },
-]
 
 export default function UsersPage() {
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
+  const firestore = useFirestore()
 
-  const filteredUsers = users.filter(user => {
-    const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          user.email.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesStatus = statusFilter === "all" || user.status.toLowerCase() === statusFilter.toLowerCase()
+  const usersQuery = useMemoFirebase(() => collection(firestore, "users"), [firestore])
+  const { data: users, isLoading } = useCollection(usersQuery)
+
+  const filteredUsers = (users || []).filter(user => {
+    const matchesSearch = (user.firstName?.toLowerCase() || "").includes(searchTerm.toLowerCase()) || 
+                          (user.lastName?.toLowerCase() || "").includes(searchTerm.toLowerCase()) || 
+                          (user.email?.toLowerCase() || "").includes(searchTerm.toLowerCase())
+    const matchesStatus = statusFilter === "all" || user.status?.toLowerCase() === statusFilter.toLowerCase()
     return matchesSearch && matchesStatus
   })
 
-  const farmers = filteredUsers.filter(user => user.role === "Farmer")
-  const consumers = filteredUsers.filter(user => user.role === "Consumer")
+  const farmers = filteredUsers.filter(user => user.role?.toLowerCase() === "farmer")
+  const consumers = filteredUsers.filter(user => user.role?.toLowerCase() === "consumer")
 
-  const UserTable = ({ data }: { data: typeof users }) => (
+  const UserTable = ({ data }: { data: any[] }) => (
     <Table>
       <TableHeader>
         <TableRow className="bg-muted/30 border-none">
@@ -64,18 +63,18 @@ export default function UsersPage() {
           <TableRow key={user.id} className="group hover:bg-primary/5 transition-all duration-200">
             <TableCell>
               <Avatar className="ring-2 ring-transparent group-hover:ring-primary/20 transition-all">
-                <AvatarImage src={user.avatar} />
-                <AvatarFallback>{user.name[0]}</AvatarFallback>
+                <AvatarImage src={user.avatar || `https://picsum.photos/seed/${user.id}/100/100`} />
+                <AvatarFallback>{(user.firstName?.[0] || "") + (user.lastName?.[0] || "")}</AvatarFallback>
               </Avatar>
             </TableCell>
-            <TableCell className="font-semibold">{user.name}</TableCell>
+            <TableCell className="font-semibold">{`${user.firstName || ''} ${user.lastName || ''}`}</TableCell>
             <TableCell className="text-muted-foreground">{user.email}</TableCell>
             <TableCell>
               <Badge 
-                variant={user.status === "Active" ? "default" : "secondary"}
-                className={user.status === "Active" ? "bg-primary shadow-sm" : ""}
+                variant={user.status === "Active" || user.status === "active" ? "default" : "secondary"}
+                className={user.status === "Active" || user.status === "active" ? "bg-primary shadow-sm" : ""}
               >
-                {user.status}
+                {user.status || "Active"}
               </Badge>
             </TableCell>
             <TableCell className="text-right">
@@ -90,13 +89,20 @@ export default function UsersPage() {
             </TableCell>
           </TableRow>
         ))}
-        {data.length === 0 && (
+        {data.length === 0 && !isLoading && (
           <TableRow>
             <TableCell colSpan={5} className="h-32 text-center text-muted-foreground">
               <div className="flex flex-col items-center gap-2">
                 <Search className="h-8 w-8 text-muted/50" />
                 <p>No users found matching your search.</p>
               </div>
+            </TableCell>
+          </TableRow>
+        )}
+        {isLoading && (
+          <TableRow>
+            <TableCell colSpan={5} className="h-32 text-center">
+              <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/50" />
             </TableCell>
           </TableRow>
         )}
@@ -165,9 +171,7 @@ export default function UsersPage() {
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="px-0">
-                <UserTable data={farmers} />
-              </CardContent>
+              <UserTable data={farmers} />
             </Card>
           </TabsContent>
 
@@ -184,9 +188,7 @@ export default function UsersPage() {
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="px-0">
-                <UserTable data={consumers} />
-              </CardContent>
+              <UserTable data={consumers} />
             </Card>
           </TabsContent>
         </Tabs>

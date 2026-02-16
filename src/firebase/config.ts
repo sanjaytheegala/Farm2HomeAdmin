@@ -1,8 +1,9 @@
 export const firebaseConfig = {
-  "projectId": "studio-9819875215-70007",
-  "appId": "1:463835352640:web:242262a22dcec95fb3d9a5",
-  "apiKey": "AIzaSyDwd9eDrxbWFELxyXhSeyjRi3JR9nRypqk",
-  "authDomain": "studio-9819875215-70007.firebaseapp.com",
-  "measurementId": "",
-  "messagingSenderId": "463835352640"
+  apiKey: "AIzaSyBGMtcNKYtFdSaMSiXVyHh9xMKs1N5RKL4",
+  authDomain: "farm2home-4a7a2.firebaseapp.com",
+  databaseURL: "https://farm2home-4a7a2-default-rtdb.firebaseio.com",
+  projectId: "farm2home-4a7a2",
+  storageBucket: "farm2home-4a7a2.firebasestorage.app",
+  messagingSenderId: "343445973692",
+  appId: "1:343445973692:web:c1a5b3000f32b50268feb9"
 };

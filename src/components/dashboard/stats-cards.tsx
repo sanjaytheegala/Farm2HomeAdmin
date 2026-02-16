@@ -1,55 +1,77 @@
 "use client"
 
+import { collection } from "firebase/firestore"
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
 import { 
   Users, 
   ShoppingBag, 
   Sprout, 
   Clock, 
   ArrowUpRight, 
-  ArrowDownRight 
+  ArrowDownRight,
+  Loader2
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
-const stats = [
-  {
-    title: "Total Farmers",
-    value: "1,245",
-    description: "Active producers",
-    icon: Users,
-    trend: "+12% from last month",
-    trendType: "up",
-    color: "text-primary",
-  },
-  {
-    title: "Total Consumers",
-    value: "8,720",
-    description: "Registered buyers",
-    icon: ShoppingBag,
-    trend: "+18% from last month",
-    trendType: "up",
-    color: "text-secondary",
-  },
-  {
-    title: "Active Crops",
-    value: "342",
-    description: "Available categories",
-    icon: Sprout,
-    trend: "-2% from last month",
-    trendType: "down",
-    color: "text-primary",
-  },
-  {
-    title: "Pending Orders",
-    value: "56",
-    description: "Awaiting confirmation",
-    icon: Clock,
-    trend: "+5% from yesterday",
-    trendType: "up",
-    color: "text-orange-500",
-  },
-]
-
 export function StatsCards() {
+  const firestore = useFirestore()
+  
+  const usersQuery = useMemoFirebase(() => collection(firestore, "users"), [firestore])
+  const productsQuery = useMemoFirebase(() => collection(firestore, "products"), [firestore])
+  const ordersQuery = useMemoFirebase(() => collection(firestore, "orders"), [firestore])
+
+  const { data: users, isLoading: usersLoading } = useCollection(usersQuery)
+  const { data: products, isLoading: productsLoading } = useCollection(productsQuery)
+  const { data: orders, isLoading: ordersLoading } = useCollection(ordersQuery)
+
+  const farmerCount = (users || []).filter(u => u.role?.toLowerCase() === "farmer").length
+  const consumerCount = (users || []).filter(u => u.role?.toLowerCase() === "consumer").length
+  const productCount = (products || []).length
+  const pendingOrderCount = (orders || []).filter(o => o.status?.toLowerCase() === "pending").length
+
+  const stats = [
+    {
+      title: "Total Farmers",
+      value: farmerCount,
+      description: "Active producers",
+      icon: Users,
+      trend: "+12% from last month",
+      trendType: "up",
+      color: "text-primary",
+      isLoading: usersLoading
+    },
+    {
+      title: "Total Consumers",
+      value: consumerCount,
+      description: "Registered buyers",
+      icon: ShoppingBag,
+      trend: "+18% from last month",
+      trendType: "up",
+      color: "text-secondary",
+      isLoading: usersLoading
+    },
+    {
+      title: "Active Crops",
+      value: productCount,
+      description: "Available categories",
+      icon: Sprout,
+      trend: "-2% from last month",
+      trendType: "down",
+      color: "text-primary",
+      isLoading: productsLoading
+    },
+    {
+      title: "Pending Orders",
+      value: pendingOrderCount,
+      description: "Awaiting confirmation",
+      icon: Clock,
+      trend: "+5% from yesterday",
+      trendType: "up",
+      color: "text-orange-500",
+      isLoading: ordersLoading
+    },
+  ]
+
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat) => (
@@ -63,7 +85,11 @@ export function StatsCards() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold font-headline tracking-tight">{stat.value}</div>
+            {stat.isLoading ? (
+              <Loader2 className="h-6 w-6 animate-spin text-primary/30" />
+            ) : (
+              <div className="text-2xl font-bold font-headline tracking-tight">{stat.value.toLocaleString()}</div>
+            )}
             <div className="flex items-center mt-1 text-xs">
               {stat.trendType === "up" ? (
                 <div className="flex items-center text-green-500 bg-green-500/10 px-1.5 py-0.5 rounded-full">

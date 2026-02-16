@@ -6,6 +6,7 @@ export function Footer() {
   const [year, setYear] = useState<number | null>(null)
 
   useEffect(() => {
+    // Only set the year on the client after hydration
     setYear(new Date().getFullYear())
   }, [])
 
