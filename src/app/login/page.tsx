@@ -61,20 +61,20 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] p-4 font-body">
-      <Card className="w-full max-w-[380px] bg-gradient-to-b from-[#8b5cf6] to-[#4c1d95] border-none shadow-2xl rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none overflow-hidden py-10 animate-in fade-in zoom-in-95 duration-500">
-        <CardContent className="px-10">
+      <Card className="w-full max-w-[340px] bg-gradient-to-b from-[#8b5cf6] to-[#4c1d95] border-none shadow-2xl rounded-tr-[2.5rem] rounded-bl-[2.5rem] rounded-tl-none rounded-br-none overflow-hidden py-8 animate-in fade-in zoom-in-95 duration-500">
+        <CardContent className="px-8">
           {error && (
-            <Alert variant="destructive" className="mb-6 py-2.5 px-4 border-none bg-white/20 text-white rounded-xl flex items-center gap-3">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <AlertDescription className="text-[11px] font-semibold leading-tight">{error}</AlertDescription>
+            <Alert variant="destructive" className="mb-4 py-2 px-3 border-none bg-white/20 text-white rounded-lg flex items-center gap-2">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+              <AlertDescription className="text-[10px] font-semibold leading-tight">{error}</AlertDescription>
             </Alert>
           )}
           
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-2">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
               <Label 
                 htmlFor="email" 
-                className="text-[11px] font-bold text-white/90 uppercase tracking-[0.1em] ml-1"
+                className="text-[10px] font-bold text-white/90 uppercase tracking-[0.1em] ml-0.5"
               >
                 Email
               </Label>
@@ -85,14 +85,14 @@ export default function LoginPage() {
                 required 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-12 bg-white/10 border-white/20 text-white placeholder:text-white/30 focus-visible:ring-white/40 focus-visible:border-white/50 rounded-none rounded-tr-xl rounded-bl-xl transition-all duration-300"
+                className="h-10 bg-white/10 border-white/20 text-white placeholder:text-white/30 text-sm focus-visible:ring-white/40 focus-visible:border-white/50 rounded-none rounded-tr-lg rounded-bl-lg transition-all duration-300"
               />
             </div>
             
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label 
                 htmlFor="password" 
-                className="text-[11px] font-bold text-white/90 uppercase tracking-[0.1em] ml-1"
+                className="text-[10px] font-bold text-white/90 uppercase tracking-[0.1em] ml-0.5"
               >
                 Password
               </Label>
@@ -103,18 +103,18 @@ export default function LoginPage() {
                 required 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-12 bg-white/10 border-white/20 text-white placeholder:text-white/30 focus-visible:ring-white/40 focus-visible:border-white/50 rounded-none rounded-tr-xl rounded-bl-xl transition-all duration-300"
+                className="h-10 bg-white/10 border-white/20 text-white placeholder:text-white/30 text-sm focus-visible:ring-white/40 focus-visible:border-white/50 rounded-none rounded-tr-lg rounded-bl-lg transition-all duration-300"
               />
             </div>
 
             <Button 
               type="submit" 
-              className="w-full bg-white hover:bg-white/90 text-[#4c1d95] h-12 rounded-none rounded-tr-xl rounded-bl-xl font-bold text-[12px] uppercase tracking-wider transition-all duration-300 mt-4 shadow-lg active:scale-[0.98]" 
+              className="w-full bg-white hover:bg-white/90 text-[#4c1d95] h-10 rounded-none rounded-tr-lg rounded-bl-lg font-bold text-[11px] uppercase tracking-wider transition-all duration-300 mt-2 shadow-lg active:scale-[0.98]" 
               disabled={isSubmitting}
             >
               {isSubmitting ? (
                 <div className="flex items-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-3 w-3 animate-spin" />
                   <span>Signing In...</span>
                 </div>
               ) : (
