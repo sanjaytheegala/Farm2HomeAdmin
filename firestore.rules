@@ -1,157 +1,45 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    /**
-     * FARM2HOME SECURITY RULES - PROTOTYPING MODE
-     * 
-     * CORE PHILOSOPHY:
-     * This ruleset implements a robust, multi-role authorization model (Farmers, Consumers, Admins)
-     * using a combination of Path-Based Ownership and Database-Backed Access Control (DBAC).
-     * While strict about WHO can access data, it remains flexible regarding the DATA SHAPE
-     * to facilitate rapid development and iteration.
-     * 
-     * DATA STRUCTURE & HIERARCHY:
-     * - /users/{userId}: Private user profiles secured by path-based ownership.
-     * - /products/{productId}: Publicly readable catalog; write-access restricted to the owning Farmer.
-     * - /orders/{orderId}: Shared access between the Customer, the Farmer, and Admins.
-     * - /equipment/{equipmentId}: Publicly readable rental listings; managed by the Equipment Owner.
-     * - /roles_admin/{uid}: Internal DBAC collection for identifying system administrators.
-     * 
-     * KEY SECURITY DECISIONS:
-     * 1. DBAC for Admins: High-privilege access is determined by the existence of a document
-     *    in the 'roles_admin' collection, preventing reliance on potentially mutable user profile fields.
-     * 2. Authorization Denormalization: Access to nested items (OrderItems) and relational
-     *    transactions (EquipmentRentals) relies on denormalized IDs (customerId, farmerId, equipmentOwnerId)
-     *    stored directly on the documents. This avoids expensive cross-document lookups.
-     * 3. Relational Integrity: On creation and update, rules enforce that ownership fields
-     *    (like farmerId or customerId) are correctly set to the authenticated user's UID.
-     */
-
-    // --- GLOBAL HELPER FUNCTIONS ---
-
-    /** @description Checks if the request is from an authenticated user. */
     function isSignedIn() {
       return request.auth != null;
     }
-
-    /** @description Checks if the user has an entry in the admin roles collection. */
     function isAdmin() {
       return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
-
-    /** @description Checks if the provided ID matches the authenticated user's UID. */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** @description Checks if the user is the owner of an existing document before update/delete. */
-    function isExistingOwner(ownerId) {
-      return resource != null && isOwner(ownerId);
-    }
-
-    /** @description Enforces relational integrity for ownership fields. */
-    function isValidOwnership(field) {
-      return request.resource.data[field] == request.auth.uid;
-    }
-
-    /** @description Prevents modification of critical relational fields during updates. */
-    function isImmutable(field) {
-      return request.resource.data[field] == resource.data[field];
-    }
-
-    // --- COLLECTION RULES ---
-
-    /**
-     * @description Rules for the User collection. Supports path-based ownership.
-     * @path /users/{userId}
-     * @allow (get, update) if User UID matches path. (list, delete) if Admin.
-     * @deny (list) if standard user tries to browse all profiles.
-     * @principle Path-based ownership for personal data; DBAC for administrative control.
-     */
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
       allow list: if isAdmin();
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if (isOwner(userId) || isAdmin()) && isImmutable('id');
+      allow create: if isSignedIn() && request.resource.data.id == request.auth.uid;
+      allow update: if (isOwner(userId) || isAdmin());
       allow delete: if isAdmin();
     }
 
-    /**
-     * @description Publicly readable product catalog with farmer-only management.
-     * @path /products/{productId}
-     * @allow (get, list) if true. (create, update) if authenticated user is the farmer.
-     * @deny (update) if a user tries to change another farmer's product.
-     * @principle Owner-only writes with public read access.
-     */
-    match /products/{productId} {
-      allow get, list: if true;
-      allow create: if isSignedIn() && isValidOwnership('farmerId');
-      allow update: if (isExistingOwner(resource.data.farmerId) || isAdmin()) && isImmutable('farmerId');
-      allow delete: if isExistingOwner(resource.data.farmerId) || isAdmin();
+    match /crops/{cropId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.farmerId == request.auth.uid);
     }
 
-    /**
-     * @description Transactional orders shared between customer, fulfilling farmer, and admin.
-     * @path /orders/{orderId}
-     * @allow (read) if user is customer, farmer, or admin. (create) if customer.
-     * @deny (create) if customerId in data does not match auth UID.
-     * @principle Multi-party shared access based on denormalized relationship IDs.
-     */
+    match /market_rates/{rateId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /orders/{orderId} {
-      allow get, list: if isSignedIn() && (isOwner(resource.data.customerId) || isOwner(resource.data.farmerId) || isAdmin());
-      allow create: if isSignedIn() && isValidOwnership('customerId');
-      allow update: if isSignedIn() && (isOwner(resource.data.customerId) || isOwner(resource.data.farmerId) || isAdmin());
-      allow delete: if isAdmin();
-
-      /**
-       * @description Line items for orders. Uses denormalized IDs for auth performance.
-       * @path /orders/{orderId}/orderItems/{orderItemId}
-       * @allow (read) if user is customer or farmer linked to this item.
-       * @principle Authorization independence via denormalization.
-       */
-      match /orderItems/{orderItemId} {
-        allow get, list: if isSignedIn() && (isOwner(resource.data.customerId) || isOwner(resource.data.farmerId) || isAdmin());
-        allow create: if isSignedIn() && (isValidOwnership('customerId') || isAdmin());
-        allow update: if isSignedIn() && (isOwner(resource.data.customerId) || isOwner(resource.data.farmerId) || isAdmin());
-        allow delete: if isAdmin();
-      }
+      allow read: if isSignedIn() && (isAdmin() || resource.data.customerId == request.auth.uid || resource.data.farmerId == request.auth.uid);
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
     }
 
-    /**
-     * @description Public agricultural equipment rental listings.
-     * @path /equipment/{equipmentId}
-     * @allow (read) for everyone. (write) for the equipment owner or admin.
-     * @principle Validates owner identity against internal 'ownerId' field.
-     */
-    match /equipment/{equipmentId} {
-      allow get, list: if true;
-      allow create: if isSignedIn() && isValidOwnership('ownerId');
-      allow update: if (isExistingOwner(resource.data.ownerId) || isAdmin()) && isImmutable('ownerId');
-      allow delete: if isExistingOwner(resource.data.ownerId) || isAdmin();
-    }
-
-    /**
-     * @description Records of equipment rental transactions.
-     * @path /equipmentRentals/{rentalId}
-     * @allow (read) if user is renter, equipment owner, or admin.
-     * @principle Secures private transactions using denormalized 'equipmentOwnerId'.
-     */
-    match /equipmentRentals/{rentalId} {
-      allow get, list: if isSignedIn() && (isOwner(resource.data.renterId) || isOwner(resource.data.equipmentOwnerId) || isAdmin());
-      allow create: if isSignedIn() && isValidOwnership('renterId');
-      allow update: if isSignedIn() && (isOwner(resource.data.renterId) || isOwner(resource.data.equipmentOwnerId) || isAdmin());
-      allow delete: if isAdmin();
-    }
-
-    /**
-     * @description Internal collection for system administrator UIDs.
-     * @path /roles_admin/{uid}
-     * @allow (read, write) if Admin.
-     * @principle DBAC (Database-Backed Access Control) using existence checks.
-     */
     match /roles_admin/{uid} {
-      allow read, write: if isAdmin();
+      allow read: if isSignedIn();
+      allow write: if false; // Only manageable via internal tools/manual
     }
   }
 }

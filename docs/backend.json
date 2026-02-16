@@ -12,10 +12,7 @@
         "lastName": { "type": "string" },
         "email": { "type": "string", "format": "email" },
         "role": { "type": "string" },
-        "addressLine1": { "type": "string" },
-        "city": { "type": "string" },
-        "state": { "type": "string" },
-        "zipCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -35,9 +32,8 @@
         "quantity": { "type": "number" },
         "imageUrl": { "type": "string", "format": "uri" },
         "category": { "type": "string" },
-        "status": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "verified", "invalid"] },
         "farmerId": { "type": "string" },
-        "isVerified": { "type": "boolean" },
         "verificationReason": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -51,17 +47,18 @@
       "description": "Daily market rates approved by the Admin.",
       "properties": {
         "id": { "type": "string" },
-        "cropName": { "type": "string" },
+        "crop_name": { "type": "string" },
+        "category": { "type": "string" },
         "state": { "type": "string" },
         "district": { "type": "string" },
-        "minPrice": { "type": "number" },
-        "maxPrice": { "type": "number" },
-        "modalPrice": { "type": "number" },
+        "min_price_per_kg": { "type": "number" },
+        "max_price_per_kg": { "type": "number" },
+        "modal_price_per_kg": { "type": "number" },
         "sourceMarket": { "type": "string" },
         "date": { "type": "string", "format": "date" },
-        "approvedAt": { "type": "string", "format": "date-time" }
+        "last_updated": { "type": "string", "format": "date-time" }
       },
-      "required": ["cropName", "state", "minPrice", "maxPrice", "modalPrice", "date"]
+      "required": ["crop_name", "state", "min_price_per_kg", "max_price_per_kg", "modal_price_per_kg", "date"]
     },
     "Order": {
       "title": "Order",
@@ -75,21 +72,10 @@
         "status": { "type": "string" }
       },
       "required": ["id", "customerId", "farmerId", "totalAmount", "status"]
-    },
-    "Notification": {
-      "title": "Notification",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "message": { "type": "string" },
-        "timestamp": { "type": "string", "format": "date-time" },
-        "status": { "type": "string", "enum": ["read", "unread"] }
-      }
     }
   },
   "auth": {
-    "providers": ["password", "anonymous"]
+    "providers": ["password"]
   },
   "firestore": {
     "structure": [
@@ -123,6 +109,13 @@
           "entityName": "Order",
           "schema": { "$ref": "#/backend/entities/Order" },
           "description": "Sales orders."
+        }
+      },
+      {
+        "path": "/roles_admin/{uid}",
+        "definition": {
+          "schema": { "type": "object", "properties": { "id": { "type": "string" } } },
+          "description": "Admin UIDs."
         }
       }
     ]

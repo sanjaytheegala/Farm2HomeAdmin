@@ -5,7 +5,7 @@ import { collection } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
 import { 
   Users, 
-  CreditCard, 
+  TrendingUp, 
   Box, 
   Activity,
   Loader2
