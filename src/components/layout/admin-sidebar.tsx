@@ -73,7 +73,13 @@ export function AdminSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r shadow-xl z-40 bg-sidebar">
       <SidebarHeader className="h-16 flex items-center px-4 border-b">
-        <Link href="/" className="flex items-center gap-2 font-headline font-bold text-primary group">
+        <Link href="/" className="flex items-center gap-2 font-headline font-bold text-primary group overflow-hidden">
+          <span className="truncate group-data-[collapsible=icon]:hidden transition-all group-hover:tracking-tight text-xl">
+            Farm2Home <span className="text-muted-foreground font-normal">Admin</span>
+          </span>
+          <div className="hidden group-data-[collapsible=icon]:flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground group-hover:scale-110 transition-transform shadow-lg shadow-primary/30">
+             <Sprout className="h-5 w-5" />
+          </div>
         </Link>
       </SidebarHeader>
       <SidebarContent className="px-2">

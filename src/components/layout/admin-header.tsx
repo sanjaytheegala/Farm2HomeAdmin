@@ -9,10 +9,7 @@ export function AdminHeader() {
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b bg-background/80 px-4 backdrop-blur-xl sm:px-6 shadow-sm">
       <div className="flex items-center gap-4">
-        <SidebarTrigger className="md:hidden hover:bg-primary/10 transition-colors" />
-        <h1 className="text-xl font-headline font-bold text-primary tracking-tight hidden sm:block">
-          Farm2Home <span className="text-muted-foreground font-normal">Admin</span>
-        </h1>
+        <SidebarTrigger className="hover:bg-primary/10 transition-colors" />
       </div>
 
       <div className="flex items-center gap-4">
