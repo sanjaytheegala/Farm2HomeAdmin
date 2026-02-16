@@ -5,11 +5,9 @@ import { collection } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
 import { 
   Users, 
-  ShoppingBag, 
-  Sprout, 
-  Clock, 
-  ArrowUpRight, 
-  ArrowDownRight,
+  CreditCard, 
+  Box, 
+  Activity,
   Loader2
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -32,43 +30,27 @@ export function StatsCards() {
 
   const stats = [
     {
-      title: "Total Farmers",
+      title: "Active Farmers",
       value: farmerCount,
-      description: "Active producers",
       icon: Users,
-      trend: "+12% from last month",
-      trendType: "up",
-      color: "text-primary",
       isLoading: usersLoading
     },
     {
-      title: "Total Consumers",
+      title: "Registered Buyers",
       value: consumerCount,
-      description: "Registered buyers",
-      icon: ShoppingBag,
-      trend: "+18% from last month",
-      trendType: "up",
-      color: "text-secondary",
+      icon: Users,
       isLoading: usersLoading
     },
     {
-      title: "Active Crops",
+      title: "Inventory Units",
       value: cropCount,
-      description: "From 'crops' collection",
-      icon: Sprout,
-      trend: "-2% from last month",
-      trendType: "down",
-      color: "text-primary",
+      icon: Box,
       isLoading: cropsLoading
     },
     {
-      title: "Pending Orders",
+      title: "Awaiting Processing",
       value: pendingOrderCount,
-      description: "Awaiting confirmation",
-      icon: Clock,
-      trend: "+5% from yesterday",
-      trendType: "up",
-      color: "text-orange-500",
+      icon: Activity,
       isLoading: ordersLoading
     },
   ]
@@ -76,38 +58,20 @@ export function StatsCards() {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat) => (
-        <Card key={stat.title} className="group overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border-white/50 bg-card/50 backdrop-blur-sm">
+        <Card key={stat.title} className="shadow-none border-border bg-card">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {stat.title}
             </CardTitle>
-            <div className={`p-2 rounded-lg bg-muted/50 group-hover:scale-110 transition-transform`}>
-              <stat.icon className={`h-4 w-4 ${stat.color}`} />
-            </div>
+            <stat.icon className="h-4 w-4 text-muted-foreground/50" />
           </CardHeader>
           <CardContent>
             {stat.isLoading ? (
               <Loader2 className="h-6 w-6 animate-spin text-primary/30" />
             ) : (
-              <div className="text-2xl font-bold font-headline tracking-tight">{stat.value.toLocaleString()}</div>
+              <div className="text-2xl font-bold tracking-tight">{stat.value.toLocaleString()}</div>
             )}
-            <div className="flex items-center mt-1 text-xs">
-              {stat.trendType === "up" ? (
-                <div className="flex items-center text-green-500 bg-green-500/10 px-1.5 py-0.5 rounded-full">
-                  <ArrowUpRight className="mr-0.5 h-3 w-3" />
-                  <span>{stat.trend.split(" ")[0]}</span>
-                </div>
-              ) : (
-                <div className="flex items-center text-red-500 bg-red-500/10 px-1.5 py-0.5 rounded-full">
-                  <ArrowDownRight className="mr-0.5 h-3 w-3" />
-                  <span>{stat.trend.split(" ")[0]}</span>
-                </div>
-              )}
-              <span className="ml-2 text-muted-foreground">
-                {stat.trend.split(" ").slice(1).join(" ")}
-              </span>
-            </div>
-            <p className="mt-3 text-[10px] text-muted-foreground/60 uppercase tracking-wider font-semibold">{stat.description}</p>
+            <p className="text-[10px] text-muted-foreground mt-1">Real-time database count</p>
           </CardContent>
         </Card>
       ))}

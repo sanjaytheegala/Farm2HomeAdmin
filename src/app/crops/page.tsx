@@ -18,46 +18,31 @@ import {
   TableRow 
 } from "@/components/ui/table"
 import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select"
-import { 
   Plus, 
   Search, 
-  Filter, 
-  Eye, 
-  Pencil, 
   Trash2,
   Loader2, 
-  Calendar, 
-  Sprout 
+  MoreHorizontal
 } from "lucide-react"
-import Image from "next/image"
 
 export default function CropsPage() {
   const [searchTerm, setSearchTerm] = useState("")
-  const [categoryFilter, setCategoryFilter] = useState("all")
   const firestore = useFirestore()
 
   const cropsQuery = useMemoFirebase(() => collection(firestore, "crops"), [firestore])
   const { data: crops, isLoading } = useCollection(cropsQuery)
 
   const filteredCrops = (crops || []).filter(crop => {
-    const nameMatch = (crop.cropName?.toLowerCase() || "").includes(searchTerm.toLowerCase())
-    const categoryMatch = categoryFilter === "all" || crop.category?.toLowerCase() === categoryFilter.toLowerCase()
-    return nameMatch && categoryMatch
+    return (crop.cropName?.toLowerCase() || "").includes(searchTerm.toLowerCase())
   })
 
   const formatDate = (dateValue: any) => {
     if (!dateValue) return 'N/A';
     try {
       const date = dateValue?.toDate ? dateValue.toDate() : new Date(dateValue);
-      return date.toLocaleDateString('en-GB'); // DD/MM/YYYY format
+      return date.toLocaleDateString('en-GB'); 
     } catch (e) {
-      return 'Invalid Date';
+      return 'N/A';
     }
   }
 
@@ -65,153 +50,101 @@ export default function CropsPage() {
     const cropRef = doc(firestore, "crops", crop.id);
     deleteDocumentNonBlocking(cropRef);
 
-    // Create notification for the farmer
     const notificationRef = collection(firestore, "notifications");
     addDocumentNonBlocking(notificationRef, {
       farmerId: crop.farmerId,
-      message: `Your crop ${crop.cropName} has been removed by the Admin.`,
+      message: `Operational alert: The inventory item '${crop.cropName}' has been removed by system administration.`,
       timestamp: serverTimestamp(),
       status: 'unread'
     });
   };
 
   return (
-    <main className="flex-1 space-y-8 p-4 pt-6 sm:p-6 lg:p-8">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between animate-in fade-in slide-in-from-top-4 duration-500">
+    <main className="flex-1 space-y-6 p-6 lg:p-10">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 className="text-3xl font-headline font-bold tracking-tight text-primary">Manage Crops</h2>
-          <p className="text-muted-foreground">Monitor inventory, pricing, and submission history from the real-time crops collection.</p>
+          <h2 className="text-2xl font-bold tracking-tight">Inventory Management</h2>
+          <p className="text-sm text-muted-foreground">Comprehensive overview of all agricultural assets and status.</p>
         </div>
-        <Button className="gap-2 shadow-lg hover:shadow-xl transition-all duration-300 rounded-full px-6">
-          <Plus className="h-4 w-4" /> Add New Crop
+        <Button className="rounded-md">
+          <Plus className="h-4 w-4 mr-2" /> Add Record
         </Button>
       </div>
 
-      <Card className="p-4 shadow-md border-white/50 glass-effect animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          <div className="relative flex-1 group">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
-            <Input 
-              placeholder="Search by crop name..." 
-              className="pl-9 bg-muted/30 border-none rounded-full focus-visible:ring-primary/50"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <Filter className="h-4 w-4 text-muted-foreground" />
-            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger className="w-[180px] bg-muted/30 border-none rounded-full focus:ring-primary/50">
-                <SelectValue placeholder="Category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
-                <SelectItem value="Vegetables">Vegetables</SelectItem>
-                <SelectItem value="Grains">Grains</SelectItem>
-                <SelectItem value="Fruit">Fruit</SelectItem>
-                <SelectItem value="Dairy">Dairy</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+      <div className="flex items-center gap-4">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input 
+            placeholder="Filter by name..." 
+            className="pl-9 bg-background h-10"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
         </div>
-      </Card>
+      </div>
 
-      {isLoading ? (
-        <div className="flex h-64 items-center justify-center">
-          <Loader2 className="h-10 w-10 animate-spin text-primary/50" />
-        </div>
-      ) : (
-        <Card className="overflow-hidden border-white/50 shadow-xl animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <Card className="rounded-md border shadow-none overflow-hidden">
+        {isLoading ? (
+          <div className="flex h-64 items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          </div>
+        ) : (
           <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/30 hover:bg-muted/30">
-                <TableHead className="w-[100px]">Image</TableHead>
-                <TableHead>Crop Name</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Stock</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Date Added</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+            <TableHeader className="bg-muted/30">
+              <TableRow>
+                <TableHead className="font-semibold text-xs uppercase tracking-wider">Item Name</TableHead>
+                <TableHead className="font-semibold text-xs uppercase tracking-wider">Category</TableHead>
+                <TableHead className="font-semibold text-xs uppercase tracking-wider">Price</TableHead>
+                <TableHead className="font-semibold text-xs uppercase tracking-wider">Qty</TableHead>
+                <TableHead className="font-semibold text-xs uppercase tracking-wider">Status</TableHead>
+                <TableHead className="font-semibold text-xs uppercase tracking-wider">Added</TableHead>
+                <TableHead className="text-right font-semibold text-xs uppercase tracking-wider">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredCrops.map((crop) => (
-                <TableRow key={crop.id} className="group hover:bg-primary/5 transition-all">
+                <TableRow key={crop.id} className="hover:bg-muted/10">
+                  <TableCell className="font-medium">{crop.cropName}</TableCell>
                   <TableCell>
-                    <div className="relative h-12 w-12 rounded-lg overflow-hidden border">
-                      <Image 
-                        src={crop.imageUrl || `https://picsum.photos/seed/${crop.id}/100/100`} 
-                        alt={crop.cropName || "Crop"} 
-                        fill 
-                        className="object-cover"
-                        data-ai-hint="crop agriculture"
-                      />
-                    </div>
+                    <span className="text-xs text-muted-foreground">{crop.category}</span>
                   </TableCell>
-                  <TableCell className="font-semibold text-foreground group-hover:text-primary transition-colors">
-                    {crop.cropName}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className="bg-secondary/10 text-secondary-foreground">
-                      {crop.category}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="font-medium">
+                  <TableCell className="text-sm">
                     ${crop.price}/{crop.unit || 'unit'}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="text-sm font-mono">
                     {crop.quantity}
                   </TableCell>
                   <TableCell>
-                    <Badge 
-                      variant={crop.status?.toLowerCase() === 'available' ? 'default' : 'secondary'}
-                      className={crop.status?.toLowerCase() === 'available' ? 'bg-primary' : ''}
-                    >
+                    <Badge variant="outline" className="text-[10px] uppercase font-bold px-2 py-0">
                       {crop.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-muted-foreground whitespace-nowrap">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-3.5 w-3.5 text-primary" />
-                      {formatDate(crop.createdAt)}
-                    </div>
+                  <TableCell className="text-xs text-muted-foreground">
+                    {formatDate(crop.createdAt)}
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 hover:text-primary rounded-full transition-all">
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 hover:text-primary rounded-full transition-all">
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8 hover:bg-destructive/10 hover:text-destructive rounded-full transition-all"
-                        onClick={() => handleDelete(crop)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                      onClick={() => handleDelete(crop)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
               {filteredCrops.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={8} className="h-64 text-center">
-                    <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
-                      <Sprout className="h-12 w-12 opacity-20" />
-                      <p className="text-lg font-medium">No crops found</p>
-                      <p className="text-sm">Try adjusting your search or filters.</p>
-                    </div>
+                  <TableCell colSpan={7} className="h-48 text-center text-muted-foreground text-sm italic">
+                    No matching records found.
                   </TableCell>
                 </TableRow>
               )}
             </TableBody>
           </Table>
-        </Card>
-      )}
+        )}
+      </Card>
     </main>
   )
 }
