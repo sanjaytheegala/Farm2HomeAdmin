@@ -1,4 +1,3 @@
-
 "use client"
 
 import { 
@@ -54,29 +53,34 @@ export function StatsCards() {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat) => (
-        <Card key={stat.title} className="overflow-hidden transition-all hover:shadow-md">
+        <Card key={stat.title} className="group overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border-white/50 bg-card/50 backdrop-blur-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors">
               {stat.title}
             </CardTitle>
-            <stat.icon className={`h-4 w-4 ${stat.color}`} />
+            <div className={`p-2 rounded-lg bg-muted/50 group-hover:scale-110 transition-transform`}>
+              <stat.icon className={`h-4 w-4 ${stat.color}`} />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold font-headline">{stat.value}</div>
+            <div className="text-2xl font-bold font-headline tracking-tight">{stat.value}</div>
             <div className="flex items-center mt-1 text-xs">
               {stat.trendType === "up" ? (
-                <ArrowUpRight className="mr-1 h-3 w-3 text-green-500" />
+                <div className="flex items-center text-green-500 bg-green-500/10 px-1.5 py-0.5 rounded-full">
+                  <ArrowUpRight className="mr-0.5 h-3 w-3" />
+                  <span>{stat.trend.split(" ")[0]}</span>
+                </div>
               ) : (
-                <ArrowDownRight className="mr-1 h-3 w-3 text-red-500" />
+                <div className="flex items-center text-red-500 bg-red-500/10 px-1.5 py-0.5 rounded-full">
+                  <ArrowDownRight className="mr-0.5 h-3 w-3" />
+                  <span>{stat.trend.split(" ")[0]}</span>
+                </div>
               )}
-              <span className={stat.trendType === "up" ? "text-green-500" : "text-red-500"}>
-                {stat.trend.split(" ")[0]}
-              </span>
-              <span className="ml-1 text-muted-foreground">
+              <span className="ml-2 text-muted-foreground">
                 {stat.trend.split(" ").slice(1).join(" ")}
               </span>
             </div>
-            <p className="mt-2 text-xs text-muted-foreground/60 italic">{stat.description}</p>
+            <p className="mt-3 text-[10px] text-muted-foreground/60 uppercase tracking-wider font-semibold">{stat.description}</p>
           </CardContent>
         </Card>
       ))}

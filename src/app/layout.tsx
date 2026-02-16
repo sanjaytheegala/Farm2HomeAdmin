@@ -1,4 +1,3 @@
-
 import type { Metadata } from 'next';
 import './globals.css';
 import { AdminHeader } from "@/components/layout/admin-header"
@@ -24,14 +23,14 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <SidebarProvider>
-          <div className="flex min-h-screen w-full bg-background">
+          <div className="flex min-h-screen w-full bg-background overflow-hidden">
             <AdminSidebar />
-            <SidebarInset>
+            <SidebarInset className="relative">
               <AdminHeader />
-              <div className="flex-1">
+              <div className="flex-1 animate-in fade-in slide-in-from-bottom-2 duration-500 ease-out">
                 {children}
               </div>
-              <footer className="border-t bg-muted/20 p-4 text-center text-xs text-muted-foreground">
+              <footer className="border-t bg-muted/20 p-6 text-center text-xs text-muted-foreground">
                 © {new Date().getFullYear()} Farm2Home Agriculture Platform Admin. Built with sustainability in mind.
               </footer>
             </SidebarInset>

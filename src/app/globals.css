@@ -28,7 +28,7 @@
     --chart-3: 142 15% 30%;
     --chart-4: 106 40% 70%;
     --chart-5: 142 20% 50%;
-    --radius: 0.75rem;
+    --radius: 1rem;
     --sidebar-background: 130 20% 98%;
     --sidebar-foreground: 145 25% 15%;
     --sidebar-primary: 142 24% 40%;
@@ -74,6 +74,15 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground transition-colors duration-300;
+  }
+}
+
+@layer utilities {
+  .hover-lift {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-xl;
+  }
+  .glass-effect {
+    @apply bg-background/80 backdrop-blur-md border-white/20;
   }
 }

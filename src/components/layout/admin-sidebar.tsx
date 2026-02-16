@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -73,18 +72,18 @@ export function AdminSidebar() {
   const pathname = usePathname()
 
   return (
-    <Sidebar collapsible="icon" className="border-r">
+    <Sidebar collapsible="icon" className="border-r shadow-xl z-40 bg-sidebar">
       <SidebarHeader className="h-16 flex items-center px-4 border-b">
-        <Link href="/" className="flex items-center gap-2 font-headline font-bold text-primary">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+        <Link href="/" className="flex items-center gap-2 font-headline font-bold text-primary group">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground group-hover:scale-110 transition-transform shadow-lg shadow-primary/30">
             <Leaf className="h-5 w-5" />
           </div>
-          <span className="truncate group-data-[collapsible=icon]:hidden">Farm2Home</span>
+          <span className="truncate group-data-[collapsible=icon]:hidden transition-all group-hover:tracking-tight">Farm2Home</span>
         </Link>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="px-2">
         <SidebarGroup>
-          <SidebarGroupLabel>Main Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel className="px-2 font-bold uppercase tracking-widest text-[10px] mb-2 opacity-50">Main Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.map((item) => (
@@ -93,10 +92,11 @@ export function AdminSidebar() {
                     asChild
                     isActive={pathname === item.url}
                     tooltip={item.title}
+                    className={`rounded-xl transition-all duration-300 ${pathname === item.url ? 'shadow-md bg-primary/10 text-primary' : 'hover:bg-primary/5 hover:translate-x-1'}`}
                   >
                     <Link href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
+                      <item.icon className={`transition-all duration-300 ${pathname === item.url ? 'scale-110' : ''}`} />
+                      <span className="font-medium">{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -105,13 +105,13 @@ export function AdminSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="px-2 pb-6">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
               {secondaryNavItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild size="sm" tooltip={item.title}>
+                  <SidebarMenuButton asChild size="sm" tooltip={item.title} className="rounded-xl hover:bg-primary/5 hover:translate-x-1 transition-all">
                     <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>

@@ -51,36 +51,39 @@ export default function UsersPage() {
   const UserTable = ({ data }: { data: typeof users }) => (
     <Table>
       <TableHeader>
-        <TableRow>
-          <TableHead className="w-[80px]">User</TableHead>
+        <TableRow className="bg-muted/30 border-none">
+          <TableHead className="w-[80px] rounded-l-lg">User</TableHead>
           <TableHead>Name</TableHead>
           <TableHead>Email</TableHead>
           <TableHead>Status</TableHead>
-          <TableHead className="text-right">Actions</TableHead>
+          <TableHead className="text-right rounded-r-lg">Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {data.map((user) => (
-          <TableRow key={user.id}>
+          <TableRow key={user.id} className="group hover:bg-primary/5 transition-all duration-200">
             <TableCell>
-              <Avatar>
+              <Avatar className="ring-2 ring-transparent group-hover:ring-primary/20 transition-all">
                 <AvatarImage src={user.avatar} />
                 <AvatarFallback>{user.name[0]}</AvatarFallback>
               </Avatar>
             </TableCell>
-            <TableCell className="font-medium">{user.name}</TableCell>
-            <TableCell>{user.email}</TableCell>
+            <TableCell className="font-semibold">{user.name}</TableCell>
+            <TableCell className="text-muted-foreground">{user.email}</TableCell>
             <TableCell>
-              <Badge variant={user.status === "Active" ? "default" : "secondary"}>
+              <Badge 
+                variant={user.status === "Active" ? "default" : "secondary"}
+                className={user.status === "Active" ? "bg-primary shadow-sm" : ""}
+              >
                 {user.status}
               </Badge>
             </TableCell>
             <TableCell className="text-right">
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" size="icon" className="h-8 w-8">
+              <div className="flex justify-end gap-1.5">
+                <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 hover:text-primary rounded-full transition-all">
                   <Eye className="h-4 w-4" />
                 </Button>
-                <Button variant="outline" size="icon" className="h-8 w-8">
+                <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-accent/20 hover:text-accent-foreground rounded-full transition-all">
                   <Pencil className="h-4 w-4" />
                 </Button>
               </div>
@@ -89,8 +92,11 @@ export default function UsersPage() {
         ))}
         {data.length === 0 && (
           <TableRow>
-            <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
-              No users found.
+            <TableCell colSpan={5} className="h-32 text-center text-muted-foreground">
+              <div className="flex flex-col items-center gap-2">
+                <Search className="h-8 w-8 text-muted/50" />
+                <p>No users found matching your search.</p>
+              </div>
             </TableCell>
           </TableRow>
         )}
@@ -100,85 +106,91 @@ export default function UsersPage() {
 
   return (
     <main className="flex-1 space-y-8 p-4 pt-6 sm:p-6 lg:p-8">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between animate-in fade-in slide-in-from-top-4 duration-500">
         <div>
           <h2 className="text-3xl font-headline font-bold tracking-tight text-primary">User Management</h2>
           <p className="text-muted-foreground">Oversee and manage the community of farmers and consumers.</p>
         </div>
-        <Button className="gap-2">
+        <Button className="gap-2 shadow-lg hover:shadow-xl transition-all duration-300 rounded-full px-6">
           <UserPlus className="h-4 w-4" /> Add New User
         </Button>
       </div>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input 
-            placeholder="Search by name or email..." 
-            className="pl-9"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+      <Card className="p-1 shadow-md border-white/50 animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+          <div className="relative flex-1 group">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
+            <Input 
+              placeholder="Search by name or email..." 
+              className="pl-9 bg-muted/20 border-none focus-visible:ring-primary/50 transition-all rounded-full"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <Filter className="h-4 w-4 text-muted-foreground" />
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-[150px] bg-muted/20 border-none focus:ring-primary/50 rounded-full">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="inactive">Inactive</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-muted-foreground" />
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[150px]">
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="inactive">Inactive</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
 
-      <Tabs defaultValue="farmers" className="space-y-4">
-        <TabsList className="grid w-full max-w-md grid-cols-2">
-          <TabsTrigger value="farmers" className="gap-2">
-            <Tractor className="h-4 w-4" /> Farmers ({farmers.length})
-          </TabsTrigger>
-          <TabsTrigger value="consumers" className="gap-2">
-            <ShoppingBasket className="h-4 w-4" /> Consumers ({consumers.length})
-          </TabsTrigger>
-        </TabsList>
+        <Tabs defaultValue="farmers" className="space-y-4 px-4 pb-4">
+          <TabsList className="grid w-full max-w-md grid-cols-2 bg-muted/30 p-1 rounded-full">
+            <TabsTrigger value="farmers" className="gap-2 rounded-full transition-all duration-300">
+              <Tractor className="h-4 w-4" /> Farmers ({farmers.length})
+            </TabsTrigger>
+            <TabsTrigger value="consumers" className="gap-2 rounded-full transition-all duration-300">
+              <ShoppingBasket className="h-4 w-4" /> Consumers ({consumers.length})
+            </TabsTrigger>
+          </TabsList>
 
-        <TabsContent value="farmers">
-          <Card>
-            <CardHeader>
-              <div className="flex items-center gap-2">
-                <Tractor className="h-5 w-5 text-primary" />
-                <div>
-                  <CardTitle>Registered Farmers</CardTitle>
-                  <CardDescription>View and manage primary producers on the platform.</CardDescription>
+          <TabsContent value="farmers" className="animate-in fade-in slide-in-from-left-4 duration-500 outline-none">
+            <Card className="border-none shadow-none bg-transparent">
+              <CardHeader className="px-0">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <Tractor className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg">Registered Farmers</CardTitle>
+                    <CardDescription>View and manage primary producers on the platform.</CardDescription>
+                  </div>
                 </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <UserTable data={farmers} />
-            </CardContent>
-          </Card>
-        </TabsContent>
+              </CardHeader>
+              <CardContent className="px-0">
+                <UserTable data={farmers} />
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-        <TabsContent value="consumers">
-          <Card>
-            <CardHeader>
-              <div className="flex items-center gap-2">
-                <ShoppingBasket className="h-5 w-5 text-secondary" />
-                <div>
-                  <CardTitle>Registered Consumers</CardTitle>
-                  <CardDescription>View and manage buyers and household customers.</CardDescription>
+          <TabsContent value="consumers" className="animate-in fade-in slide-in-from-right-4 duration-500 outline-none">
+            <Card className="border-none shadow-none bg-transparent">
+              <CardHeader className="px-0">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 bg-secondary/10 rounded-lg">
+                    <ShoppingBasket className="h-5 w-5 text-secondary" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg">Registered Consumers</CardTitle>
+                    <CardDescription>View and manage buyers and household customers.</CardDescription>
+                  </div>
                 </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <UserTable data={consumers} />
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+              </CardHeader>
+              <CardContent className="px-0">
+                <UserTable data={consumers} />
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </Card>
     </main>
   )
 }
