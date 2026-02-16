@@ -4,10 +4,18 @@
 import { useState } from "react"
 import { collection } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table"
 import { 
   Select, 
   SelectContent, 
@@ -15,7 +23,7 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select"
-import { Plus, Search, Filter, Eye, Pencil, Sprout, Loader2, Calendar } from "lucide-react"
+import { Plus, Search, Filter, Eye, Pencil, Loader2, Calendar, Sprout } from "lucide-react"
 import Image from "next/image"
 
 export default function CropsPage() {
@@ -23,7 +31,6 @@ export default function CropsPage() {
   const [categoryFilter, setCategoryFilter] = useState("all")
   const firestore = useFirestore()
 
-  // Updated collection name to 'crops'
   const cropsQuery = useMemoFirebase(() => collection(firestore, "crops"), [firestore])
   const { data: crops, isLoading } = useCollection(cropsQuery)
 
@@ -33,12 +40,23 @@ export default function CropsPage() {
     return nameMatch && categoryMatch
   })
 
+  const formatDate = (dateValue: any) => {
+    if (!dateValue) return 'N/A';
+    try {
+      // Handle Firestore Timestamp object or Date string
+      const date = dateValue?.toDate ? dateValue.toDate() : new Date(dateValue);
+      return date.toLocaleDateString('en-GB'); // DD/MM/YYYY format
+    } catch (e) {
+      return 'Invalid Date';
+    }
+  }
+
   return (
     <main className="flex-1 space-y-8 p-4 pt-6 sm:p-6 lg:p-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between animate-in fade-in slide-in-from-top-4 duration-500">
         <div>
           <h2 className="text-3xl font-headline font-bold tracking-tight text-primary">Manage Crops</h2>
-          <p className="text-muted-foreground">Monitor inventory and pricing of available produce from the real-time crops collection.</p>
+          <p className="text-muted-foreground">Monitor inventory, pricing, and submission history from the real-time crops collection.</p>
         </div>
         <Button className="gap-2 shadow-lg hover:shadow-xl transition-all duration-300 rounded-full px-6">
           <Plus className="h-4 w-4" /> Add New Crop
@@ -79,65 +97,88 @@ export default function CropsPage() {
           <Loader2 className="h-10 w-10 animate-spin text-primary/50" />
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {filteredCrops.map((crop, idx) => (
-            <Card 
-              key={crop.id} 
-              className="overflow-hidden group hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 border-white/50 bg-card animate-in fade-in slide-in-from-bottom-4 ease-out fill-mode-backwards"
-              style={{ animationDelay: `${idx * 100}ms` }}
-            >
-              <div className="relative h-48 w-full overflow-hidden">
-                <Image 
-                  src={crop.imageUrl || `https://picsum.photos/seed/${crop.id}/600/400`} 
-                  alt={crop.cropName || "Crop"} 
-                  fill 
-                  className="object-cover transition-transform duration-500 group-hover:scale-110"
-                  data-ai-hint="crop agriculture"
-                />
-              </div>
-              <CardHeader className="p-4">
-                <div className="flex items-center justify-between mb-1">
-                  <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors">{crop.cropName}</CardTitle>
-                  <Badge variant="secondary" className="bg-secondary/10 text-secondary-foreground">{crop.category}</Badge>
-                </div>
-                <CardDescription className="flex flex-col gap-1">
-                  <div className="flex items-center gap-1">
-                    <Sprout className="h-3 w-3 text-primary" /> {crop.description || "Fresh produce"}
-                  </div>
-                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                    <Calendar className="h-2.5 w-2.5" /> Added: {crop.createdAt ? new Date(crop.createdAt).toLocaleDateString() : 'N/A'}
-                  </div>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-4 pt-0">
-                <div className="flex flex-col gap-2 text-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground font-medium">Price: <span className="text-foreground font-bold">${crop.price}/{crop.unit || 'unit'}</span></span>
-                    <span className="text-muted-foreground font-medium">Stock: <span className="text-foreground font-bold">{crop.quantity}</span></span>
-                  </div>
-                  <div className="flex items-center justify-center bg-primary/5 px-2 py-0.5 rounded-full text-primary font-bold text-xs">
-                    Status: {crop.status}
-                  </div>
-                </div>
-              </CardContent>
-              <CardFooter className="p-4 pt-0 border-t mt-4 flex gap-2">
-                <Button variant="outline" size="sm" className="flex-1 gap-2 rounded-full hover:bg-primary/5 hover:text-primary transition-all">
-                  <Pencil className="h-3.5 w-3.5" /> Edit
-                </Button>
-                <Button size="sm" className="flex-1 gap-2 rounded-full shadow-md hover:shadow-lg transition-all">
-                  <Eye className="h-3.5 w-3.5" /> Details
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
-          {filteredCrops.length === 0 && (
-            <div className="col-span-full py-32 text-center animate-in fade-in zoom-in-95 duration-500">
-              <Search className="h-12 w-12 text-muted/30 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold">No crops found in 'crops' collection</h3>
-              <p className="text-muted-foreground">Ensure your database has a 'crops' collection with 'cropName', 'price', and 'quantity' fields.</p>
-            </div>
-          )}
-        </div>
+        <Card className="overflow-hidden border-white/50 shadow-xl animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/30 hover:bg-muted/30">
+                <TableHead className="w-[100px]">Image</TableHead>
+                <TableHead>Crop Name</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Stock</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Submission Date</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredCrops.map((crop) => (
+                <TableRow key={crop.id} className="group hover:bg-primary/5 transition-all">
+                  <TableCell>
+                    <div className="relative h-12 w-12 rounded-lg overflow-hidden border">
+                      <Image 
+                        src={crop.imageUrl || `https://picsum.photos/seed/${crop.id}/100/100`} 
+                        alt={crop.cropName || "Crop"} 
+                        fill 
+                        className="object-cover"
+                        data-ai-hint="crop agriculture"
+                      />
+                    </div>
+                  </TableCell>
+                  <TableCell className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                    {crop.cropName}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="secondary" className="bg-secondary/10 text-secondary-foreground">
+                      {crop.category}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="font-medium">
+                    ${crop.price}/{crop.unit || 'unit'}
+                  </TableCell>
+                  <TableCell>
+                    {crop.quantity}
+                  </TableCell>
+                  <TableCell>
+                    <Badge 
+                      variant={crop.status?.toLowerCase() === 'available' ? 'default' : 'secondary'}
+                      className={crop.status?.toLowerCase() === 'available' ? 'bg-primary' : ''}
+                    >
+                      {crop.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground whitespace-nowrap">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="h-3.5 w-3.5 text-primary" />
+                      {formatDate(crop.createdAt)}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-2">
+                      <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 hover:text-primary rounded-full transition-all">
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 hover:text-primary rounded-full transition-all">
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {filteredCrops.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={8} className="h-64 text-center">
+                    <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
+                      <Sprout className="h-12 w-12 opacity-20" />
+                      <p className="text-lg font-medium">No crops found</p>
+                      <p className="text-sm">Try adjusting your search or filters.</p>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </Card>
       )}
     </main>
   )
