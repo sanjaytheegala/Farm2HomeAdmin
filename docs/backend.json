@@ -204,6 +204,44 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "Notification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Notification",
+      "type": "object",
+      "description": "Represents a notification sent to a user (e.g., a farmer).",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "farmerId": {
+          "type": "string",
+          "description": "Reference to the farmer who should receive the notification."
+        },
+        "message": {
+          "type": "string",
+          "description": "The notification message text."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the notification was created."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "read",
+            "unread"
+          ],
+          "description": "Current status of the notification."
+        }
+      },
+      "required": [
+        "farmerId",
+        "message",
+        "timestamp",
+        "status"
+      ]
     }
   },
   "auth": {
@@ -258,6 +296,22 @@
             {
               "name": "orderId",
               "description": "The unique ID of the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/notifications/{notificationId}",
+        "definition": {
+          "entityName": "Notification",
+          "schema": {
+            "$ref": "#/backend/entities/Notification"
+          },
+          "description": "Stores notifications for users.",
+          "params": [
+            {
+              "name": "notificationId",
+              "description": "The unique ID of the notification."
             }
           ]
         }

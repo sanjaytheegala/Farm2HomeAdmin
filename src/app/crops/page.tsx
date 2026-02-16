@@ -2,8 +2,9 @@
 "use client"
 
 import { useState } from "react"
-import { collection } from "firebase/firestore"
+import { collection, doc, serverTimestamp } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
+import { deleteDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -23,7 +24,17 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select"
-import { Plus, Search, Filter, Eye, Pencil, Loader2, Calendar, Sprout } from "lucide-react"
+import { 
+  Plus, 
+  Search, 
+  Filter, 
+  Eye, 
+  Pencil, 
+  Trash2,
+  Loader2, 
+  Calendar, 
+  Sprout 
+} from "lucide-react"
 import Image from "next/image"
 
 export default function CropsPage() {
@@ -50,6 +61,20 @@ export default function CropsPage() {
       return 'Invalid Date';
     }
   }
+
+  const handleDelete = (crop: any) => {
+    const cropRef = doc(firestore, "crops", crop.id);
+    deleteDocumentNonBlocking(cropRef);
+
+    // Create notification for the farmer
+    const notificationRef = collection(firestore, "notifications");
+    addDocumentNonBlocking(notificationRef, {
+      farmerId: crop.farmerId,
+      message: `Your crop ${crop.cropName} has been removed by the Admin.`,
+      timestamp: serverTimestamp(),
+      status: 'unread'
+    });
+  };
 
   return (
     <main className="flex-1 space-y-8 p-4 pt-6 sm:p-6 lg:p-8">
@@ -160,6 +185,14 @@ export default function CropsPage() {
                       </Button>
                       <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 hover:text-primary rounded-full transition-all">
                         <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-8 w-8 hover:bg-destructive/10 hover:text-destructive rounded-full transition-all"
+                        onClick={() => handleDelete(crop)}
+                      >
+                        <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </TableCell>
