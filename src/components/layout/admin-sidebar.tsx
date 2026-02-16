@@ -11,7 +11,9 @@ import {
   Truck,
   CreditCard,
   Settings,
-  HelpCircle
+  HelpCircle,
+  TrendingUp,
+  BarChart4
 } from "lucide-react"
 
 import {
@@ -42,6 +44,16 @@ const navItems = [
     title: "Inventory",
     icon: Box,
     url: "/crops",
+  },
+  {
+    title: "Market Prices",
+    icon: TrendingUp,
+    url: "/market-prices",
+  },
+  {
+    title: "AI Analytics",
+    icon: BarChart4,
+    url: "/analytics",
   },
   {
     title: "Logistics",

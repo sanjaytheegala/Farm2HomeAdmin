@@ -5,250 +5,91 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
-      "description": "Represents a user within the Farm2Home platform, including farmers, consumers, and administrators. This entity stores core user details and their assigned role.",
+      "description": "Represents a user within the Farm2Home platform.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the User entity."
-        },
-        "firstName": {
-          "type": "string",
-          "description": "The first name of the user."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "The last name of the user."
-        },
-        "email": {
-          "type": "string",
-          "description": "The primary email address of the user, used for communication and login (handled by external auth system).",
-          "format": "email"
-        },
-        "role": {
-          "type": "string",
-          "description": "The role of the user within the platform (e.g., 'farmer', 'consumer', 'admin')."
-        },
-        "addressLine1": {
-          "type": "string",
-          "description": "The first line of the user's primary address."
-        },
-        "city": {
-          "type": "string",
-          "description": "The city component of the user's address."
-        },
-        "state": {
-          "type": "string",
-          "description": "The state or province component of the user's address."
-        },
-        "zipCode": {
-          "type": "string",
-          "description": "The postal or zip code component of the user's address."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the user account was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the user account was last updated.",
-          "format": "date-time"
-        }
+        "id": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string" },
+        "addressLine1": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "zipCode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "firstName",
-        "lastName",
-        "email",
-        "role",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["id", "firstName", "lastName", "email", "role", "createdAt", "updatedAt"]
     },
     "Crop": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Crop",
       "type": "object",
-      "description": "Represents a crop or agricultural produce available on the Farm2Home platform.",
+      "description": "Represents a crop available on the platform.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Crop entity."
-        },
-        "cropName": {
-          "type": "string",
-          "description": "The name of the crop."
-        },
-        "description": {
-          "type": "string",
-          "description": "A detailed description of the crop."
-        },
-        "price": {
-          "type": "number",
-          "description": "The price of the crop."
-        },
-        "unit": {
-          "type": "string",
-          "description": "The unit of measurement (e.g., 'kg', 'piece')."
-        },
-        "quantity": {
-          "type": "number",
-          "description": "The available quantity in stock."
-        },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL to an image of the crop.",
-          "format": "uri"
-        },
-        "category": {
-          "type": "string",
-          "description": "The category of the crop."
-        },
-        "status": {
-          "type": "string",
-          "description": "Availability status."
-        },
-        "farmerId": {
-          "type": "string",
-          "description": "Reference to the farmer."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the crop was added.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the crop was last updated.",
-          "format": "date-time"
-        }
+        "id": { "type": "string" },
+        "cropName": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "unit": { "type": "string" },
+        "quantity": { "type": "number" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "category": { "type": "string" },
+        "status": { "type": "string" },
+        "farmerId": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "verificationReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "cropName",
-        "price",
-        "quantity",
-        "category",
-        "status",
-        "farmerId",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["id", "cropName", "price", "quantity", "category", "status", "farmerId", "createdAt", "updatedAt"]
+    },
+    "MarketRate": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MarketRate",
+      "type": "object",
+      "description": "Daily market rates approved by the Admin.",
+      "properties": {
+        "id": { "type": "string" },
+        "cropName": { "type": "string" },
+        "state": { "type": "string" },
+        "district": { "type": "string" },
+        "minPrice": { "type": "number" },
+        "maxPrice": { "type": "number" },
+        "modalPrice": { "type": "number" },
+        "sourceMarket": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "approvedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["cropName", "state", "minPrice", "maxPrice", "modalPrice", "date"]
     },
     "Order": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Order",
       "type": "object",
-      "description": "Represents a customer's purchase order.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Order entity."
-        },
-        "customerId": {
-          "type": "string",
-          "description": "Reference to the User who placed the order."
-        },
-        "farmerId": {
-          "type": "string",
-          "description": "Reference to the farmer fulfilling the order."
-        },
-        "orderDate": {
-          "type": "string",
-          "description": "The date and time when the order was placed.",
-          "format": "date-time"
-        },
-        "totalAmount": {
-          "type": "number",
-          "description": "The total monetary amount."
-        },
-        "status": {
-          "type": "string",
-          "description": "The current status."
-        },
-        "deliveryAddress": {
-          "type": "string",
-          "description": "The delivery address."
-        },
-        "paymentStatus": {
-          "type": "string",
-          "description": "The payment status."
-        },
-        "orderItemIds": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when updated.",
-          "format": "date-time"
-        }
+        "id": { "type": "string" },
+        "customerId": { "type": "string" },
+        "farmerId": { "type": "string" },
+        "orderDate": { "type": "string", "format": "date-time" },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string" }
       },
-      "required": [
-        "id",
-        "customerId",
-        "farmerId",
-        "orderDate",
-        "totalAmount",
-        "status",
-        "deliveryAddress",
-        "paymentStatus",
-        "orderItemIds",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["id", "customerId", "farmerId", "totalAmount", "status"]
     },
     "Notification": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Notification",
       "type": "object",
-      "description": "Represents a notification sent to a user (e.g., a farmer).",
       "properties": {
-        "id": {
-          "type": "string"
-        },
-        "farmerId": {
-          "type": "string",
-          "description": "Reference to the farmer who should receive the notification."
-        },
-        "message": {
-          "type": "string",
-          "description": "The notification message text."
-        },
-        "timestamp": {
-          "type": "string",
-          "format": "date-time",
-          "description": "When the notification was created."
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "read",
-            "unread"
-          ],
-          "description": "Current status of the notification."
-        }
-      },
-      "required": [
-        "farmerId",
-        "message",
-        "timestamp",
-        "status"
-      ]
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "message": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["read", "unread"] }
+      }
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
     "structure": [
@@ -256,64 +97,32 @@
         "path": "/users/{userId}",
         "definition": {
           "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user profiles.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique ID of the user."
-            }
-          ]
+          "schema": { "$ref": "#/backend/entities/User" },
+          "description": "User profiles."
         }
       },
       {
         "path": "/crops/{cropId}",
         "definition": {
           "entityName": "Crop",
-          "schema": {
-            "$ref": "#/backend/entities/Crop"
-          },
-          "description": "Contains crops offered by farmers.",
-          "params": [
-            {
-              "name": "cropId",
-              "description": "The unique ID of the crop."
-            }
-          ]
+          "schema": { "$ref": "#/backend/entities/Crop" },
+          "description": "Crops listed by farmers."
+        }
+      },
+      {
+        "path": "/market_rates/{rateId}",
+        "definition": {
+          "entityName": "MarketRate",
+          "schema": { "$ref": "#/backend/entities/MarketRate" },
+          "description": "Daily approved market rates."
         }
       },
       {
         "path": "/orders/{orderId}",
         "definition": {
           "entityName": "Order",
-          "schema": {
-            "$ref": "#/backend/entities/Order"
-          },
-          "description": "Stores customer purchase orders.",
-          "params": [
-            {
-              "name": "orderId",
-              "description": "The unique ID of the order."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/notifications/{notificationId}",
-        "definition": {
-          "entityName": "Notification",
-          "schema": {
-            "$ref": "#/backend/entities/Notification"
-          },
-          "description": "Stores notifications for users.",
-          "params": [
-            {
-              "name": "notificationId",
-              "description": "The unique ID of the notification."
-            }
-          ]
+          "schema": { "$ref": "#/backend/entities/Order" },
+          "description": "Sales orders."
         }
       }
     ]
