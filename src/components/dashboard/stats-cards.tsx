@@ -60,19 +60,19 @@ export function StatsCards() {
       {stats.map((stat) => (
         <Card 
           key={stat.title} 
-          className="shadow-sm border-primary/10 bg-gradient-to-br from-primary/[0.03] to-background hover:shadow-md transition-all duration-300"
+          className="shadow-sm border-[#4fa0ff]/20 bg-gradient-to-br from-[#4fa0ff]/[0.05] to-background hover:shadow-md transition-all duration-300"
         >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {stat.title}
             </CardTitle>
-            <div className="p-1.5 rounded-full bg-primary/5">
-              <stat.icon className="h-3.5 w-3.5 text-primary/60" />
+            <div className="p-1.5 rounded-full bg-[#4fa0ff]/10">
+              <stat.icon className="h-3.5 w-3.5 text-[#4fa0ff]" />
             </div>
           </CardHeader>
           <CardContent>
             {stat.isLoading ? (
-              <Loader2 className="h-6 w-6 animate-spin text-primary/30" />
+              <Loader2 className="h-6 w-6 animate-spin text-[#4fa0ff]/30" />
             ) : (
               <div className="text-2xl font-bold tracking-tight text-foreground">{stat.value.toLocaleString()}</div>
             )}
