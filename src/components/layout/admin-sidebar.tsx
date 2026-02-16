@@ -10,8 +10,7 @@ import {
   Truck,
   ShoppingCart,
   Settings,
-  HelpCircle,
-  Leaf
+  HelpCircle
 } from "lucide-react"
 
 import {
@@ -75,10 +74,6 @@ export function AdminSidebar() {
     <Sidebar collapsible="icon" className="border-r shadow-xl z-40 bg-sidebar">
       <SidebarHeader className="h-16 flex items-center px-4 border-b">
         <Link href="/" className="flex items-center gap-2 font-headline font-bold text-primary group">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground group-hover:scale-110 transition-transform shadow-lg shadow-primary/30">
-            <Leaf className="h-5 w-5" />
-          </div>
-          <span className="truncate group-data-[collapsible=icon]:hidden transition-all group-hover:tracking-tight">Farm2Home</span>
         </Link>
       </SidebarHeader>
       <SidebarContent className="px-2">
