@@ -1,7 +1,7 @@
-
 'use server';
 /**
  * @fileOverview AI Flow for fetching live market prices for specific crops and regions.
+ * Converts source data (like quintals) to Price per 1kg format.
  */
 
 import { ai } from '@/ai/genkit';
@@ -15,9 +15,9 @@ const MarketPriceInputSchema = z.object({
 
 const PriceDataSchema = z.object({
   cropName: z.string(),
-  minPrice: z.number().describe('Minimum price per quintal or unit'),
-  maxPrice: z.number().describe('Maximum price per quintal or unit'),
-  modalPrice: z.number().describe('The most common price currently occurring'),
+  minPrice: z.number().describe('Minimum price per 1kg (Converted from quintal/bag if necessary)'),
+  maxPrice: z.number().describe('Maximum price per 1kg (Converted from quintal/bag if necessary)'),
+  modalPrice: z.number().describe('The most common price currently occurring per 1kg'),
   sourceMarket: z.string().describe('The specific market yard where this data comes from (e.g., Guntur, Nizamabad)'),
   reasoning: z.string().describe('Brief explanation of why this source was prioritized'),
 });
@@ -42,6 +42,12 @@ const prompt = ai.definePrompt({
   - If "Chilli" is requested, you MUST check the Guntur Market Yard (Asia's largest) prices first.
   - If "Turmeric" is requested, check Nizamabad and Erode markets.
   - If "Tomato" is requested, check Madanapalle and Kolar markets.
+  
+  UNIT CONVERSION REQUIREMENT:
+  - You MUST provide all prices in "Price per 1kg" format.
+  - If the source data is in Quintals (100kg), divide the value by 100.
+  - If the source data is in bags/units, calculate the approximate per kg rate.
+  - Ensure the modalPrice, minPrice, and maxPrice reflect the price of exactly 1 kilogram of the produce.
   
   Current Date: ${new Date().toLocaleDateString()}
   
