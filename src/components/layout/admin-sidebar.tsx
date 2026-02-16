@@ -11,8 +11,7 @@ import {
   Truck,
   CreditCard,
   Settings,
-  HelpCircle,
-  ShieldCheck
+  HelpCircle
 } from "lucide-react"
 
 import {
@@ -76,9 +75,6 @@ export function AdminSidebar() {
     <Sidebar collapsible="icon" className="border-r shadow-none z-40 bg-sidebar">
       <SidebarHeader className="h-16 flex items-center px-4 border-b">
         <Link href="/" className="flex items-center gap-3 font-semibold text-foreground">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-sm">
-             <ShieldCheck className="h-5 w-5" />
-          </div>
           <span className="truncate group-data-[collapsible=icon]:hidden text-lg tracking-tight">
             Farm2Home <span className="text-muted-foreground font-normal">Console</span>
           </span>
