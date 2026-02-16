@@ -9,9 +9,9 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Sprout, Loader2, AlertCircle } from "lucide-react"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Card, CardContent } from "@/components/ui/card"
+import { Loader2, AlertCircle } from "lucide-react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 
 const ADMIN_EMAIL = "eagletheegala@gmail.com"
 
@@ -46,73 +46,70 @@ export default function LoginPage() {
 
     setIsSubmitting(true)
     initiateEmailSignIn(auth, email, password)
-    // Auth listener in useEffect handles redirection or error
+    
+    // Auth listener in useEffect handles redirection
     setTimeout(() => setIsSubmitting(false), 2000)
   }
 
   if (isUserLoading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      <div className="flex h-screen w-full items-center justify-center bg-[#f8f9fa]">
+        <Loader2 className="h-10 w-10 animate-spin text-[#4CAF50]" />
       </div>
     )
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
-      <Card className="w-full max-w-md shadow-2xl border-white/50 glass-effect animate-in fade-in zoom-in-95 duration-500">
-        <CardHeader className="space-y-1 text-center">
-          <div className="flex justify-center mb-4">
-            <div className="rounded-2xl bg-primary/10 p-3 ring-8 ring-primary/5">
-              <Sprout className="h-10 w-10 text-primary" />
-            </div>
-          </div>
-          <CardTitle className="text-3xl font-headline font-bold text-primary">Farm2Home Admin</CardTitle>
-          <CardDescription>Sign in with your administrator credentials</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+    <div className="flex min-h-screen items-center justify-center bg-[#f8f9fa] p-4 font-body">
+      <Card className="w-full max-w-[380px] bg-white shadow-sm border-[#eee] rounded-xl overflow-hidden py-10">
+        <CardContent className="px-10">
           {error && (
-            <Alert variant="destructive" className="animate-in slide-in-from-top-2">
+            <Alert variant="destructive" className="mb-6 py-2 px-3 border-none bg-destructive/10 text-destructive rounded-md flex items-center gap-2">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Error</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
+              <AlertDescription className="text-xs font-medium">{error}</AlertDescription>
             </Alert>
           )}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-1.5">
+              <Label 
+                htmlFor="email" 
+                className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block"
+              >
+                Email
+              </Label>
               <Input 
                 id="email" 
                 type="email" 
-                placeholder="admin@example.com" 
                 required 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="rounded-xl"
+                className="h-11 border-[#ddd] focus-visible:ring-1 focus-visible:ring-[#4CAF50] focus-visible:border-[#4CAF50] rounded-md bg-white transition-all shadow-none"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+            <div className="space-y-1.5">
+              <Label 
+                htmlFor="password" 
+                className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block"
+              >
+                Password
+              </Label>
               <Input 
                 id="password" 
                 type="password" 
                 required 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="rounded-xl"
+                className="h-11 border-[#ddd] focus-visible:ring-1 focus-visible:ring-[#4CAF50] focus-visible:border-[#4CAF50] rounded-md bg-white transition-all shadow-none"
               />
             </div>
             <Button 
               type="submit" 
-              className="w-full rounded-xl py-6 text-lg font-semibold shadow-lg shadow-primary/20 transition-all hover:scale-[1.02]" 
+              className="w-full bg-[#2e7d32] hover:bg-[#1b5e20] text-white h-12 rounded-md font-semibold text-sm transition-all duration-200 mt-2 shadow-sm border-none" 
               disabled={isSubmitting}
             >
-              {isSubmitting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : "Sign In"}
+              {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : "Sign In"}
             </Button>
           </form>
-          <div className="text-center text-xs text-muted-foreground pt-4">
-            Authorized admin access only. All activities are monitored.
-          </div>
         </CardContent>
       </Card>
     </div>
