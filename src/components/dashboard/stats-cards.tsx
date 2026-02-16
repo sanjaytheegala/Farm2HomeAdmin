@@ -1,3 +1,4 @@
+
 "use client"
 
 import { collection } from "firebase/firestore"
@@ -17,16 +18,16 @@ export function StatsCards() {
   const firestore = useFirestore()
   
   const usersQuery = useMemoFirebase(() => collection(firestore, "users"), [firestore])
-  const productsQuery = useMemoFirebase(() => collection(firestore, "products"), [firestore])
+  const cropsQuery = useMemoFirebase(() => collection(firestore, "crops"), [firestore])
   const ordersQuery = useMemoFirebase(() => collection(firestore, "orders"), [firestore])
 
   const { data: users, isLoading: usersLoading } = useCollection(usersQuery)
-  const { data: products, isLoading: productsLoading } = useCollection(productsQuery)
+  const { data: crops, isLoading: cropsLoading } = useCollection(cropsQuery)
   const { data: orders, isLoading: ordersLoading } = useCollection(ordersQuery)
 
   const farmerCount = (users || []).filter(u => u.role?.toLowerCase() === "farmer").length
   const consumerCount = (users || []).filter(u => u.role?.toLowerCase() === "consumer").length
-  const productCount = (products || []).length
+  const cropCount = (crops || []).length
   const pendingOrderCount = (orders || []).filter(o => o.status?.toLowerCase() === "pending").length
 
   const stats = [
@@ -52,13 +53,13 @@ export function StatsCards() {
     },
     {
       title: "Active Crops",
-      value: productCount,
-      description: "Available categories",
+      value: cropCount,
+      description: "From 'crops' collection",
       icon: Sprout,
       trend: "-2% from last month",
       trendType: "down",
       color: "text-primary",
-      isLoading: productsLoading
+      isLoading: cropsLoading
     },
     {
       title: "Pending Orders",
