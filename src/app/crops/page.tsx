@@ -54,7 +54,6 @@ export default function CropsPage() {
   const formatDate = (dateValue: any) => {
     if (!dateValue) return 'N/A';
     try {
-      // Handle Firestore Timestamp object or Date string
       const date = dateValue?.toDate ? dateValue.toDate() : new Date(dateValue);
       return date.toLocaleDateString('en-GB'); // DD/MM/YYYY format
     } catch (e) {
@@ -107,10 +106,10 @@ export default function CropsPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                <SelectItem value="vegetables">Vegetables</SelectItem>
-                <SelectItem value="grains">Grains</SelectItem>
-                <SelectItem value="fruit">Fruit</SelectItem>
-                <SelectItem value="dairy">Dairy</SelectItem>
+                <SelectItem value="Vegetables">Vegetables</SelectItem>
+                <SelectItem value="Grains">Grains</SelectItem>
+                <SelectItem value="Fruit">Fruit</SelectItem>
+                <SelectItem value="Dairy">Dairy</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -132,7 +131,7 @@ export default function CropsPage() {
                 <TableHead>Price</TableHead>
                 <TableHead>Stock</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Submission Date</TableHead>
+                <TableHead>Date Added</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
