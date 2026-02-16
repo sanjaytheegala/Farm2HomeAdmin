@@ -1,5 +1,4 @@
-
-"use client"
+'use client';
 
 import { useState, useEffect } from "react"
 import { useAuth, useUser } from "@/firebase/index"
@@ -45,10 +44,16 @@ export default function LoginPage() {
     }
 
     setIsSubmitting(true)
-    initiateEmailSignIn(auth, email, password)
-    
-    // Reset submitting state after a timeout if login hasn't redirected
-    setTimeout(() => setIsSubmitting(false), 2000)
+    initiateEmailSignIn(auth, email, password, (err) => {
+      setIsSubmitting(false)
+      if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
+        setError("Invalid credentials. Please check your email and password.")
+      } else if (err.code === 'auth/too-many-requests') {
+        setError("Too many failed attempts. Please try again later.")
+      } else {
+        setError("An error occurred during sign in. Please try again.")
+      }
+    })
   }
 
   if (isUserLoading) {
