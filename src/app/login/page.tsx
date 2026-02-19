@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent } from "@/components/ui/card"
-import { Loader2, AlertCircle } from "lucide-react"
+import { Loader2, AlertCircle, ShieldCheck } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 
 const ADMIN_EMAIL = "eagletheegala@gmail.com"
@@ -28,7 +28,7 @@ export default function LoginPage() {
       if (user.email === ADMIN_EMAIL) {
         router.push("/")
       } else {
-        setError("Access Denied: You do not have administrator privileges.")
+        setError("Access Denied: Admin privileges required.")
         signOut(auth)
       }
     }
@@ -39,96 +39,87 @@ export default function LoginPage() {
     setError(null)
 
     if (email !== ADMIN_EMAIL) {
-      setError("Unauthorized email address.")
+      setError("Unauthorized administrative access.")
       return
     }
 
     setIsSubmitting(true)
     initiateEmailSignIn(auth, email, password, (err) => {
       setIsSubmitting(false)
-      if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
-        setError("Invalid credentials. Please check your email and password.")
-      } else if (err.code === 'auth/too-many-requests') {
-        setError("Too many failed attempts. Please try again later.")
-      } else {
-        setError("An error occurred during sign in. Please try again.")
-      }
+      setError("Authentication failed. Please check credentials.")
     })
   }
 
   if (isUserLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-[#f8fafc]">
-        <Loader2 className="h-10 w-10 animate-spin text-[#4c1d95]" />
+        <Loader2 className="h-10 w-10 animate-spin text-[#4fa0ff]" />
       </div>
     )
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] p-4 font-body">
-      <Card className="w-full max-w-[340px] bg-gradient-to-b from-[#8b5cf6] to-[#4c1d95] border-none shadow-2xl rounded-tr-[2.5rem] rounded-bl-[2.5rem] rounded-tl-none rounded-br-none overflow-hidden py-8 animate-in fade-in zoom-in-95 duration-500">
-        <CardContent className="px-8">
-          {error && (
-            <Alert variant="destructive" className="mb-4 py-2 px-3 border-none bg-white/20 text-white rounded-lg flex items-center gap-2">
-              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-              <AlertDescription className="text-[10px] font-semibold leading-tight">{error}</AlertDescription>
-            </Alert>
-          )}
-          
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label 
-                htmlFor="email" 
-                className="text-[10px] font-bold text-white/90 uppercase tracking-[0.1em] ml-0.5"
-              >
-                Email
-              </Label>
-              <Input 
-                id="email" 
-                type="email" 
-                placeholder="admin@farm2home.com"
-                required 
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="h-10 bg-white/10 border-white/20 text-white placeholder:text-white/30 text-sm focus-visible:ring-white/40 focus-visible:border-white/50 rounded-none rounded-tr-lg rounded-bl-lg transition-all duration-300"
-              />
-            </div>
-            
-            <div className="space-y-1.5">
-              <Label 
-                htmlFor="password" 
-                className="text-[10px] font-bold text-white/90 uppercase tracking-[0.1em] ml-0.5"
-              >
-                Password
-              </Label>
-              <Input 
-                id="password" 
-                type="password" 
-                placeholder="••••••••"
-                required 
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="h-10 bg-white/10 border-white/20 text-white placeholder:text-white/30 text-sm focus-visible:ring-white/40 focus-visible:border-white/50 rounded-none rounded-tr-lg rounded-bl-lg transition-all duration-300"
-              />
-            </div>
+    <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] p-4">
+      <div className="w-full max-w-[400px] space-y-8">
+        <div className="text-center space-y-2">
+          <div className="mx-auto w-16 h-16 bg-gradient-to-br from-[#4fa0ff] to-[#7553f1] rounded-2xl flex items-center justify-center shadow-lg shadow-[#4fa0ff]/20 mb-4 rotate-3">
+            <ShieldCheck className="text-white h-8 w-8" />
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-800">Admin Console</h1>
+          <p className="text-slate-500 text-sm">Authorized personnel only</p>
+        </div>
 
-            <Button 
-              type="submit" 
-              className="w-full bg-white hover:bg-white/90 text-[#4c1d95] h-10 rounded-none rounded-tr-lg rounded-bl-lg font-bold text-[11px] uppercase tracking-wider transition-all duration-300 mt-2 shadow-lg active:scale-[0.98]" 
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <div className="flex items-center gap-2">
-                  <Loader2 className="h-3 w-3 animate-spin" />
-                  <span>Signing In...</span>
-                </div>
-              ) : (
-                "Sign In"
-              )}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+        <Card className="border-none shadow-2xl rounded-3xl overflow-hidden bg-white">
+          <CardContent className="p-8">
+            {error && (
+              <Alert variant="destructive" className="mb-6 rounded-xl border-none bg-red-50 text-red-600">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription className="text-xs font-semibold">{error}</AlertDescription>
+              </Alert>
+            )}
+            
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Admin Email</Label>
+                <Input 
+                  id="email" 
+                  type="email" 
+                  placeholder="admin@farm2home.com"
+                  required 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="h-12 bg-slate-50 border-slate-100 rounded-xl focus:ring-[#4fa0ff]/20"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Security Key</Label>
+                <Input 
+                  id="password" 
+                  type="password" 
+                  placeholder="••••••••"
+                  required 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="h-12 bg-slate-50 border-slate-100 rounded-xl focus:ring-[#4fa0ff]/20"
+                />
+              </div>
+
+              <Button 
+                type="submit" 
+                className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold shadow-xl transition-all active:scale-[0.98] mt-4" 
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Authenticate Access"}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+        
+        <p className="text-center text-[10px] text-slate-400 font-medium uppercase tracking-widest">
+          Farm2Home Protocol v4.0.2
+        </p>
+      </div>
     </div>
   )
 }
