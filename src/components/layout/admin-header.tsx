@@ -19,33 +19,33 @@ export function AdminHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b bg-background/80 px-4 backdrop-blur-xl sm:px-6 shadow-sm">
+    <header className="sticky top-0 z-30 flex h-20 w-full items-center justify-between border-b border-slate-200 bg-white px-6 backdrop-blur-xl">
       <div className="flex items-center gap-4">
-        <SidebarTrigger className="hover:bg-primary/10 transition-colors" />
+        <SidebarTrigger className="hover:bg-slate-100 transition-colors text-slate-500" />
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-6">
         <div className="relative hidden max-w-sm lg:block group">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[#4fa0ff] transition-colors" />
           <Input
             type="search"
             placeholder="Search analytics..."
-            className="w-[200px] pl-10 bg-muted/30 border-none focus-visible:ring-primary/50 transition-all rounded-full lg:w-[300px]"
+            className="w-[300px] pl-11 bg-slate-100 border-none focus-visible:ring-2 focus-visible:ring-[#4fa0ff]/50 transition-all rounded-full h-11 text-sm"
           />
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="relative hover:bg-primary/10 rounded-full transition-all">
-            <Bell className="h-5 w-5" />
-            <span className="absolute right-2.5 top-2.5 flex h-2 w-2 rounded-full bg-secondary ring-2 ring-background animate-pulse"></span>
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" className="relative hover:bg-slate-100 rounded-full transition-all text-slate-500">
+            <Bell className="h-6 w-6" />
+            <span className="absolute right-2 top-2 flex h-2.5 w-2.5 rounded-full bg-[#4fa0ff] ring-2 ring-white"></span>
           </Button>
           <Button 
             variant="outline" 
             size="sm" 
-            className="gap-2 border-primary text-primary hover:bg-primary hover:text-white transition-all rounded-full px-4 shadow-sm"
+            className="gap-2 border-red-400 text-red-500 hover:bg-red-50 hover:text-red-600 transition-all rounded-full px-5 h-10 font-bold text-xs uppercase tracking-wider"
             onClick={handleLogout}
           >
             <LogOut className="h-4 w-4" />
-            <span className="hidden sm:inline">Logout</span>
+            Logout
           </Button>
         </div>
       </div>

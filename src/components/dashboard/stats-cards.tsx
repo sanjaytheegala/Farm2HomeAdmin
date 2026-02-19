@@ -5,12 +5,13 @@ import { collection } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
 import { 
   Users, 
-  TrendingUp, 
   Box, 
   Activity,
-  Loader2
+  Loader2,
+  Tractor
 } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
 
 export function StatsCards() {
   const firestore = useFirestore()
@@ -32,51 +33,76 @@ export function StatsCards() {
     {
       title: "Active Farmers",
       value: farmerCount,
-      icon: Users,
+      icon: Tractor,
+      borderColor: "border-green-500",
+      iconBg: "bg-green-50",
+      iconColor: "text-green-600",
       isLoading: usersLoading
     },
     {
       title: "Registered Buyers",
       value: consumerCount,
       icon: Users,
+      borderColor: "border-blue-500",
+      iconBg: "bg-blue-50",
+      iconColor: "text-[#4fa0ff]",
       isLoading: usersLoading
     },
     {
       title: "Inventory Units",
       value: cropCount,
       icon: Box,
+      borderColor: "border-orange-500",
+      iconBg: "bg-orange-50",
+      iconColor: "text-orange-600",
       isLoading: cropsLoading
     },
     {
       title: "Awaiting Processing",
       value: pendingOrderCount,
       icon: Activity,
+      borderColor: "border-violet-500",
+      iconBg: "bg-violet-50",
+      iconColor: "text-[#7553f1]",
       isLoading: ordersLoading
     },
   ]
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat) => (
         <Card 
           key={stat.title} 
-          className="shadow-sm border-[#4fa0ff]/20 bg-gradient-to-br from-[#4fa0ff]/[0.05] to-background hover:shadow-md transition-all duration-300"
+          className={`relative border-none border-l-4 ${stat.borderColor} bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden group`}
         >
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {stat.title}
-            </CardTitle>
-            <div className="p-1.5 rounded-full bg-[#4fa0ff]/10">
-              <stat.icon className="h-3.5 w-3.5 text-[#4fa0ff]" />
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className={`p-3 rounded-xl ${stat.iconBg} transition-transform duration-300 group-hover:scale-110`}>
+                <stat.icon className={`h-6 w-6 ${stat.iconColor}`} />
+              </div>
+              <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 gap-1.5 px-2 py-0.5 text-[10px] font-bold">
+                <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                LIVE
+              </Badge>
             </div>
-          </CardHeader>
-          <CardContent>
-            {stat.isLoading ? (
-              <Loader2 className="h-6 w-6 animate-spin text-[#4fa0ff]/30" />
-            ) : (
-              <div className="text-2xl font-bold tracking-tight text-foreground">{stat.value.toLocaleString()}</div>
-            )}
-            <p className="text-[10px] text-muted-foreground mt-1 font-medium">Real-time database count</p>
+            
+            <div className="space-y-1">
+              <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
+                {stat.title}
+              </h3>
+              {stat.isLoading ? (
+                <Loader2 className="h-9 w-9 animate-spin text-slate-200" />
+              ) : (
+                <div className="text-4xl font-bold tracking-tight text-slate-800">
+                  {stat.value.toLocaleString()}
+                </div>
+              )}
+            </div>
+            
+            <div className="mt-4 pt-4 border-t border-slate-50 flex items-center justify-between">
+              <span className="text-[10px] font-medium text-slate-400">Database Synchronized</span>
+              <span className="text-[10px] font-bold text-slate-300">v2.4.0</span>
+            </div>
           </CardContent>
         </Card>
       ))}

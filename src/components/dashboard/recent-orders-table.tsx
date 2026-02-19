@@ -14,7 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ExternalLink, Eye, Pencil, Loader2, ShoppingCart } from "lucide-react"
+import { ExternalLink, Eye, Loader2, ShoppingCart } from "lucide-react"
 import Link from "next/link"
 
 export function RecentOrdersTable() {
@@ -31,45 +31,53 @@ export function RecentOrdersTable() {
     .slice(0, 5)
 
   return (
-    <Card className="h-full shadow-md border-white/50 glass-effect">
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="p-2 bg-primary/10 rounded-lg">
-            <ShoppingCart className="h-4 w-4 text-primary" />
+    <Card className="h-full shadow-md border-none rounded-2xl bg-white overflow-hidden">
+      <CardHeader className="flex flex-row items-center justify-between px-6 py-6 border-b border-slate-50">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 bg-slate-50 rounded-xl text-slate-600">
+            <ShoppingCart className="h-5 w-5" />
           </div>
-          <CardTitle className="text-xl font-headline font-semibold text-primary">
+          <CardTitle className="text-xl font-bold text-slate-800">
             Recent Orders
           </CardTitle>
         </div>
-        <Button variant="outline" size="sm" asChild className="gap-1.5 border-primary text-primary hover:bg-primary hover:text-white transition-all rounded-full">
+        <Button variant="default" size="sm" asChild className="bg-[#4fa0ff] hover:bg-[#4fa0ff]/90 text-white rounded-full px-5 font-bold text-xs uppercase transition-all shadow-md shadow-[#4fa0ff]/20">
           <Link href="/orders">
-            View All <ExternalLink className="h-3 w-3" />
+            View All <ExternalLink className="h-3 w-3 ml-1.5" />
           </Link>
         </Button>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-0">
         {isLoading ? (
-          <div className="flex h-40 items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-primary/50" />
+          <div className="flex h-64 items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-[#4fa0ff]/40" />
+          </div>
+        ) : recentOrders.length === 0 ? (
+          <div className="flex h-64 flex-col items-center justify-center text-center p-8">
+            <ShoppingCart className="h-16 w-16 text-slate-200 mb-4" />
+            <h4 className="text-slate-800 font-bold">No orders found</h4>
+            <p className="text-slate-400 text-sm mt-1">New transactions will appear here automatically.</p>
           </div>
         ) : (
           <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/30 border-none">
-                <TableHead className="rounded-l-lg">ID</TableHead>
-                <TableHead>Total</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right rounded-r-lg">Actions</TableHead>
+            <TableHeader className="bg-slate-50">
+              <TableRow className="border-none">
+                <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-500 pl-6">Order ID</TableHead>
+                <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Total</TableHead>
+                <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Status</TableHead>
+                <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-500 text-right pr-6">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {recentOrders.map((order) => (
-                <TableRow key={order.id} className="group transition-all duration-200 hover:bg-primary/5 border-b border-muted/50">
-                  <TableCell className="font-medium font-code text-xs">
-                    {order.id.slice(0, 6).toUpperCase()}
+                <TableRow key={order.id} className="group transition-all duration-200 hover:bg-slate-50 border-b border-slate-50">
+                  <TableCell className="py-5 font-mono text-xs font-bold text-slate-400 pl-6">
+                    #{order.id.slice(0, 8).toUpperCase()}
                   </TableCell>
-                  <TableCell className="font-bold text-sm">${order.totalAmount?.toFixed(2)}</TableCell>
-                  <TableCell>
+                  <TableCell className="py-5">
+                    <span className="font-black text-slate-800 tracking-tight">₹{order.totalAmount?.toLocaleString()}</span>
+                  </TableCell>
+                  <TableCell className="py-5">
                     <Badge
                       variant={
                         order.status === "Completed" || order.status === "Delivered"
@@ -78,27 +86,20 @@ export function RecentOrdersTable() {
                           ? "secondary"
                           : "outline"
                       }
-                      className="text-[10px] px-2 py-0"
+                      className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                        order.status === "Completed" ? "bg-green-100 text-green-700" : ""
+                      }`}
                     >
                       {order.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full">
-                        <Eye className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
+                  <TableCell className="py-5 text-right pr-6">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-slate-400 hover:text-[#4fa0ff] hover:bg-[#4fa0ff]/10">
+                      <Eye className="h-4 w-4" />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
-              {recentOrders.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={4} className="h-32 text-center text-muted-foreground">
-                    No orders found.
-                  </TableCell>
-                </TableRow>
-              )}
             </TableBody>
           </Table>
         )}

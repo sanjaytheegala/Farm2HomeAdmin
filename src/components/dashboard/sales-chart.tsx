@@ -2,105 +2,94 @@
 "use client"
 
 import { TrendingUp } from "lucide-react"
-import { Area, AreaChart, CartesianGrid, XAxis, ResponsiveContainer } from "recharts"
+import { Area, AreaChart, CartesianGrid, XAxis, ResponsiveContainer, Tooltip } from "recharts"
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {
-  ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/components/ui/chart"
 
 const chartData = [
-  { month: "January", orders: 186, sales: 80 },
-  { month: "February", orders: 305, sales: 200 },
-  { month: "March", orders: 237, sales: 120 },
-  { month: "April", orders: 73, sales: 190 },
+  { month: "Jan", orders: 186, sales: 80 },
+  { month: "Feb", orders: 305, sales: 200 },
+  { month: "Mar", orders: 237, sales: 120 },
+  { month: "Apr", orders: 73, sales: 190 },
   { month: "May", orders: 209, sales: 130 },
-  { month: "June", orders: 214, sales: 140 },
+  { month: "Jun", orders: 214, sales: 140 },
 ]
-
-const chartConfig = {
-  orders: {
-    label: "Orders",
-    color: "hsl(var(--primary))",
-  },
-  sales: {
-    label: "Sales",
-    color: "hsl(var(--secondary))",
-  },
-} satisfies ChartConfig
 
 export function SalesChart() {
   return (
-    <Card className="shadow-md border-white/50 glass-effect">
-      <CardHeader>
-        <CardTitle className="text-primary">Performance Analytics</CardTitle>
-        <CardDescription>
-          Showing total orders and sales for the last 6 months
-        </CardDescription>
+    <Card className="shadow-md border-none rounded-2xl bg-white p-6 h-full">
+      <CardHeader className="p-0 mb-8 flex flex-row items-center justify-between">
+        <div>
+          <CardTitle className="text-xl font-bold text-slate-800">Performance Analytics</CardTitle>
+          <p className="text-sm text-slate-500 mt-1">Order and sales trends (last 6 months)</p>
+        </div>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-full bg-[#4fa0ff]"></span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Orders</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-full bg-slate-200"></span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Sales</span>
+          </div>
+        </div>
       </CardHeader>
-      <CardContent>
-        <ChartContainer config={chartConfig} className="h-[300px] w-full">
+      <CardContent className="p-0">
+        <div className="h-[300px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={chartData}
-              margin={{
-                left: 12,
-                right: 12,
-              }}
+              margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
             >
-              <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
+              <defs>
+                <linearGradient id="colorOrders" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#4fa0ff" stopOpacity={0.3}/>
+                  <stop offset="95%" stopColor="#4fa0ff" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#f1f5f9" />
               <XAxis
                 dataKey="month"
                 tickLine={false}
                 axisLine={false}
-                tickMargin={8}
-                tickFormatter={(value) => value.slice(0, 3)}
+                tick={{ fill: '#94a3b8', fontSize: 12 }}
+                tickMargin={15}
               />
-              <ChartTooltip
-                cursor={false}
-                content={<ChartTooltipContent indicator="dot" />}
+              <Tooltip 
+                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                cursor={{ stroke: '#4fa0ff', strokeWidth: 2 }}
               />
               <Area
                 dataKey="sales"
                 type="natural"
-                fill="hsl(var(--secondary))"
-                fillOpacity={0.1}
-                stroke="hsl(var(--secondary))"
-                stackId="a"
+                stroke="#cbd5e1"
+                fill="#f1f5f9"
+                strokeWidth={2}
               />
               <Area
                 dataKey="orders"
                 type="natural"
-                fill="hsl(var(--primary))"
-                fillOpacity={0.4}
-                stroke="hsl(var(--primary))"
-                stackId="a"
+                stroke="#4fa0ff"
+                fill="url(#colorOrders)"
+                strokeWidth={3}
+                activeDot={{ r: 6, fill: '#4fa0ff', strokeWidth: 2, stroke: '#fff' }}
               />
             </AreaChart>
           </ResponsiveContainer>
-        </ChartContainer>
-      </CardContent>
-      <CardFooter>
-        <div className="flex w-full items-start gap-2 text-sm">
-          <div className="grid gap-2">
-            <div className="flex items-center gap-2 font-medium leading-none">
-              Trending up by 5.2% this month <TrendingUp className="h-4 w-4 text-primary" />
-            </div>
-            <div className="flex items-center gap-2 leading-none text-muted-foreground">
-              January - June 2024
-            </div>
-          </div>
         </div>
-      </CardFooter>
+        
+        <div className="mt-8 flex items-center justify-between pt-6 border-t border-slate-50">
+          <div className="flex items-center gap-2 text-[#4fa0ff]">
+            <TrendingUp className="h-5 w-5" />
+            <span className="text-sm font-bold">Up by 5.2% this month</span>
+          </div>
+          <span className="text-xs text-slate-400 font-medium tracking-tight">Period: Jan 2024 - Jun 2024</span>
+        </div>
+      </CardContent>
     </Card>
   )
 }
