@@ -52,7 +52,9 @@ export function AdminSidebar() {
     <Sidebar collapsible="icon" className="border-r border-slate-200 bg-white">
       <SidebarHeader className="h-16 flex items-center justify-between px-4 border-b border-slate-50">
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-white font-black text-xs">F2H</div>
+          <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-white font-black text-xs uppercase">
+            {user?.email?.[0] || 'A'}
+          </div>
           {state === "expanded" && (
             <span className="font-bold tracking-tight text-slate-900 truncate">
               Farm2Home <span className="text-primary">Admin</span>
