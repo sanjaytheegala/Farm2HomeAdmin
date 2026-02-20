@@ -31,13 +31,13 @@ export function RecentOrdersTable() {
     .slice(0, 5)
 
   return (
-    <Card className="h-full shadow-md border-none rounded-2xl bg-white overflow-hidden">
-      <CardHeader className="flex flex-row items-center justify-between px-6 py-6 border-b border-slate-50">
+    <Card className="h-full shadow-md border-none rounded-2xl bg-white dark:bg-card overflow-hidden">
+      <CardHeader className="flex flex-row items-center justify-between px-6 py-6 border-b border-slate-50 dark:border-border">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-slate-50 rounded-xl text-slate-600">
+          <div className="p-2.5 bg-slate-50 dark:bg-muted rounded-xl text-slate-600 dark:text-sidebar-foreground">
             <ShoppingCart className="h-5 w-5" />
           </div>
-          <CardTitle className="text-xl font-bold text-slate-800">
+          <CardTitle className="text-xl font-bold text-slate-800 dark:text-foreground">
             Recent Orders
           </CardTitle>
         </div>
@@ -54,28 +54,28 @@ export function RecentOrdersTable() {
           </div>
         ) : recentOrders.length === 0 ? (
           <div className="flex h-64 flex-col items-center justify-center text-center p-8">
-            <ShoppingCart className="h-16 w-16 text-slate-200 mb-4" />
-            <h4 className="text-slate-800 font-bold">No orders found</h4>
-            <p className="text-slate-400 text-sm mt-1">New transactions will appear here automatically.</p>
+            <ShoppingCart className="h-16 w-16 text-slate-200 dark:text-muted mb-4" />
+            <h4 className="text-slate-800 dark:text-foreground font-bold">No orders found</h4>
+            <p className="text-slate-400 dark:text-muted-foreground text-sm mt-1">New transactions will appear here automatically.</p>
           </div>
         ) : (
           <Table>
-            <TableHeader className="bg-slate-50">
+            <TableHeader className="bg-slate-50 dark:bg-muted">
               <TableRow className="border-none">
-                <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-500 pl-6">Order ID</TableHead>
-                <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Total</TableHead>
-                <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Status</TableHead>
-                <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-500 text-right pr-6">Action</TableHead>
+                <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-muted-foreground pl-6">Order ID</TableHead>
+                <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-muted-foreground">Total</TableHead>
+                <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-muted-foreground">Status</TableHead>
+                <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-muted-foreground text-right pr-6">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {recentOrders.map((order) => (
-                <TableRow key={order.id} className="group transition-all duration-200 hover:bg-slate-50 border-b border-slate-50">
-                  <TableCell className="py-5 font-mono text-xs font-bold text-slate-400 pl-6">
+                <TableRow key={order.id} className="group transition-all duration-200 hover:bg-slate-50 dark:hover:bg-accent border-b border-slate-50 dark:border-border">
+                  <TableCell className="py-5 font-mono text-xs font-bold text-slate-400 dark:text-muted-foreground pl-6">
                     #{order.id.slice(0, 8).toUpperCase()}
                   </TableCell>
                   <TableCell className="py-5">
-                    <span className="font-black text-slate-800 tracking-tight">₹{order.totalAmount?.toLocaleString()}</span>
+                    <span className="font-black text-slate-800 dark:text-foreground tracking-tight">₹{order.totalAmount?.toLocaleString()}</span>
                   </TableCell>
                   <TableCell className="py-5">
                     <Badge
@@ -87,14 +87,14 @@ export function RecentOrdersTable() {
                           : "outline"
                       }
                       className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
-                        order.status === "Completed" ? "bg-green-100 text-green-700" : ""
+                        order.status === "Completed" ? "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]" : ""
                       }`}
                     >
                       {order.status}
                     </Badge>
                   </TableCell>
                   <TableCell className="py-5 text-right pr-6">
-                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-slate-400 hover:text-[#4fa0ff] hover:bg-[#4fa0ff]/10">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-slate-400 dark:text-muted-foreground hover:text-[#4fa0ff] hover:bg-[#4fa0ff]/10">
                       <Eye className="h-4 w-4" />
                     </Button>
                   </TableCell>

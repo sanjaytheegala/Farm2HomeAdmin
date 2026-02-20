@@ -62,26 +62,26 @@ export function StatsCards() {
       {stats.map((stat) => (
         <Card 
           key={stat.title} 
-          className={`relative border-none border-l-4 ${stat.borderColor} bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-500 overflow-hidden group`}
+          className={`relative border-none border-l-4 ${stat.borderColor} bg-white dark:bg-card rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-500 overflow-hidden group`}
         >
           <CardContent className="p-7">
             <div className="space-y-1 mt-4">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400/80">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400/80 dark:text-muted-foreground">
                 {stat.title}
               </h3>
               {stat.isLoading ? (
                 <div className="h-10 flex items-center">
-                  <Loader2 className="h-6 w-6 animate-spin text-slate-200" />
+                  <Loader2 className="h-6 w-6 animate-spin text-slate-200 dark:text-muted" />
                 </div>
               ) : (
-                <div className="text-4xl font-black tracking-tighter text-slate-800 flex items-baseline gap-2">
+                <div className="text-4xl font-black tracking-tighter text-slate-800 dark:text-foreground flex items-baseline gap-2">
                   {stat.value.toLocaleString()}
                 </div>
               )}
             </div>
             
-            <div className="mt-6 pt-5 border-t border-slate-50 flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400">
+            <div className="mt-6 pt-5 border-t border-slate-50 dark:border-border flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 dark:text-muted-foreground">
                 <Activity className="h-3 w-3 opacity-40" />
                 {stat.trend}
               </div>

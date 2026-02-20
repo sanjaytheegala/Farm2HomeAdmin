@@ -21,20 +21,20 @@ const chartData = [
 
 export function SalesChart() {
   return (
-    <Card className="shadow-md border-none rounded-2xl bg-white p-6 h-full">
+    <Card className="shadow-md border-none rounded-2xl bg-white dark:bg-card p-6 h-full">
       <CardHeader className="p-0 mb-8 flex flex-row items-center justify-between">
         <div>
-          <CardTitle className="text-xl font-bold text-slate-800">Performance Analytics</CardTitle>
-          <p className="text-sm text-slate-500 mt-1">Order and sales trends (last 6 months)</p>
+          <CardTitle className="text-xl font-bold text-slate-800 dark:text-foreground">Performance Analytics</CardTitle>
+          <p className="text-sm text-slate-500 dark:text-muted-foreground mt-1">Order and sales trends (last 6 months)</p>
         </div>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <span className="h-3 w-3 rounded-full bg-[#4fa0ff]"></span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Orders</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-muted-foreground">Orders</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-full bg-slate-200"></span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Sales</span>
+            <span className="h-3 w-3 rounded-full bg-slate-200 dark:bg-muted"></span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-muted-foreground">Sales</span>
           </div>
         </div>
       </CardHeader>
@@ -51,7 +51,7 @@ export function SalesChart() {
                   <stop offset="95%" stopColor="#4fa0ff" stopOpacity={0}/>
                 </linearGradient>
               </defs>
-              <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#f1f5f9" />
+              <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#f1f5f9" className="dark:stroke-border/30" />
               <XAxis
                 dataKey="month"
                 tickLine={false}
@@ -60,7 +60,7 @@ export function SalesChart() {
                 tickMargin={15}
               />
               <Tooltip 
-                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', backgroundColor: 'var(--card)' }}
                 cursor={{ stroke: '#4fa0ff', strokeWidth: 2 }}
               />
               <Area
@@ -68,6 +68,7 @@ export function SalesChart() {
                 type="natural"
                 stroke="#cbd5e1"
                 fill="#f1f5f9"
+                className="dark:fill-muted dark:stroke-muted-foreground"
                 strokeWidth={2}
               />
               <Area
@@ -82,12 +83,12 @@ export function SalesChart() {
           </ResponsiveContainer>
         </div>
         
-        <div className="mt-8 flex items-center justify-between pt-6 border-t border-slate-50">
+        <div className="mt-8 flex items-center justify-between pt-6 border-t border-slate-50 dark:border-border">
           <div className="flex items-center gap-2 text-[#4fa0ff]">
             <TrendingUp className="h-5 w-5" />
             <span className="text-sm font-bold">Up by 5.2% this month</span>
           </div>
-          <span className="text-xs text-slate-400 font-medium tracking-tight">Period: Jan 2024 - Jun 2024</span>
+          <span className="text-xs text-slate-400 dark:text-muted-foreground font-medium tracking-tight">Period: Jan 2024 - Jun 2024</span>
         </div>
       </CardContent>
     </Card>

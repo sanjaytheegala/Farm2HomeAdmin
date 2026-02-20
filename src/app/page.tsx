@@ -36,57 +36,57 @@ export default function DashboardPage() {
   return (
     <main className="p-6 lg:p-10 space-y-8 animate-in fade-in duration-500">
       <div className="space-y-1">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard Overview</h2>
-        <p className="text-slate-500 text-sm">Real-time statistics for the Farm2Home marketplace.</p>
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-foreground">Dashboard Overview</h2>
+        <p className="text-slate-500 dark:text-muted-foreground text-sm">Real-time statistics for the Farm2Home marketplace.</p>
       </div>
 
       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
-          <Card key={stat.title} className="border-none shadow-sm bg-white overflow-hidden group hover:shadow-md transition-all">
+          <Card key={stat.title} className="border-none shadow-sm bg-white dark:bg-card overflow-hidden group hover:shadow-md transition-all">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="space-y-1">
-                  <p className="text-xs font-bold uppercase tracking-widest text-slate-400">{stat.title}</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-muted-foreground">{stat.title}</p>
                 </div>
               </div>
-              <div className="text-3xl font-black text-slate-900">{stat.value}</div>
+              <div className="text-3xl font-black text-slate-900 dark:text-foreground">{stat.value}</div>
             </CardContent>
           </Card>
         ))}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="border-none shadow-sm">
+        <Card className="border-none shadow-sm bg-white dark:bg-card">
           <CardHeader>
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary" />
-              <CardTitle className="text-lg font-bold">Market Sentiment</CardTitle>
+              <CardTitle className="text-lg font-bold text-slate-900 dark:text-foreground">Market Sentiment</CardTitle>
             </div>
           </CardHeader>
           <CardContent>
-            <div className="h-64 flex flex-col items-center justify-center text-slate-400 bg-slate-50 rounded-xl border-2 border-dashed">
+            <div className="h-64 flex flex-col items-center justify-center text-slate-400 dark:text-muted-foreground bg-slate-50 dark:bg-muted rounded-xl border-2 border-dashed dark:border-border">
               <Activity className="h-8 w-8 mb-2 opacity-20" />
               <p className="text-xs font-bold uppercase tracking-widest">Aggregating Data...</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm">
+        <Card className="border-none shadow-sm bg-white dark:bg-card">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Activity className="h-4 w-4 text-primary" />
-                <CardTitle className="text-lg font-bold">Recent Platform Activity</CardTitle>
+                <CardTitle className="text-lg font-bold text-slate-900 dark:text-foreground">Recent Platform Activity</CardTitle>
               </div>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="flex items-start gap-4 p-3 rounded-lg hover:bg-slate-50 transition-colors">
+              <div key={i} className="flex items-start gap-4 p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-accent transition-colors">
                 <div className="h-2 w-2 mt-2 rounded-full bg-primary shrink-0" />
                 <div>
-                  <p className="text-sm font-semibold text-slate-900 leading-none">New crop listing verified</p>
-                  <p className="text-[11px] text-slate-500 mt-1">Nizamabad District • {i * 10} minutes ago</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-foreground leading-none">New crop listing verified</p>
+                  <p className="text-[11px] text-slate-500 dark:text-muted-foreground mt-1">Nizamabad District • {i * 10} minutes ago</p>
                 </div>
               </div>
             ))}
