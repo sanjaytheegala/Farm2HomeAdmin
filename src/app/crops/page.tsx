@@ -1,6 +1,7 @@
+
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
+import React, { useState, useEffect, useCallback, useRef, use } from "react"
 import { collection, doc } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
 import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates"
@@ -35,7 +36,12 @@ import {
 import { toast } from "@/hooks/use-toast"
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
 
-export default function CropsPage() {
+export default function CropsPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
+  // In Next.js 15, dynamic APIs like params are promises and must be unwrapped
+  // in Client Components to avoid enumeration errors.
+  use(props.params);
+  use(props.searchParams);
+
   const [searchTerm, setSearchTerm] = useState("")
   const [state] = useState("telangana")
   const [district] = useState("nizamabad")
@@ -231,11 +237,11 @@ export default function CropsPage() {
                       ) : isSearching ? (
                         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-primary/60 animate-pulse">
                           <Loader2 className="h-3 w-3 animate-spin" />
-                          Extracting Price...
+                          AI Searching...
                         </div>
                       ) : (
                         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                          Initializing AI Scan...
+                          Fetching AI Rate...
                         </div>
                       )}
                     </TableCell>

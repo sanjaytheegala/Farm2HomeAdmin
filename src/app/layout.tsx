@@ -1,3 +1,4 @@
+
 "use client"
 
 import './globals.css';
@@ -6,7 +7,7 @@ import { AdminSidebar } from "@/components/layout/admin-sidebar"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { FirebaseClientProvider, useUser } from "@/firebase/index"
 import { usePathname, useRouter } from "next/navigation"
-import { useEffect } from "react"
+import React, { useEffect, use } from "react"
 import { Loader2, ShieldAlert } from "lucide-react"
 
 const AUTHORIZED_ADMIN = "eagletheegala@gmail.com";
@@ -71,11 +72,15 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   )
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
+export default function RootLayout(props: {
   children: React.ReactNode;
-}>) {
+  params: Promise<any>;
+}) {
+  // In Next.js 15, dynamic APIs like params are promises and must be unwrapped
+  // in Client Components to avoid enumeration errors when destructuring props.
+  use(props.params);
+  const { children } = props;
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
