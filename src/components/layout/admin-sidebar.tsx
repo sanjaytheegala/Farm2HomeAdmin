@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -11,8 +10,6 @@ import {
   Leaf,
   ShoppingCart,
   BarChart3,
-  ChevronLeft,
-  ChevronRight,
   LogOut
 } from "lucide-react"
 
@@ -25,13 +22,10 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarGroupContent,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { useUser, useAuth } from "@/firebase/index"
-import { signOut } from "firebase/auth"
-import { Button } from "@/components/ui/button"
+import { useUser } from "@/firebase/index"
 
 const navItems = [
   { title: "Dashboard", icon: LayoutDashboard, url: "/" },
@@ -45,7 +39,6 @@ const navItems = [
 export function AdminSidebar() {
   const pathname = usePathname()
   const { user } = useUser()
-  const auth = useAuth()
   const { state } = useSidebar()
 
   return (
@@ -95,19 +88,7 @@ export function AdminSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="p-4 border-t border-slate-50">
-        <div className="space-y-4">
-          {state === "expanded" && (
-            <Button 
-              variant="outline" 
-              size="sm" 
-              className="w-full justify-start gap-2 border-red-100 text-red-500 hover:bg-red-50 hover:text-red-600 rounded-lg"
-              onClick={() => signOut(auth)}
-            >
-              <LogOut className="h-4 w-4" />
-              Sign Out
-            </Button>
-          )}
-        </div>
+        {/* Sign out moved to header */}
       </SidebarFooter>
     </Sidebar>
   )
