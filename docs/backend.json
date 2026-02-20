@@ -30,6 +30,7 @@
         "price": { "type": "number" },
         "unit": { "type": "string" },
         "quantity": { "type": "number" },
+        "district": { "type": "string", "description": "The district where the crop is located." },
         "imageUrl": { "type": "string", "format": "uri" },
         "category": { "type": "string" },
         "status": { "type": "string", "enum": ["pending", "verified", "invalid"] },
