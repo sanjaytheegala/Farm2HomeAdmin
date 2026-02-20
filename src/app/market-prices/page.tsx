@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { useFirestore } from "@/firebase/index"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -22,8 +22,7 @@ import {
 } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Checkbox } from "@/components/ui/checkbox"
-import { TrendingUp, MapPin, CheckCircle2, Loader2, Search, Send } from "lucide-react"
+import { TrendingUp, MapPin, Loader2, Send } from "lucide-react"
 import { fetchMarketPrices } from "@/ai/flows/market-prices-flow"
 import { toast } from "@/hooks/use-toast"
 
@@ -52,7 +51,6 @@ export default function MarketPricesPage() {
   const [isFetching, setIsFetching] = useState(false)
   const [isPublishing, setIsPublishing] = useState(false)
   const [fetchedData, setFetchedData] = useState<any | null>(null)
-  const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set())
   
   const firestore = useFirestore()
 
@@ -66,8 +64,6 @@ export default function MarketPricesPage() {
     try {
       const result = await fetchMarketPrices({ state, district })
       setFetchedData(result)
-      // Initially select all
-      setSelectedIndices(new Set(result.prices.map((_: any, i: number) => i)))
       toast({ title: "Search Complete", description: `Fetched verified rates for ${district}.` })
     } catch (err) {
       toast({ title: "AI Error", description: "Could not fetch market rates from official sources.", variant: "destructive" })
@@ -76,16 +72,15 @@ export default function MarketPricesPage() {
     }
   }
 
-  async function handleApproveSelected() {
-    if (selectedIndices.size === 0) {
-      toast({ title: "No Selection", description: "Please select at least one crop to approve.", variant: "destructive" })
+  async function handleApproveAll() {
+    if (!fetchedData?.prices || fetchedData.prices.length === 0) {
+      toast({ title: "No Data", description: "No market rates available to publish.", variant: "destructive" })
       return
     }
 
     setIsPublishing(true)
     try {
-      const promises = Array.from(selectedIndices).map(idx => {
-        const item = fetchedData.prices[idx]
+      const promises = fetchedData.prices.map((item: any) => {
         return addDoc(collection(firestore, "market_rates"), {
           ...item,
           state,
@@ -95,32 +90,13 @@ export default function MarketPricesPage() {
         })
       })
       await Promise.all(promises)
-      toast({ title: "Batch Published", description: `${selectedIndices.size} items successfully updated.` })
+      toast({ title: "Batch Published", description: `${fetchedData.prices.length} items successfully updated.` })
       setFetchedData(null)
-      setSelectedIndices(new Set())
     } catch (e) {
-      toast({ title: "Error", description: "Failed to publish some rates.", variant: "destructive" })
+      toast({ title: "Error", description: "Failed to publish market rates.", variant: "destructive" })
     } finally {
       setIsPublishing(false)
     }
-  }
-
-  const toggleSelectAll = () => {
-    if (selectedIndices.size === fetchedData?.prices.length) {
-      setSelectedIndices(new Set())
-    } else {
-      setSelectedIndices(new Set(fetchedData?.prices.map((_: any, i: number) => i)))
-    }
-  }
-
-  const toggleSelectRow = (idx: number) => {
-    const newSet = new Set(selectedIndices)
-    if (newSet.has(idx)) {
-      newSet.delete(idx)
-    } else {
-      newSet.add(idx)
-    }
-    setSelectedIndices(newSet)
   }
 
   return (
@@ -171,12 +147,12 @@ export default function MarketPricesPage() {
 
           {fetchedData && (
             <Button 
-              onClick={handleApproveSelected} 
-              disabled={isPublishing || selectedIndices.size === 0}
+              onClick={handleApproveAll} 
+              disabled={isPublishing}
               className="rounded-lg bg-green-600 hover:bg-green-700 px-8 h-10 gap-2"
             >
               {isPublishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              Publish All Selected ({selectedIndices.size})
+              Publish All Results ({fetchedData.prices.length})
             </Button>
           )}
         </div>
@@ -193,13 +169,6 @@ export default function MarketPricesPage() {
           <Table>
             <TableHeader className="bg-slate-50">
               <TableRow>
-                <TableHead className="w-[50px] px-6">
-                  <Checkbox 
-                    checked={fetchedData && selectedIndices.size === fetchedData.prices.length}
-                    onCheckedChange={toggleSelectAll}
-                    disabled={!fetchedData}
-                  />
-                </TableHead>
                 <TableHead className="px-6 font-bold text-[10px] uppercase tracking-widest text-slate-500">Crop Analysis</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Market Category</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Min/Max (Per KG)</TableHead>
@@ -209,19 +178,13 @@ export default function MarketPricesPage() {
             <TableBody>
               {!fetchedData ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="h-48 text-center text-slate-400 italic text-sm">
+                  <TableCell colSpan={4} className="h-48 text-center text-slate-400 italic text-sm">
                     Select a state and district to fetch verified daily market rates from Agmarknet and e-NAM.
                   </TableCell>
                 </TableRow>
               ) : (
                 fetchedData.prices.map((item: any, idx: number) => (
                   <TableRow key={idx} className="hover:bg-slate-50 transition-colors border-b last:border-0">
-                    <TableCell className="px-6">
-                      <Checkbox 
-                        checked={selectedIndices.has(idx)}
-                        onCheckedChange={() => toggleSelectRow(idx)}
-                      />
-                    </TableCell>
                     <TableCell className="px-6">
                       <div className="font-bold text-slate-800">{item.crop_name}</div>
                       <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{item.sourceMarket}</div>
