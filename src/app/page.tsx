@@ -82,7 +82,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="flex items-start gap-4 p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-accent transition-colors">
+              <div key={i} className="flex items-start gap-4 p-3 rounded-lg">
                 <div className="h-2 w-2 mt-2 rounded-full bg-primary shrink-0" />
                 <div>
                   <p className="text-sm font-semibold text-slate-900 dark:text-foreground leading-none">New crop listing verified</p>

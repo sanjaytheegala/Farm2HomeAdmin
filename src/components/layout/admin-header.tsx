@@ -104,7 +104,7 @@ export function AdminHeader() {
         ref={canvasRef} 
         className="fixed inset-0 pointer-events-none z-50" 
       />
-      <header className="sticky top-0 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-[#2a3147] bg-white dark:bg-[#161b27] px-6 transition-colors">
+      <header className="sticky top-0 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-[#2a3147] bg-white dark:bg-[#161b27] px-6 z-[60]">
         <div className="flex items-center gap-4 relative z-[60]">
           <SidebarTrigger className="text-slate-400 dark:text-[#a8b3cf] hover:bg-slate-50 dark:hover:bg-accent transition-colors" />
         </div>
