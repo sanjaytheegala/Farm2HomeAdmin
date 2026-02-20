@@ -32,8 +32,7 @@ import {
   Loader2,
   TrendingUp,
   Sparkles,
-  SlidersHorizontal,
-  ArrowUpDown
+  SlidersHorizontal
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
@@ -174,34 +173,19 @@ export default function CropsPage() {
             <TableHeader className="bg-slate-50/50 dark:bg-muted">
               <TableRow className="hover:bg-transparent border-b dark:border-border">
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground py-5 pl-8">
-                  <div className="flex items-center gap-2">
-                    Item Name
-                    {sortConfig.field === 'cropName' && <ArrowUpDown className="h-3 w-3 text-primary" />}
-                  </div>
+                  Item Name
                 </TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
-                   <div className="flex items-center gap-2">
-                    Farmer Price
-                    {sortConfig.field === 'price' && <ArrowUpDown className="h-3 w-3 text-primary" />}
-                  </div>
+                  Farmer Price
                 </TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
-                   <div className="flex items-center gap-2">
-                    Market Price
-                    {sortConfig.field === 'marketPrice' && <ArrowUpDown className="h-3 w-3 text-primary" />}
-                  </div>
+                  Market Price
                 </TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
-                   <div className="flex items-center gap-2">
-                    Qty
-                    {sortConfig.field === 'quantity' && <ArrowUpDown className="h-3 w-3 text-primary" />}
-                  </div>
+                  Qty
                 </TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
-                   <div className="flex items-center gap-2">
-                    Status
-                    {sortConfig.field === 'status' && <ArrowUpDown className="h-3 w-3 text-primary" />}
-                  </div>
+                  Status
                 </TableHead>
                 <TableHead className="text-right font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground pr-8">Actions</TableHead>
               </TableRow>
