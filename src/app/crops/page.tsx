@@ -123,9 +123,9 @@ export default function CropsPage() {
         <div className="flex items-center gap-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="rounded-xl border-slate-200 text-slate-600 hover:bg-slate-50 gap-2 h-10 px-4 transition-all active:scale-95">
+              <Button variant="outline" className="rounded-xl border-slate-200 text-slate-600 hover:bg-slate-50 h-10 w-10 p-0 transition-all active:scale-95">
                 <SlidersHorizontal className="h-4 w-4" /> 
-                <span className="font-semibold">Filters</span>
+                <span className="sr-only">Filters</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56 rounded-xl border-slate-200">
@@ -179,7 +179,6 @@ export default function CropsPage() {
                     {sortConfig.field === 'cropName' && <ArrowUpDown className="h-3 w-3 text-primary" />}
                   </div>
                 </TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Category</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">
                    <div className="flex items-center gap-2">
                     Farmer Price
@@ -215,11 +214,6 @@ export default function CropsPage() {
                 return (
                   <TableRow key={crop.id} className="hover:bg-slate-50/50 transition-colors border-b last:border-0">
                     <TableCell className="font-bold text-slate-900 py-5 pl-8">{crop.cropName}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="text-[10px] uppercase font-bold px-2.5 py-0.5 border-slate-200">
-                        {crop.category}
-                      </Badge>
-                    </TableCell>
                     <TableCell className="text-sm font-bold text-slate-800">
                       ₹{crop.price}/{crop.unit || 'kg'}
                     </TableCell>
@@ -271,7 +265,7 @@ export default function CropsPage() {
               })}
               {sortedAndFilteredCrops.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-48 text-center text-slate-400 italic font-medium">
+                  <TableCell colSpan={6} className="h-48 text-center text-slate-400 italic font-medium">
                     No matching records found in inventory.
                   </TableCell>
                 </TableRow>
