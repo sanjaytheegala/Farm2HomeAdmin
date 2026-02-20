@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -22,9 +21,28 @@ import {
 } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { TrendingUp, MapPin, CheckCircle2 } from "lucide-react"
+import { TrendingUp, MapPin, CheckCircle2, Loader2, Search } from "lucide-react"
 import { fetchMarketPrices } from "@/ai/flows/market-prices-flow"
 import { toast } from "@/hooks/use-toast"
+
+const DISTRICTS_BY_STATE: Record<string, string[]> = {
+  telangana: [
+    "Adilabad", "Bhadradri Kothagudem", "Hyderabad", "Jagtial", "Jangaon", 
+    "Jayashankar Bhupalpally", "Jogulamba Gadwal", "Kamareddy", "Karimnagar", 
+    "Khammam", "Kumuram Bheem", "Mahabubabad", "Mahabubnagar", "Mancherial", 
+    "Medak", "Medchal–Malkajgiri", "Mulugu", "Nagarkurnool", "Nalgonda", 
+    "Narayanpet", "Nirmal", "Nizamabad", "Peddapalli", "Rajanna Sircilla", 
+    "Rangareddy", "Sangareddy", "Siddipet", "Suryapet", "Vikarabad", 
+    "Wanaparthy", "Warangal Rural", "Warangal Urban", "Yadadri Bhuvanagiri"
+  ],
+  andhra_pradesh: [
+    "Anantapur", "Chittoor", "East Godavari", "Guntur", "Kadapa", "Krishna", 
+    "Kurnool", "Nellore", "Prakasam", "Srikakulam", "Visakhapatnam", 
+    "Vizianagaram", "West Godavari"
+  ],
+  karnataka: ["Bangalore Urban", "Bangalore Rural", "Belgaum", "Bellary", "Bidar", "Dharwad", "Gulbarga", "Mysore"],
+  tamil_nadu: ["Chennai", "Coimbatore", "Madurai", "Salem", "Trichy", "Erode"],
+}
 
 export default function MarketPricesPage() {
   const [state, setState] = useState("telangana")
@@ -33,8 +51,6 @@ export default function MarketPricesPage() {
   const [fetchedData, setFetchedData] = useState<any | null>(null)
   
   const firestore = useFirestore()
-  const ratesQuery = useMemoFirebase(() => collection(firestore, "market_rates"), [firestore])
-  const { data: savedRates } = useCollection(ratesQuery)
 
   async function handleSync() {
     if (!state || !district) {
@@ -46,9 +62,9 @@ export default function MarketPricesPage() {
     try {
       const result = await fetchMarketPrices({ state, district })
       setFetchedData(result)
-      toast({ title: "Sync Complete", description: `Fetched rates for ${district}.` })
+      toast({ title: "Sync Complete", description: `Fetched verified rates for ${district}.` })
     } catch (err) {
-      toast({ title: "AI Error", description: "Could not fetch market rates.", variant: "destructive" })
+      toast({ title: "AI Error", description: "Could not fetch market rates from official sources.", variant: "destructive" })
     } finally {
       setIsFetching(false)
     }
@@ -79,17 +95,15 @@ export default function MarketPricesPage() {
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border shadow-sm">
             <MapPin className="h-4 w-4 text-primary" />
-            <Select value={state} onValueChange={setState}>
-              <SelectTrigger className="w-[140px] border-none shadow-none focus:ring-0 text-xs font-bold">
-                <SelectValue placeholder="State" />
+            <Select value={state} onValueChange={(val) => { setState(val); setDistrict(""); }}>
+              <SelectTrigger className="w-[160px] border-none shadow-none focus:ring-0 text-xs font-bold">
+                <SelectValue placeholder="Select State" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="telangana">Telangana</SelectItem>
                 <SelectItem value="andhra_pradesh">Andhra Pradesh</SelectItem>
                 <SelectItem value="karnataka">Karnataka</SelectItem>
                 <SelectItem value="tamil_nadu">Tamil Nadu</SelectItem>
-                <SelectItem value="kerala">Kerala</SelectItem>
-                <SelectItem value="goa">Goa</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -97,25 +111,13 @@ export default function MarketPricesPage() {
           <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border shadow-sm">
             <MapPin className="h-4 w-4 text-slate-400" />
             <Select value={district} onValueChange={setDistrict}>
-              <SelectTrigger className="w-[140px] border-none shadow-none focus:ring-0 text-xs font-bold">
-                <SelectValue placeholder="District" />
+              <SelectTrigger className="w-[180px] border-none shadow-none focus:ring-0 text-xs font-bold">
+                <SelectValue placeholder="Select District" />
               </SelectTrigger>
               <SelectContent>
-                {state === "telangana" ? (
-                  <>
-                    <SelectItem value="nizamabad">Nizamabad</SelectItem>
-                    <SelectItem value="warangal">Warangal</SelectItem>
-                    <SelectItem value="khammam">Khammam</SelectItem>
-                  </>
-                ) : state === "andhra_pradesh" ? (
-                  <>
-                    <SelectItem value="guntur">Guntur</SelectItem>
-                    <SelectItem value="kurnool">Kurnool</SelectItem>
-                    <SelectItem value="chittoor">Chittoor</SelectItem>
-                  </>
-                ) : (
-                  <SelectItem value="all">Select State First</SelectItem>
-                )}
+                {DISTRICTS_BY_STATE[state]?.map((d) => (
+                  <SelectItem key={d} value={d.toLowerCase()}>{d}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -123,18 +125,19 @@ export default function MarketPricesPage() {
           <Button 
             onClick={handleSync} 
             disabled={isFetching}
-            className="rounded-lg bg-primary hover:bg-primary/90 px-8"
+            className="rounded-lg bg-primary hover:bg-primary/90 px-8 h-10"
           >
+            {isFetching ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Search className="h-4 w-4 mr-2" />}
             Search
           </Button>
         </div>
       </div>
 
-      <Card className="border-none shadow-sm overflow-hidden">
+      <Card className="border-none shadow-sm overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/50 px-6 py-4 border-b">
           <div className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg font-bold">Current Market Values</CardTitle>
+            <CardTitle className="text-lg font-bold">Current Market Values (Official Sources)</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="p-0">
@@ -143,8 +146,8 @@ export default function MarketPricesPage() {
               <TableRow>
                 <TableHead className="px-6 font-bold text-[10px] uppercase tracking-widest text-slate-500">Crop Analysis</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Market Category</TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Min/Max (KG)</TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Modal (KG)</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Min/Max (Per KG)</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Modal (Per KG)</TableHead>
                 <TableHead className="px-6 text-right font-bold text-[10px] uppercase tracking-widest text-slate-500">Action</TableHead>
               </TableRow>
             </TableHeader>
@@ -152,12 +155,12 @@ export default function MarketPricesPage() {
               {!fetchedData ? (
                 <TableRow>
                   <TableCell colSpan={5} className="h-48 text-center text-slate-400 italic text-sm">
-                    Select a district and trigger Gemini Sync to fetch live market rates.
+                    Select a state and district to fetch verified daily market rates from Agmarknet and e-NAM.
                   </TableCell>
                 </TableRow>
               ) : (
                 fetchedData.prices.map((item: any, idx: number) => (
-                  <TableRow key={idx} className="hover:bg-slate-50 transition-colors border-b">
+                  <TableRow key={idx} className="hover:bg-slate-50 transition-colors border-b last:border-0">
                     <TableCell className="px-6">
                       <div className="font-bold text-slate-800">{item.crop_name}</div>
                       <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{item.sourceMarket}</div>

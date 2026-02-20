@@ -39,17 +39,17 @@ const prompt = ai.definePrompt({
   TASK: Fetch "TODAY'S ACCURATE OFFICIAL MARKET RATES" for edible crops in the district of {{{district}}} in the state of {{{state}}}.
   
   STRICT ACCURACY REQUIREMENTS:
-  1. FOCUS ON EDIBLE CROPS: Prioritize vegetables, fruits, grains, and pulses.
-  2. CURRENT DATE: You must ensure the prices are valid for TODAY (${new Date().toLocaleDateString()}). If today's specific data is unavailable, use the most recent confirmed trading day data (no older than 24-48 hours).
-  3. HIGH PRECISION: Cross-reference at least 3 sources (Agmarknet, e-NAM, and regional newspapers like Eenadu/The Hindu) to provide the most correct modal price.
+  1. AUTHORITATIVE SOURCES ONLY: You MUST cross-reference data from official government portals (Agmarknet, e-NAM), regional marketing boards (Rythu Bajar, TNAU), and reputable regional newspapers (e.g., Eenadu, Sakshi, The Hindu Business Line).
+  2. CURRENT DATE: You must ensure the prices are valid for TODAY (${new Date().toLocaleDateString()}). If today's specific data is unavailable (due to market holidays), use the most recent confirmed trading day data (no older than 48 hours).
+  3. FOCUS ON EDIBLE CROPS: Prioritize essential produce: Vegetables (Onion, Tomato, Potato), Fruits, Grains (Paddy, Wheat), and Pulses.
   
   STRICT DISTRICT ISOLATION:
   - ONLY return crops that are actively traded in the specific markets of {{{district}}}.
-  - If a crop is not traded in this district, DO NOT include it.
+  - Identify specific market yards within {{{district}}} (e.g., if searching Nizamabad, look at Nizamabad Gunj; if Guntur, look at Guntur Mirchi Yard).
   
   UNIT CONVERSION (MANDATORY):
-  - All prices MUST be returned in "Price per 1kg".
-  - If source data is in Quintals (100kg), you MUST divide by 100 to provide the KG rate.
+  - Most official sources list prices per QUINTAL (100kg).
+  - You MUST divide those values by 100 to provide the "Price per 1kg" required by the platform.
   
   Return a structured JSON list of edible crops relevant to this specific district's economy.`,
 });
