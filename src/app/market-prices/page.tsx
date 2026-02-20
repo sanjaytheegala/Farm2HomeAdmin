@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from "react"
@@ -118,15 +117,6 @@ export default function MarketPricesPage() {
     setSelectedIndices(next)
   }
 
-  const toggleSelectAll = () => {
-    if (!fetchedData?.prices) return
-    if (selectedIndices.size === fetchedData.prices.length) {
-      setSelectedIndices(new Set())
-    } else {
-      setSelectedIndices(new Set(fetchedData.prices.map((_: any, i: number) => i)))
-    }
-  }
-
   return (
     <main className="p-6 lg:p-10 space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -199,11 +189,7 @@ export default function MarketPricesPage() {
             <TableHeader className="bg-slate-50">
               <TableRow>
                 <TableHead className="w-[50px] px-6">
-                  <Checkbox 
-                    checked={fetchedData?.prices && selectedIndices.size === fetchedData.prices.length}
-                    onCheckedChange={toggleSelectAll}
-                    disabled={!fetchedData}
-                  />
+                  {/* Checkbox removed from header */}
                 </TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Crop Analysis</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Market Category</TableHead>
