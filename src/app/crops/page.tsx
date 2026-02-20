@@ -76,9 +76,9 @@ export default function CropsPage() {
               <TableRow>
                 <TableHead className="font-semibold text-xs uppercase tracking-wider">Item Name</TableHead>
                 <TableHead className="font-semibold text-xs uppercase tracking-wider">Category</TableHead>
-                <TableHead className="font-semibold text-xs uppercase tracking-wider">Status</TableHead>
                 <TableHead className="font-semibold text-xs uppercase tracking-wider">Price</TableHead>
                 <TableHead className="font-semibold text-xs uppercase tracking-wider">Qty</TableHead>
+                <TableHead className="font-semibold text-xs uppercase tracking-wider">Status</TableHead>
                 <TableHead className="text-right font-semibold text-xs uppercase tracking-wider">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -91,6 +91,12 @@ export default function CropsPage() {
                       {crop.category}
                     </Badge>
                   </TableCell>
+                  <TableCell className="text-sm">
+                    ₹{crop.price}/{crop.unit || 'kg'}
+                  </TableCell>
+                  <TableCell className="text-sm font-mono">
+                    {crop.quantity}
+                  </TableCell>
                   <TableCell>
                     <Badge 
                       variant={crop.status === "verified" ? "default" : crop.status === "invalid" ? "destructive" : "secondary"}
@@ -98,12 +104,6 @@ export default function CropsPage() {
                     >
                       {crop.status || "pending"}
                     </Badge>
-                  </TableCell>
-                  <TableCell className="text-sm">
-                    ₹{crop.price}/{crop.unit || 'kg'}
-                  </TableCell>
-                  <TableCell className="text-sm font-mono">
-                    {crop.quantity}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
