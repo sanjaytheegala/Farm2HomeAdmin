@@ -41,18 +41,17 @@ export function AdminHeader() {
     const ctx = canvas.getContext("2d")
     if (!ctx) return
 
-    // Determine the color of the theme we are LEAVING
-    // Light bg is #f8fafc, Dark bg is #0f1117
+    // Old color is the color we are REPLACING. 
+    // Light bg: #f8fafc, Dark bg: #0f1117
     const oldColor = nextDark ? "#f8fafc" : "#0f1117"
     
-    // Apply new theme INSTANTLY to the page underneath
+    // Apply theme instantly so new content is already rendered underneath
     if (nextDark) document.documentElement.classList.add("dark")
     else document.documentElement.classList.remove("dark")
     
     setIsDark(nextDark)
     localStorage.setItem("darkMode", nextDark.toString())
 
-    // Prepare canvas
     canvas.width = window.innerWidth
     canvas.height = window.innerHeight
     const maxRadius = Math.hypot(canvas.width, canvas.height)
@@ -64,7 +63,7 @@ export function AdminHeader() {
     }
 
     let radius = 0
-    const SPEED = 1800 
+    const SPEED = 2000 
     let lastTime: number | null = null
 
     function step(timestamp: number) {
@@ -74,19 +73,16 @@ export function AdminHeader() {
 
       radius += SPEED * delta
 
-      // 1. Fill entire canvas with OLD theme color
+      // Draw the "shroud" of the old theme
       ctx.globalCompositeOperation = "source-over"
       ctx.fillStyle = oldColor
       ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-      // 2. Cut an expanding circular hole to reveal NEW page
+      // Cut the hole for the new theme
       ctx.globalCompositeOperation = "destination-out"
       ctx.beginPath()
       ctx.arc(center.x, center.y, radius, 0, Math.PI * 2)
       ctx.fill()
-
-      // Reset for safety
-      ctx.globalCompositeOperation = "source-over"
 
       if (radius < maxRadius) {
         requestAnimationFrame(step)
@@ -107,7 +103,7 @@ export function AdminHeader() {
     <>
       <canvas 
         ref={canvasRef} 
-        className="fixed inset-0 pointer-events-none z-[60]" 
+        className="fixed inset-0 pointer-events-none z-[50]" 
       />
       <header className="sticky top-0 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-[#2a3147] bg-white dark:bg-[#161b27] px-6 z-40">
         <div className="flex items-center gap-4">
@@ -119,7 +115,7 @@ export function AdminHeader() {
             <div
               onClick={handleToggle}
               className={cn(
-                "w-[56px] h-[28px] rounded-full relative cursor-pointer flex items-center p-1 transition-colors duration-300 outline-none z-[70]",
+                "w-[56px] h-[28px] rounded-full relative cursor-pointer flex items-center p-1 transition-colors duration-300 outline-none z-[60]",
                 isDark ? "bg-[#2a3147]" : "bg-slate-200"
               )}
               role="switch"

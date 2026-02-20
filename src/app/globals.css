@@ -37,9 +37,9 @@
   }
 
   .dark {
-    --background: 225 21% 8%; /* #0f1117 */
-    --foreground: 225 100% 97%; /* #f0f4ff */
-    --card: 224 28% 16%; /* #1e2435 */
+    --background: 225 21% 8%;
+    --foreground: 225 100% 97%;
+    --card: 224 28% 16%;
     --card-foreground: 225 100% 97%;
     --popover: 224 28% 16%;
     --popover-foreground: 225 100% 97%;
@@ -47,19 +47,19 @@
     --primary-foreground: 210 40% 98%;
     --secondary: 253 84% 64%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 223 28% 12%; /* #161b27 */
-    --muted-foreground: 222 20% 45%; /* #5c6a8a */
-    --accent: 224 28% 20%; /* #252d42 for table hover */
+    --muted: 223 28% 12%;
+    --muted-foreground: 222 20% 45%;
+    --accent: 224 28% 20%;
     --accent-foreground: 225 100% 97%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 225 26% 22%; /* #2a3147 */
+    --border: 225 26% 22%;
     --input: 225 26% 22%;
     --ring: 212 100% 65%;
     
-    --sidebar-background: 223 28% 12%; /* #161b27 */
-    --sidebar-foreground: 222 29% 74%; /* #a8b3cf */
-    --sidebar-primary: 225 26% 22%; /* #2a3147 */
+    --sidebar-background: 223 28% 12%;
+    --sidebar-foreground: 222 29% 74%;
+    --sidebar-primary: 225 26% 22%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 225 26% 22%;
     --sidebar-accent-foreground: 0 0% 100%;
@@ -73,7 +73,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground font-sans antialiased transition-none;
   }
 }
 

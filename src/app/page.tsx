@@ -42,7 +42,7 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
-          <Card key={stat.title} className="border border-green-100 dark:border-green-900/30 shadow-sm bg-white dark:bg-card overflow-hidden group hover:shadow-md transition-all">
+          <Card key={stat.title} className="border border-green-200 dark:border-green-500/20 shadow-sm bg-white dark:bg-card overflow-hidden group hover:shadow-md transition-all">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="space-y-1">
