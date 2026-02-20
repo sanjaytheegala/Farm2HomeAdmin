@@ -42,8 +42,8 @@ export function AdminSidebar() {
   const { state } = useSidebar()
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-slate-200 dark:border-slate-800 bg-sidebar">
-      <SidebarHeader className="h-16 flex items-center justify-between px-4 border-b border-slate-50 dark:border-slate-800">
+    <Sidebar collapsible="icon" className="border-r border-slate-200 dark:border-border bg-sidebar">
+      <SidebarHeader className="h-16 flex items-center justify-between px-4 border-b border-slate-50 dark:border-border">
         <div className="flex items-center gap-3">
           <div className="relative h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-white font-black text-xs uppercase">
             {user?.email?.[0] || 'A'}
@@ -53,7 +53,7 @@ export function AdminSidebar() {
             </span>
           </div>
           {state === "expanded" && (
-            <span className="font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
+            <span className="font-bold tracking-tight text-slate-900 dark:text-foreground truncate">
               Farm2Home <span className="text-primary">Admin</span>
             </span>
           )}
@@ -74,8 +74,8 @@ export function AdminSidebar() {
                       tooltip={item.title}
                       className={`rounded-lg transition-all duration-200 h-10 px-3 ${
                         isActive 
-                          ? 'bg-primary text-white hover:bg-primary/90' 
-                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-900'
+                          ? 'bg-primary dark:bg-sidebar-accent text-white dark:text-white hover:bg-primary/90' 
+                          : 'text-slate-500 dark:text-sidebar-foreground hover:text-slate-900 dark:hover:text-foreground hover:bg-slate-50 dark:hover:bg-sidebar-accent/50'
                       }`}
                     >
                       <Link href={item.url}>
@@ -91,7 +91,7 @@ export function AdminSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-4 border-t border-slate-50 dark:border-slate-800">
+      <SidebarFooter className="p-4 border-t border-slate-50 dark:border-border">
         {/* Sign out is in header */}
       </SidebarFooter>
     </Sidebar>

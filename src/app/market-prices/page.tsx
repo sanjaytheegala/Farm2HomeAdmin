@@ -121,17 +121,17 @@ export default function MarketPricesPage() {
     <main className="p-6 lg:p-10 space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Select Market Place</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-foreground">Select Market Place</h2>
         </div>
         
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border shadow-sm">
+          <div className="flex items-center gap-2 bg-white dark:bg-card px-3 py-1.5 rounded-lg border dark:border-border shadow-sm">
             <MapPin className="h-4 w-4 text-primary" />
             <Select value={state} onValueChange={(val) => { setState(val); setDistrict(""); }}>
-              <SelectTrigger className="w-[160px] border-none shadow-none focus:ring-0 text-xs font-bold">
+              <SelectTrigger className="w-[160px] border-none shadow-none focus:ring-0 text-xs font-bold bg-transparent">
                 <SelectValue placeholder="Select State" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-card dark:border-border">
                 <SelectItem value="telangana">Telangana</SelectItem>
                 <SelectItem value="andhra_pradesh">Andhra Pradesh</SelectItem>
                 <SelectItem value="karnataka">Karnataka</SelectItem>
@@ -140,13 +140,13 @@ export default function MarketPricesPage() {
             </Select>
           </div>
 
-          <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border shadow-sm">
-            <MapPin className="h-4 w-4 text-slate-400" />
+          <div className="flex items-center gap-2 bg-white dark:bg-card px-3 py-1.5 rounded-lg border dark:border-border shadow-sm">
+            <MapPin className="h-4 w-4 text-slate-400 dark:text-muted-foreground" />
             <Select value={district} onValueChange={setDistrict}>
-              <SelectTrigger className="w-[180px] border-none shadow-none focus:ring-0 text-xs font-bold">
+              <SelectTrigger className="w-[180px] border-none shadow-none focus:ring-0 text-xs font-bold bg-transparent">
                 <SelectValue placeholder="Select District" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-card dark:border-border">
                 {DISTRICTS_BY_STATE[state]?.map((d) => (
                   <SelectItem key={d} value={d.toLowerCase()}>{d}</SelectItem>
                 ))}
@@ -165,12 +165,12 @@ export default function MarketPricesPage() {
         </div>
       </div>
 
-      <Card className="border-none shadow-sm overflow-hidden bg-white">
-        <CardHeader className="bg-slate-50/50 px-6 py-4 border-b">
+      <Card className="border-none dark:border dark:border-border shadow-sm overflow-hidden bg-white dark:bg-card">
+        <CardHeader className="bg-slate-50/50 dark:bg-muted px-6 py-4 border-b dark:border-border">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-primary" />
-              <CardTitle className="text-lg font-bold">Current Market Values</CardTitle>
+              <CardTitle className="text-lg font-bold text-slate-900 dark:text-foreground">Current Market Values</CardTitle>
             </div>
             {fetchedData && (
               <Button 
@@ -186,43 +186,44 @@ export default function MarketPricesPage() {
         </CardHeader>
         <CardContent className="p-0">
           <Table>
-            <TableHeader className="bg-slate-50">
-              <TableRow>
+            <TableHeader className="bg-slate-50 dark:bg-muted">
+              <TableRow className="dark:border-border">
                 <TableHead className="w-[50px] px-6">
                   {/* Checkbox removed from header */}
                 </TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Crop Analysis</TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Market Category</TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Min/Max (Per KG)</TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Modal (Per KG)</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Crop Analysis</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Market Category</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Min/Max (Per KG)</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Modal (Per KG)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {!fetchedData ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="h-48 text-center text-slate-400 italic text-sm">
+                  <TableCell colSpan={5} className="h-48 text-center text-slate-400 dark:text-muted-foreground italic text-sm">
                     Select a state and district to fetch verified daily market rates from Agmarknet and e-NAM.
                   </TableCell>
                 </TableRow>
               ) : (
                 fetchedData.prices.map((item: any, idx: number) => (
-                  <TableRow key={idx} className="hover:bg-slate-50 transition-colors border-b last:border-0">
+                  <TableRow key={idx} className="hover:bg-slate-50 dark:hover:bg-accent transition-colors border-b dark:border-border last:border-0">
                     <TableCell className="px-6">
                       <Checkbox 
                         checked={selectedIndices.has(idx)}
                         onCheckedChange={() => toggleSelect(idx)}
+                        className="dark:border-border"
                       />
                     </TableCell>
                     <TableCell>
-                      <div className="font-bold text-slate-800">{item.crop_name}</div>
-                      <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{item.sourceMarket}</div>
+                      <div className="font-bold text-slate-800 dark:text-foreground">{item.crop_name}</div>
+                      <div className="text-[10px] text-slate-400 dark:text-muted-foreground font-bold uppercase tracking-widest">{item.sourceMarket}</div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-[10px] uppercase font-bold px-2 py-0">
+                      <Badge variant="outline" className="text-[10px] uppercase font-bold px-2 py-0 dark:border-border dark:text-sidebar-foreground">
                         {item.category}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-sm font-mono text-slate-500">
+                    <TableCell className="text-sm font-mono text-slate-500 dark:text-muted-foreground">
                       ₹{item.min_price_per_kg} - ₹{item.max_price_per_kg}
                     </TableCell>
                     <TableCell>

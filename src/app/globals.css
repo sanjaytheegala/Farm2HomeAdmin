@@ -36,33 +36,33 @@
   }
 
   .dark {
-    --background: 222 47% 2%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 4%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 2%;
-    --popover-foreground: 210 40% 98%;
+    --background: 225 21% 8%; /* #0f1117 */
+    --foreground: 225 100% 97%; /* #f0f4ff */
+    --card: 224 28% 16%; /* #1e2435 */
+    --card-foreground: 225 100% 97%;
+    --popover: 224 28% 16%;
+    --popover-foreground: 225 100% 97%;
     --primary: 212 100% 65%;
     --primary-foreground: 210 40% 98%;
     --secondary: 253 84% 64%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217 32% 10%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 32% 12%;
-    --accent-foreground: 210 40% 98%;
+    --muted: 223 28% 12%; /* #161b27 */
+    --muted-foreground: 222 20% 45%; /* #5c6a8a */
+    --accent: 224 28% 20%; /* #252d42 for table hover */
+    --accent-foreground: 225 100% 97%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 32% 12%;
-    --input: 217 32% 12%;
+    --border: 225 26% 22%; /* #2a3147 */
+    --input: 225 26% 22%;
     --ring: 212 100% 65%;
     
-    --sidebar-background: 222 47% 3%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224 76% 48%;
+    --sidebar-background: 223 28% 12%; /* #161b27 */
+    --sidebar-foreground: 222 29% 74%; /* #a8b3cf */
+    --sidebar-primary: 225 26% 22%; /* #2a3147 */
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 10%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 12%;
+    --sidebar-accent: 225 26% 22%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 225 26% 22%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 }

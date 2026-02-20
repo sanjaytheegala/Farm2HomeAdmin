@@ -117,93 +117,93 @@ export default function CropsPage() {
     <main className="flex-1 space-y-6 p-6 lg:p-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Inventory Management</h2>
-          <p className="text-sm text-slate-500">Manage agricultural assets and compare against live market prices.</p>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-foreground">Inventory Management</h2>
+          <p className="text-sm text-slate-500 dark:text-muted-foreground">Manage agricultural assets and compare against live market prices.</p>
         </div>
         <div className="flex items-center gap-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="rounded-xl border-slate-200 text-slate-600 hover:bg-slate-50 h-10 w-10 p-0 transition-all active:scale-95">
+              <Button variant="outline" className="rounded-xl border-slate-200 dark:border-border text-slate-600 dark:text-sidebar-foreground hover:bg-slate-50 dark:hover:bg-accent h-10 w-10 p-0 transition-all active:scale-95">
                 <SlidersHorizontal className="h-4 w-4" /> 
                 <span className="sr-only">Filters</span>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 rounded-xl border-slate-200">
-              <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 p-3">Sort By Column</DropdownMenuLabel>
-              <DropdownMenuSeparator />
+            <DropdownMenuContent align="end" className="w-56 rounded-xl border-slate-200 dark:border-border bg-card">
+              <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-muted-foreground p-3">Sort By Column</DropdownMenuLabel>
+              <DropdownMenuSeparator className="dark:bg-border" />
               <DropdownMenuRadioGroup value={sortConfig.field} onValueChange={(val) => setSortConfig(prev => ({ ...prev, field: val }))}>
-                <DropdownMenuRadioItem value="cropName" className="text-sm font-medium py-2.5">Item Name</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="price" className="text-sm font-medium py-2.5">Farmer Price</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="marketPrice" className="text-sm font-medium py-2.5">Market Price</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="quantity" className="text-sm font-medium py-2.5">Quantity</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="status" className="text-sm font-medium py-2.5">Status</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="cropName" className="text-sm font-medium py-2.5 cursor-pointer">Item Name</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="price" className="text-sm font-medium py-2.5 cursor-pointer">Farmer Price</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="marketPrice" className="text-sm font-medium py-2.5 cursor-pointer">Market Price</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="quantity" className="text-sm font-medium py-2.5 cursor-pointer">Quantity</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="status" className="text-sm font-medium py-2.5 cursor-pointer">Status</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 p-3">Direction</DropdownMenuLabel>
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="dark:bg-border" />
+              <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-muted-foreground p-3">Direction</DropdownMenuLabel>
+              <DropdownMenuSeparator className="dark:bg-border" />
               <DropdownMenuRadioGroup value={sortConfig.direction} onValueChange={(val) => setSortConfig(prev => ({ ...prev, direction: val as 'asc' | 'desc' }))}>
-                <DropdownMenuRadioItem value="asc" className="text-sm font-medium py-2.5">Ascending</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="desc" className="text-sm font-medium py-2.5">Descending</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="asc" className="text-sm font-medium py-2.5 cursor-pointer">Ascending</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="desc" className="text-sm font-medium py-2.5 cursor-pointer">Descending</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button className="rounded-xl bg-slate-900 hover:bg-slate-800 shadow-lg shadow-slate-200">
+          <Button className="rounded-xl bg-slate-900 dark:bg-primary hover:bg-slate-800 dark:hover:bg-primary/90 shadow-lg shadow-slate-200 dark:shadow-none">
             <Plus className="h-4 w-4 mr-2" /> Add Record
           </Button>
         </div>
       </div>
 
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-muted-foreground" />
         <Input 
           placeholder="Search inventory..." 
-          className="pl-9 bg-white rounded-full border-slate-200 h-10"
+          className="pl-9 bg-white dark:bg-card rounded-full border-slate-200 dark:border-border h-10"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
 
-      <Card className="rounded-2xl border shadow-sm overflow-hidden bg-white">
+      <Card className="rounded-2xl border dark:border-border shadow-sm overflow-hidden bg-white dark:bg-card">
         {isCropsLoading ? (
           <div className="flex h-64 items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         ) : (
           <Table>
-            <TableHeader className="bg-slate-50/50">
-              <TableRow className="hover:bg-transparent border-b">
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 py-5 pl-8">
+            <TableHeader className="bg-slate-50/50 dark:bg-muted">
+              <TableRow className="hover:bg-transparent border-b dark:border-border">
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground py-5 pl-8">
                   <div className="flex items-center gap-2">
                     Item Name
                     {sortConfig.field === 'cropName' && <ArrowUpDown className="h-3 w-3 text-primary" />}
                   </div>
                 </TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
                    <div className="flex items-center gap-2">
                     Farmer Price
                     {sortConfig.field === 'price' && <ArrowUpDown className="h-3 w-3 text-primary" />}
                   </div>
                 </TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
                    <div className="flex items-center gap-2">
                     Market Price
                     {sortConfig.field === 'marketPrice' && <ArrowUpDown className="h-3 w-3 text-primary" />}
                   </div>
                 </TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
                    <div className="flex items-center gap-2">
                     Qty
                     {sortConfig.field === 'quantity' && <ArrowUpDown className="h-3 w-3 text-primary" />}
                   </div>
                 </TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
                    <div className="flex items-center gap-2">
                     Status
                     {sortConfig.field === 'status' && <ArrowUpDown className="h-3 w-3 text-primary" />}
                   </div>
                 </TableHead>
-                <TableHead className="text-right font-bold text-[10px] uppercase tracking-widest text-slate-500 pr-8">Actions</TableHead>
+                <TableHead className="text-right font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground pr-8">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -212,14 +212,14 @@ export default function CropsPage() {
                 const isSearching = loadingCrops[crop.cropName];
                 
                 return (
-                  <TableRow key={crop.id} className="hover:bg-slate-50/50 transition-colors border-b last:border-0">
-                    <TableCell className="font-bold text-slate-900 py-5 pl-8">{crop.cropName}</TableCell>
-                    <TableCell className="text-sm font-bold text-slate-800">
+                  <TableRow key={crop.id} className="hover:bg-slate-50/50 dark:hover:bg-accent transition-colors border-b dark:border-border last:border-0">
+                    <TableCell className="font-bold text-slate-900 dark:text-foreground py-5 pl-8">{crop.cropName}</TableCell>
+                    <TableCell className="text-sm font-bold text-slate-800 dark:text-sidebar-foreground">
                       ₹{crop.price}/{crop.unit || 'kg'}
                     </TableCell>
                     <TableCell>
                       {officialRate ? (
-                        <div className="flex items-center gap-2 text-green-600 font-bold bg-green-50 px-3 py-1 rounded-full w-fit border border-green-100">
+                        <div className="flex items-center gap-2 text-green-600 dark:text-[#4ade80] font-bold bg-green-50 dark:bg-green-500/10 px-3 py-1 rounded-full w-fit border border-green-100 dark:border-green-500/20">
                           <TrendingUp className="h-3 w-3" />
                           ₹{officialRate}/kg
                         </div>
@@ -236,25 +236,25 @@ export default function CropsPage() {
                         </Button>
                       )}
                     </TableCell>
-                    <TableCell className="text-sm font-mono font-bold text-slate-600">
+                    <TableCell className="text-sm font-mono font-bold text-slate-600 dark:text-muted-foreground">
                       {crop.quantity}
                     </TableCell>
                     <TableCell>
                       <Badge 
                         className={`text-[10px] uppercase font-black px-2.5 py-0.5 border-none ${
-                          crop.status === "verified" ? "bg-green-100 text-green-700" : 
-                          crop.status === "invalid" ? "bg-red-100 text-red-700" : 
-                          "bg-slate-100 text-slate-500"
+                          crop.status === "verified" ? "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]" : 
+                          crop.status === "invalid" ? "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400" : 
+                          "bg-slate-100 text-slate-500 dark:bg-sidebar-accent dark:text-sidebar-foreground"
                         }`}
                       >
-                        {crop.status || "pending"}
+                        {crop.status === "verified" ? "AVAILABLE" : (crop.status || "pending")}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right pr-8">
                       <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="h-9 w-9 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-xl"
+                        className="h-9 w-9 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-xl"
                         onClick={() => handleDelete(crop)}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -265,7 +265,7 @@ export default function CropsPage() {
               })}
               {sortedAndFilteredCrops.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-48 text-center text-slate-400 italic font-medium">
+                  <TableCell colSpan={6} className="h-48 text-center text-slate-400 dark:text-muted-foreground italic font-medium">
                     No matching records found in inventory.
                   </TableCell>
                 </TableRow>

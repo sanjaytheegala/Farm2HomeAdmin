@@ -53,8 +53,7 @@ export function AdminHeader() {
       y: rect.top + rect.height / 2,
     }
 
-    // Colors adjusted for softer feel
-    const oldColor = isDark ? "#ffffff" : "#020617" 
+    const oldColor = isDark ? "#ffffff" : "#0f1117" 
     
     setIsDark(nextDark)
     if (nextDark) document.documentElement.classList.add("dark")
@@ -62,7 +61,7 @@ export function AdminHeader() {
     localStorage.setItem("darkMode", nextDark.toString())
 
     let radius = 0
-    const SPEED = 1200 // Slightly slower for smoother feel
+    const SPEED = 1200 
     let lastTime: number | null = null
 
     function step(timestamp: number) {
@@ -106,9 +105,9 @@ export function AdminHeader() {
         ref={canvasRef} 
         className="fixed inset-0 pointer-events-none z-[9999]" 
       />
-      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-slate-800/50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md px-6 transition-colors">
+      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-border bg-white/80 dark:bg-sidebar/80 backdrop-blur-md px-6 transition-colors">
         <div className="flex items-center gap-4">
-          <SidebarTrigger className="text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors" />
+          <SidebarTrigger className="text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors" />
         </div>
         
         <div className="flex items-center gap-4">
@@ -149,7 +148,7 @@ export function AdminHeader() {
           <Button 
             variant="outline" 
             size="sm" 
-            className="gap-2 border-slate-200 dark:border-slate-800/50 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-lg"
+            className="gap-2 border-slate-200 dark:border-border text-slate-600 dark:text-sidebar-foreground hover:bg-slate-50 dark:hover:bg-sidebar-accent rounded-lg"
             onClick={() => signOut(auth)}
           >
             <LogOut className="h-4 w-4" />

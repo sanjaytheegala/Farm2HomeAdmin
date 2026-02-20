@@ -28,24 +28,24 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 
   if (isUserLoading) {
     return (
-      <div className="flex h-screen w-full flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 gap-4">
+      <div className="flex h-screen w-full flex-col items-center justify-center bg-slate-50 dark:bg-background gap-4">
         <Loader2 className="h-8 w-8 animate-spin text-[#4fa0ff]" />
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Initializing Protocol...</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-muted-foreground">Initializing Protocol...</p>
       </div>
     )
   }
 
   if (user && user.email !== AUTHORIZED_ADMIN && pathname !== "/login") {
     return (
-      <div className="flex h-screen w-full flex-col items-center justify-center bg-white dark:bg-slate-950 p-6 text-center">
+      <div className="flex h-screen w-full flex-col items-center justify-center bg-white dark:bg-background p-6 text-center">
         <div className="mb-6 p-4 rounded-full bg-red-50 dark:bg-red-900/10">
           <ShieldAlert className="h-12 w-12 text-red-500" />
         </div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2">403: Forbidden Access</h1>
-        <p className="text-slate-500 max-w-sm mb-8">This workstation is restricted to authorized personnel only. Your attempt has been logged.</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-foreground mb-2">403: Forbidden Access</h1>
+        <p className="text-slate-500 dark:text-muted-foreground max-w-sm mb-8">This workstation is restricted to authorized personnel only. Your attempt has been logged.</p>
         <button 
           onClick={() => router.push("/login")}
-          className="px-8 py-3 bg-slate-900 dark:bg-slate-800 dark:text-white text-white rounded-xl font-bold text-sm shadow-xl"
+          className="px-8 py-3 bg-slate-900 dark:bg-sidebar-accent dark:text-white text-white rounded-xl font-bold text-sm shadow-xl"
         >
           Return to Login
         </button>
@@ -58,9 +58,9 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-slate-50 dark:bg-slate-950 overflow-hidden">
+      <div className="flex min-h-screen w-full bg-slate-50 dark:bg-background overflow-hidden">
         <AdminSidebar />
-        <SidebarInset className="relative flex flex-col">
+        <SidebarInset className="relative flex flex-col bg-background">
           <AdminHeader />
           <div className="flex-1 overflow-y-auto">
             {children}
