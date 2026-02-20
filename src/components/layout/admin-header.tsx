@@ -53,15 +53,11 @@ export function AdminHeader() {
       y: rect.top + rect.height / 2,
     }
 
-    const oldColor = isDark ? "#ffffff" : "#0f1117" 
+    // The color we are transitioning TO
+    const targetColor = nextDark ? "#0f1117" : "#f8fafc" 
     
-    setIsDark(nextDark)
-    if (nextDark) document.documentElement.classList.add("dark")
-    else document.documentElement.classList.remove("dark")
-    localStorage.setItem("darkMode", nextDark.toString())
-
     let radius = 0
-    const SPEED = 1200 
+    const SPEED = 1400 
     let lastTime: number | null = null
 
     function step(timestamp: number) {
@@ -71,18 +67,24 @@ export function AdminHeader() {
 
       radius += SPEED * delta
 
+      // Reset composite operation to default for painting the new color circle
       ctx.globalCompositeOperation = "source-over"
-      ctx.fillStyle = oldColor
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
-
-      ctx.globalCompositeOperation = "destination-out"
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      
       ctx.beginPath()
       ctx.arc(center.x, center.y, radius, 0, Math.PI * 2)
+      ctx.fillStyle = targetColor
       ctx.fill()
 
       if (radius < maxRadius) {
         requestAnimationFrame(step)
       } else {
+        // Animation finished: Apply the class and flip state
+        setIsDark(nextDark)
+        if (nextDark) document.documentElement.classList.add("dark")
+        else document.documentElement.classList.remove("dark")
+        localStorage.setItem("darkMode", nextDark.toString())
+
         ctx.clearRect(0, 0, canvas.width, canvas.height)
         animating.current = false
         if (queued.current) {
