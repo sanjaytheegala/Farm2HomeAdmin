@@ -26,12 +26,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { 
-  Plus, 
   Search, 
   Trash2,
   Loader2,
   TrendingUp,
-  Sparkles,
   SlidersHorizontal
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
@@ -172,10 +170,6 @@ export default function CropsPage() {
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-
-          <Button className="rounded-xl bg-slate-900 dark:bg-primary hover:bg-slate-800 dark:hover:bg-primary/90 shadow-lg shadow-slate-200 dark:shadow-none">
-            <Plus className="h-4 w-4 mr-2" /> Add Record
-          </Button>
         </div>
       </div>
 
@@ -229,18 +223,19 @@ export default function CropsPage() {
                     </TableCell>
                     <TableCell>
                       {officialRate ? (
-                        <div className="flex items-center gap-2 text-green-600 dark:text-[#4ade80] font-bold bg-green-50 dark:bg-green-500/10 px-3 py-1 rounded-full w-fit border border-green-100 dark:border-green-500/20">
+                        <div className="flex items-center gap-2 text-green-600 dark:text-[#4ade80] font-bold bg-green-50 dark:bg-green-500/10 px-3 py-1 rounded-full w-fit border border-green-100 dark:border-green-500/20 shadow-sm animate-in fade-in zoom-in-95 duration-300">
                           <TrendingUp className="h-3 w-3" />
                           ₹{officialRate}/kg
+                          <Badge variant="outline" className="ml-1 text-[8px] h-3 px-1 border-green-200 dark:border-green-500/30 text-green-600/70 dark:text-green-400/70">LIVE AI</Badge>
                         </div>
                       ) : isSearching ? (
                         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-primary/60 animate-pulse">
                           <Loader2 className="h-3 w-3 animate-spin" />
-                          AI Searching...
+                          Extracting Price...
                         </div>
                       ) : (
                         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                          Fetching AI Rate...
+                          Initializing AI Scan...
                         </div>
                       )}
                     </TableCell>
