@@ -42,7 +42,6 @@ export function AdminHeader() {
     if (!ctx) return
 
     // Capture the OLD color before we flip the theme
-    // We use the page background color for the fill
     const oldColor = !nextDark ? "#0f1117" : "#f8fafc"
     
     // Apply new theme IMMEDIATELY so destination-out reveal works
@@ -107,17 +106,17 @@ export function AdminHeader() {
         ref={canvasRef} 
         className="fixed inset-0 pointer-events-none z-50" 
       />
-      <header className="sticky top-0 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-[#2a3147] bg-white dark:bg-[#161b27] px-6 z-[60]">
-        <div className="flex items-center gap-4 relative z-[60]">
+      <header className="sticky top-0 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-[#2a3147] bg-white dark:bg-[#161b27] px-6">
+        <div className="flex items-center gap-4 relative">
           <SidebarTrigger className="text-slate-400 dark:text-[#a8b3cf] hover:bg-slate-50 dark:hover:bg-accent transition-colors" />
         </div>
         
-        <div className="flex items-center gap-4 relative z-[60]">
+        <div className="flex items-center gap-4 relative">
           {mounted && (
             <div
               onClick={handleToggle}
               className={cn(
-                "w-[56px] h-[28px] rounded-full relative cursor-pointer flex items-center p-1 transition-colors duration-300 outline-none",
+                "w-[56px] h-[28px] rounded-full relative cursor-pointer flex items-center p-1 transition-colors duration-300 outline-none z-[60]",
                 isDark ? "bg-[#2a3147]" : "bg-slate-200"
               )}
               role="switch"
