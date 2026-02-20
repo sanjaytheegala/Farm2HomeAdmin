@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -45,8 +46,12 @@ export function AdminSidebar() {
     <Sidebar collapsible="icon" className="border-r border-slate-200 bg-white">
       <SidebarHeader className="h-16 flex items-center justify-between px-4 border-b border-slate-50">
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-white font-black text-xs uppercase">
+          <div className="relative h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-white font-black text-xs uppercase">
             {user?.email?.[0] || 'A'}
+            <span className="absolute -top-1 -right-1 flex h-3 w-3">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500 border-2 border-white"></span>
+            </span>
           </div>
           {state === "expanded" && (
             <span className="font-bold tracking-tight text-slate-900 truncate">
