@@ -73,7 +73,7 @@ export default function MarketPricesPage() {
     <main className="p-6 lg:p-10 space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Market Intelligence</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Select Market Place</h2>
         </div>
         
         <div className="flex flex-wrap items-center gap-3">
