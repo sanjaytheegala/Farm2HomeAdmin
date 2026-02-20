@@ -41,7 +41,7 @@ const prompt = ai.definePrompt({
   STRICT ACCURACY REQUIREMENTS:
   1. AUTHORITATIVE SOURCES ONLY: You MUST cross-reference data from official government portals (Agmarknet, e-NAM), regional marketing boards (Rythu Bajar, TNAU), and reputable regional newspapers (e.g., Eenadu, Sakshi, The Hindu Business Line).
   2. CURRENT DATE: You must ensure the prices are valid for TODAY (${new Date().toLocaleDateString()}). If today's specific data is unavailable (due to market holidays), use the most recent confirmed trading day data (no older than 48 hours).
-  3. FOCUS ON EDIBLE CROPS: Prioritize essential produce: Vegetables (Onion, Tomato, Potato), Fruits, Grains (Paddy, Wheat), and Pulses.
+  3. FOCUS ON EDIBLE CROPS: Prioritize essential produce: Vegetables (Onion, Tomato, Potato), Fruits, Grains (Rice, Wheat), and Pulses.
   
   STRICT DISTRICT ISOLATION:
   - ONLY return crops that are actively traded in the specific markets of {{{district}}}.
