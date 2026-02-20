@@ -54,6 +54,7 @@ export function AdminHeader() {
     }
 
     // The color we are transitioning FROM
+    // Use hardcoded values that match our globals.css theme for precision
     const oldColor = isDark ? "#0f1117" : "#f8fafc" 
     
     // Apply the NEW theme immediately so it's rendered underneath the canvas
