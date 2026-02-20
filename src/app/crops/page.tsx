@@ -17,33 +17,21 @@ import {
   TableRow 
 } from "@/components/ui/table"
 import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select"
-import { 
   Plus, 
   Search, 
   Trash2,
   Loader2,
   TrendingUp,
-  Sparkles,
-  MapPin
+  Sparkles
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
 
-const DISTRICTS_BY_STATE: Record<string, string[]> = {
-  telangana: ["Adilabad", "Bhadradri Kothagudem", "Hyderabad", "Jagtial", "Jangaon", "Kamareddy", "Karimnagar", "Khammam", "Mancherial", "Medak", "Nalgonda", "Nirmal", "Nizamabad", "Peddapalli", "Sangareddy", "Siddipet", "Suryapet", "Vikarabad", "Warangal"],
-  andhra_pradesh: ["Anantapur", "Chittoor", "East Godavari", "Guntur", "Kadapa", "Krishna", "Kurnool", "Nellore", "Prakasam", "Srikakulam", "Visakhapatnam", "Vizianagaram", "West Godavari"],
-}
-
 export default function CropsPage() {
   const [searchTerm, setSearchTerm] = useState("")
-  const [state, setState] = useState("telangana")
-  const [district, setDistrict] = useState("nizamabad")
+  // We keep the state/district hooks for the AI lookup context, but remove them from the UI
+  const [state] = useState("telangana")
+  const [district] = useState("nizamabad")
   const [aiPrices, setAiPrices] = useState<Record<string, number>>({})
   const [loadingCrops, setLoadingCrops] = useState<Record<string, boolean>>({})
 
@@ -99,10 +87,10 @@ export default function CropsPage() {
     <main className="flex-1 space-y-6 p-6 lg:p-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Inventory Management</h2>
-          <p className="text-sm text-muted-foreground">Manage agricultural assets and compare against live market prices.</p>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Inventory Management</h2>
+          <p className="text-sm text-slate-500">Manage agricultural assets and compare against live market prices.</p>
         </div>
-        <Button className="rounded-md bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20">
+        <Button className="rounded-xl bg-slate-900 hover:bg-slate-800 shadow-lg shadow-slate-200">
           <Plus className="h-4 w-4 mr-2" /> Add Record
         </Button>
       </div>
@@ -116,37 +104,6 @@ export default function CropsPage() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2 px-3 py-1 bg-slate-50 rounded-xl border">
-            <MapPin className="h-4 w-4 text-primary" />
-            <Select value={state} onValueChange={(val) => { setState(val); setDistrict(""); }}>
-              <SelectTrigger className="w-[140px] border-none shadow-none focus:ring-0 text-xs font-bold">
-                <SelectValue placeholder="State" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="telangana">Telangana</SelectItem>
-                <SelectItem value="andhra_pradesh">Andhra Pradesh</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex items-center gap-2 px-3 py-1 bg-slate-50 rounded-xl border">
-            <Select value={district} onValueChange={setDistrict}>
-              <SelectTrigger className="w-[160px] border-none shadow-none focus:ring-0 text-xs font-bold">
-                <SelectValue placeholder="District" />
-              </SelectTrigger>
-              <SelectContent>
-                {DISTRICTS_BY_STATE[state]?.map((d) => (
-                  <SelectItem key={d} value={d.toLowerCase()}>{d}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2 border-l">
-            Market Context
-          </div>
         </div>
       </div>
 
