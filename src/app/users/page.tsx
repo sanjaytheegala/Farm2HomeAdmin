@@ -19,6 +19,7 @@ import {
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
 
 export default function UsersPage() {
   const [view, setView] = useState<"farmer" | "consumer">("farmer")
@@ -59,7 +60,10 @@ export default function UsersPage() {
             <div className="flex items-center gap-2">
               <Label 
                 htmlFor="view-toggle" 
-                className="text-[10px] font-black uppercase tracking-widest cursor-pointer text-slate-500 dark:text-muted-foreground"
+                className={cn(
+                  "text-[10px] font-black uppercase tracking-widest cursor-pointer transition-colors",
+                  view === "farmer" ? "text-slate-900 dark:text-white" : "text-slate-400 dark:text-muted-foreground/50"
+                )}
               >
                 Farmers
               </Label>
@@ -75,7 +79,10 @@ export default function UsersPage() {
             <div className="flex items-center gap-2">
               <Label 
                 htmlFor="view-toggle" 
-                className="text-[10px] font-black uppercase tracking-widest cursor-pointer text-slate-500 dark:text-muted-foreground"
+                className={cn(
+                  "text-[10px] font-black uppercase tracking-widest cursor-pointer transition-colors",
+                  view === "consumer" ? "text-slate-900 dark:text-white" : "text-slate-400 dark:text-muted-foreground/50"
+                )}
               >
                 Consumers
               </Label>
