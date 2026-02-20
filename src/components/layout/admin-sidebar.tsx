@@ -46,7 +46,7 @@ export function AdminSidebar() {
   const pathname = usePathname()
   const { user } = useUser()
   const auth = useAuth()
-  const { toggleSidebar, state } = useSidebar()
+  const { state } = useSidebar()
 
   return (
     <Sidebar collapsible="icon" className="border-r border-slate-200 bg-white">
@@ -96,17 +96,6 @@ export function AdminSidebar() {
 
       <SidebarFooter className="p-4 border-t border-slate-50">
         <div className="space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold text-xs">
-              {user?.email?.[0].toUpperCase()}
-            </div>
-            {state === "expanded" && (
-              <div className="flex flex-col truncate">
-                <span className="text-xs font-bold text-slate-900 truncate">{user?.email}</span>
-                <span className="text-[10px] text-green-500 font-bold uppercase">Online</span>
-              </div>
-            )}
-          </div>
           {state === "expanded" && (
             <Button 
               variant="outline" 
