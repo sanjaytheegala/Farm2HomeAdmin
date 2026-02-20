@@ -65,17 +65,7 @@ export function StatsCards() {
           className={`relative border-none border-l-4 ${stat.borderColor} bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-500 overflow-hidden group`}
         >
           <CardContent className="p-7">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-2 px-2.5 py-1 bg-green-50/50 rounded-full border border-green-100">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                </span>
-                <span className="text-[10px] font-black text-green-700 tracking-wider">LIVE</span>
-              </div>
-            </div>
-            
-            <div className="space-y-1">
+            <div className="space-y-1 mt-4">
               <h3 className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400/80">
                 {stat.title}
               </h3>

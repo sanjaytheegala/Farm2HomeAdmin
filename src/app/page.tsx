@@ -48,10 +48,6 @@ export default function DashboardPage() {
                 <div className="space-y-1">
                   <p className="text-xs font-bold uppercase tracking-widest text-slate-400">{stat.title}</p>
                 </div>
-                <Badge variant="outline" className="bg-green-50 text-green-700 border-green-100 gap-1 px-2 py-0.5 text-[10px] font-bold">
-                  <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-                  LIVE
-                </Badge>
               </div>
               <div className="text-3xl font-black text-slate-900">{stat.value}</div>
             </CardContent>
