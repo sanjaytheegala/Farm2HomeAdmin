@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -12,7 +13,7 @@ const equipment = [
     name: "Heavy Duty Tractor", 
     type: "Tractor", 
     status: "Available", 
-    rate: "$150/day", 
+    rate: "₹15000/day", 
     image: "https://picsum.photos/seed/tractor/600/400",
     availableFrom: null,
     location: "North Valley Hub"
@@ -22,7 +23,7 @@ const equipment = [
     name: "Seed Drill", 
     type: "Seeder", 
     status: "Rented", 
-    rate: "$80/day", 
+    rate: "₹8000/day", 
     image: "https://picsum.photos/seed/tools/600/400",
     availableFrom: "Nov 15, 2023",
     location: "South Springs Hub"
@@ -32,7 +33,7 @@ const equipment = [
     name: "Harvester 3000", 
     type: "Harvester", 
     status: "Available", 
-    rate: "$300/day", 
+    rate: "₹30000/day", 
     image: "https://picsum.photos/seed/harvester/600/400",
     availableFrom: null,
     location: "Central Storage"

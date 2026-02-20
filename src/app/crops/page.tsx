@@ -154,7 +154,7 @@ export default function CropsPage() {
                     </div>
                   </TableCell>
                   <TableCell className="text-sm">
-                    ${crop.price}/{crop.unit || 'kg'}
+                    ₹{crop.price}/{crop.unit || 'kg'}
                   </TableCell>
                   <TableCell className="text-sm font-mono">
                     {crop.quantity}
