@@ -2,7 +2,7 @@
 "use client"
 
 import { useState } from "react"
-import { collection, doc, serverTimestamp, updateDoc } from "firebase/firestore"
+import { collection, doc } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
 import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 import { Card } from "@/components/ui/card"
@@ -21,17 +21,12 @@ import {
   Plus, 
   Search, 
   Trash2,
-  Loader2, 
-  ShieldCheck,
-  ShieldAlert,
-  Sparkles
+  Loader2
 } from "lucide-react"
-import { verifyCropImage } from "@/ai/flows/verify-crop-image-flow"
 import { toast } from "@/hooks/use-toast"
 
 export default function CropsPage() {
   const [searchTerm, setSearchTerm] = useState("")
-  const [verifyingId, setVerifyingId] = useState<string | null>(null)
   const firestore = useFirestore()
 
   const cropsQuery = useMemoFirebase(() => collection(firestore, "crops"), [firestore])
@@ -41,58 +36,18 @@ export default function CropsPage() {
     return (crop.cropName?.toLowerCase() || "").includes(searchTerm.toLowerCase())
   })
 
-  const formatDate = (dateValue: any) => {
-    if (!dateValue) return 'N/A';
-    try {
-      const date = dateValue?.toDate ? dateValue.toDate() : new Date(dateValue);
-      return date.toLocaleDateString('en-GB'); 
-    } catch (e) {
-      return 'N/A';
-    }
-  }
-
   const handleDelete = (crop: any) => {
     const cropRef = doc(firestore, "crops", crop.id);
     deleteDocumentNonBlocking(cropRef);
     toast({ title: "Deleted", description: "Inventory item removed." })
   };
 
-  async function handleAIVerify(crop: any) {
-    if (!crop.imageUrl) {
-      toast({ title: "Error", description: "No image found for this crop.", variant: "destructive" });
-      return;
-    }
-
-    setVerifyingId(crop.id);
-    try {
-      const result = await verifyCropImage({ photoDataUri: crop.imageUrl });
-      const cropRef = doc(firestore, "crops", crop.id);
-      
-      await updateDoc(cropRef, {
-        status: result.isValid ? "verified" : "invalid",
-        verificationReason: result.reason,
-        updatedAt: serverTimestamp()
-      });
-
-      toast({ 
-        title: result.isValid ? "Verified" : "Invalid Content", 
-        description: result.reason,
-        variant: result.isValid ? "default" : "destructive"
-      });
-    } catch (err) {
-      console.error(err);
-      toast({ title: "AI Error", description: "Image verification failed.", variant: "destructive" });
-    } finally {
-      setVerifyingId(null);
-    }
-  }
-
   return (
     <main className="flex-1 space-y-6 p-6 lg:p-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Inventory Management</h2>
-          <p className="text-sm text-muted-foreground">Verify and manage agricultural assets uploaded by farmers.</p>
+          <p className="text-sm text-muted-foreground">Manage agricultural assets uploaded by farmers.</p>
         </div>
         <Button className="rounded-md bg-[#4fa0ff] hover:bg-[#4fa0ff]/90">
           <Plus className="h-4 w-4 mr-2" /> Add Record
@@ -161,16 +116,6 @@ export default function CropsPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
-                      <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-[#4fa0ff] border-[#4fa0ff]/20 hover:bg-[#4fa0ff]/10 rounded-full"
-                        title="AI Verify Image"
-                        disabled={verifyingId === crop.id}
-                        onClick={() => handleAIVerify(crop)}
-                      >
-                        {verifyingId === crop.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                      </Button>
                       <Button 
                         variant="ghost" 
                         size="icon" 
