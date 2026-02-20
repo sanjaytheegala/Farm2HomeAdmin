@@ -103,9 +103,9 @@ export function AdminHeader() {
     <>
       <canvas 
         ref={canvasRef} 
-        className="fixed inset-0 pointer-events-none z-[9999]" 
+        className="fixed inset-0 pointer-events-none z-50" 
       />
-      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-border bg-white/80 dark:bg-sidebar/80 backdrop-blur-md px-6 transition-colors">
+      <header className="sticky top-0 z-[60] flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-border bg-white/80 dark:bg-sidebar/80 backdrop-blur-md px-6 transition-colors">
         <div className="flex items-center gap-4">
           <SidebarTrigger className="text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors" />
         </div>
