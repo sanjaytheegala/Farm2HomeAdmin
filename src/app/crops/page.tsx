@@ -31,7 +31,8 @@ import {
   Trash2,
   Loader2,
   TrendingUp,
-  SlidersHorizontal
+  SlidersHorizontal,
+  RefreshCw
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
@@ -72,7 +73,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
   }, [aiPrices, marketRates, district])
 
   const handleAISearch = useCallback(async (cropName: string, silent = false) => {
-    if (!cropName || loadingCrops[cropName] || aiPrices[cropName]) return;
+    if (!cropName || loadingCrops[cropName]) return;
     setLoadingCrops(prev => ({ ...prev, [cropName]: true }));
     try {
       const result = await fetchSingleCropPrice({ cropName, state, district });
@@ -87,14 +88,25 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
       if (!silent) {
         toast({ 
           title: "AI Error", 
-          description: "Could not retrieve live market value.", 
+          description: `Could not retrieve rate for ${cropName}.`, 
           variant: "destructive" 
         });
       }
     } finally {
       setLoadingCrops(prev => ({ ...prev, [cropName]: false }));
     }
-  }, [state, district, aiPrices, loadingCrops])
+  }, [state, district, loadingCrops])
+
+  const handleSyncAll = useCallback(() => {
+    if (!crops) return;
+    toast({ title: "Syncing All Rates", description: "Triggering AI lookups for the entire inventory." });
+    triggeredSearches.current.clear();
+    crops.forEach(crop => {
+      if (crop.cropName) {
+        handleAISearch(crop.cropName, true);
+      }
+    });
+  }, [crops, handleAISearch]);
 
   // Automated Search Logic: Trigger fetch if official rate is missing
   useEffect(() => {
@@ -142,6 +154,8 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
     toast({ title: "Deleted", description: "Inventory item removed." })
   };
 
+  const isAnyLoading = Object.values(loadingCrops).some(v => v);
+
   return (
     <main className="flex-1 space-y-6 p-6 lg:p-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -179,14 +193,29 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
         </div>
       </div>
 
-      <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-muted-foreground" />
-        <Input 
-          placeholder="Search inventory..." 
-          className="pl-9 bg-white dark:bg-card rounded-full border-slate-200 dark:border-border h-10"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div className="relative w-full max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-muted-foreground" />
+          <Input 
+            placeholder="Search inventory..." 
+            className="pl-9 bg-white dark:bg-card rounded-full border-slate-200 dark:border-border h-10"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <Button 
+          variant="outline" 
+          className="rounded-full gap-2 border-slate-200 dark:border-border bg-white dark:bg-card px-6 h-10 font-bold text-[10px] uppercase tracking-widest shadow-sm active:scale-95 transition-all"
+          onClick={handleSyncAll}
+          disabled={isAnyLoading}
+        >
+          {isAnyLoading ? (
+            <Loader2 className="h-3 w-3 animate-spin" />
+          ) : (
+            <RefreshCw className="h-3 w-3 text-primary" />
+          )}
+          Sync All Rates
+        </Button>
       </div>
 
       <Card className="rounded-2xl border dark:border-border shadow-sm overflow-hidden bg-white dark:bg-card">
