@@ -22,7 +22,8 @@ import {
   Trash2,
   Loader2,
   TrendingUp,
-  Sparkles
+  Sparkles,
+  Filter
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
@@ -90,9 +91,14 @@ export default function CropsPage() {
           <h2 className="text-2xl font-bold tracking-tight text-slate-900">Inventory Management</h2>
           <p className="text-sm text-slate-500">Manage agricultural assets and compare against live market prices.</p>
         </div>
-        <Button className="rounded-xl bg-slate-900 hover:bg-slate-800 shadow-lg shadow-slate-200">
-          <Plus className="h-4 w-4 mr-2" /> Add Record
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button variant="outline" className="rounded-xl border-slate-200 text-slate-600 hover:bg-slate-50">
+            <Filter className="h-4 w-4 mr-2" /> Filters
+          </Button>
+          <Button className="rounded-xl bg-slate-900 hover:bg-slate-800 shadow-lg shadow-slate-200">
+            <Plus className="h-4 w-4 mr-2" /> Add Record
+          </Button>
+        </div>
       </div>
 
       <div className="relative max-w-md">
