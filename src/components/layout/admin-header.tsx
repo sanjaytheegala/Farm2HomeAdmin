@@ -53,11 +53,17 @@ export function AdminHeader() {
       y: rect.top + rect.height / 2,
     }
 
-    // The color we are transitioning TO
-    const targetColor = nextDark ? "#0f1117" : "#f8fafc" 
+    // The color we are transitioning FROM
+    const oldColor = isDark ? "#0f1117" : "#f8fafc" 
     
+    // Apply the NEW theme immediately so it's rendered underneath the canvas
+    if (nextDark) document.documentElement.classList.add("dark")
+    else document.documentElement.classList.remove("dark")
+    setIsDark(nextDark)
+    localStorage.setItem("darkMode", nextDark.toString())
+
     let radius = 0
-    const SPEED = 1400 
+    const SPEED = 1600 
     let lastTime: number | null = null
 
     function step(timestamp: number) {
@@ -67,24 +73,24 @@ export function AdminHeader() {
 
       radius += SPEED * delta
 
-      // Reset composite operation to default for painting the new color circle
+      // 1. Fill canvas with the OLD color
       ctx.globalCompositeOperation = "source-over"
       ctx.clearRect(0, 0, canvas.width, canvas.height)
-      
+      ctx.fillStyle = oldColor
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+      // 2. Cut a growing hole to reveal the NEW page beneath
+      ctx.globalCompositeOperation = "destination-out"
       ctx.beginPath()
       ctx.arc(center.x, center.y, radius, 0, Math.PI * 2)
-      ctx.fillStyle = targetColor
       ctx.fill()
+
+      // 3. Reset composite operation
+      ctx.globalCompositeOperation = "source-over"
 
       if (radius < maxRadius) {
         requestAnimationFrame(step)
       } else {
-        // Animation finished: Apply the class and flip state
-        setIsDark(nextDark)
-        if (nextDark) document.documentElement.classList.add("dark")
-        else document.documentElement.classList.remove("dark")
-        localStorage.setItem("darkMode", nextDark.toString())
-
         ctx.clearRect(0, 0, canvas.width, canvas.height)
         animating.current = false
         if (queued.current) {
@@ -107,9 +113,9 @@ export function AdminHeader() {
         ref={canvasRef} 
         className="fixed inset-0 pointer-events-none z-50" 
       />
-      <header className="sticky top-0 z-[60] flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-border bg-white/80 dark:bg-sidebar/80 backdrop-blur-md px-6 transition-colors">
+      <header className="sticky top-0 z-[60] flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-[#2a3147] bg-white/80 dark:bg-[#161b27]/80 backdrop-blur-md px-6 transition-colors">
         <div className="flex items-center gap-4">
-          <SidebarTrigger className="text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors" />
+          <SidebarTrigger className="text-slate-400 hover:bg-slate-50 dark:hover:bg-[#1e2435] transition-colors" />
         </div>
         
         <div className="flex items-center gap-4">
@@ -118,7 +124,7 @@ export function AdminHeader() {
               onClick={handleToggle}
               className={cn(
                 "w-[56px] h-[28px] rounded-full relative cursor-pointer flex items-center p-1 transition-colors duration-300 outline-none",
-                isDark ? "bg-slate-800" : "bg-slate-200"
+                isDark ? "bg-[#2a3147]" : "bg-slate-200"
               )}
               role="switch"
               aria-checked={isDark}
@@ -135,7 +141,7 @@ export function AdminHeader() {
                 ref={thumbRef}
                 className={cn(
                   "w-5 h-5 rounded-full flex items-center justify-center transition-transform duration-300 shadow-sm",
-                  isDark ? "translate-x-[26px] bg-slate-950" : "translate-x-0 bg-white"
+                  isDark ? "translate-x-[26px] bg-[#0f1117]" : "translate-x-0 bg-white"
                 )}
               >
                 {isDark ? (
@@ -150,7 +156,7 @@ export function AdminHeader() {
           <Button 
             variant="outline" 
             size="sm" 
-            className="gap-2 border-slate-200 dark:border-border text-slate-600 dark:text-sidebar-foreground hover:bg-slate-50 dark:hover:bg-sidebar-accent rounded-lg"
+            className="gap-2 border-slate-200 dark:border-[#2a3147] text-slate-600 dark:text-[#a8b3cf] hover:bg-slate-50 dark:hover:bg-[#1e2435] rounded-lg"
             onClick={() => signOut(auth)}
           >
             <LogOut className="h-4 w-4" />
