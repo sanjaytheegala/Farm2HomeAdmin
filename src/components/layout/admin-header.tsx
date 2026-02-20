@@ -41,6 +41,14 @@ export function AdminHeader() {
     const ctx = canvas.getContext("2d")
     if (!ctx) return
 
+    const oldColor = isDark ? "#161b27" : "#f8fafc" 
+    
+    // Apply new theme IMMEDIATELY so destination-out reveal works
+    if (nextDark) document.documentElement.classList.add("dark")
+    else document.documentElement.classList.remove("dark")
+    setIsDark(nextDark)
+    localStorage.setItem("darkMode", nextDark.toString())
+
     canvas.width = window.innerWidth
     canvas.height = window.innerHeight
     const maxRadius = Math.hypot(canvas.width, canvas.height)
@@ -50,13 +58,6 @@ export function AdminHeader() {
       x: rect.left + rect.width / 2,
       y: rect.top + rect.height / 2,
     }
-
-    const oldColor = isDark ? "#0f1117" : "#f8fafc" 
-    
-    if (nextDark) document.documentElement.classList.add("dark")
-    else document.documentElement.classList.remove("dark")
-    setIsDark(nextDark)
-    localStorage.setItem("darkMode", nextDark.toString())
 
     let radius = 0
     const SPEED = 1600 
@@ -69,11 +70,12 @@ export function AdminHeader() {
 
       radius += SPEED * delta
 
+      // FILL canvas with OLD color
       ctx.globalCompositeOperation = "source-over"
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
       ctx.fillStyle = oldColor
       ctx.fillRect(0, 0, canvas.width, canvas.height)
 
+      // CUT a growing hole to reveal NEW page beneath
       ctx.globalCompositeOperation = "destination-out"
       ctx.beginPath()
       ctx.arc(center.x, center.y, radius, 0, Math.PI * 2)
@@ -102,12 +104,12 @@ export function AdminHeader() {
         ref={canvasRef} 
         className="fixed inset-0 pointer-events-none z-50" 
       />
-      <header className="sticky top-0 z-[60] flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-border bg-white dark:bg-sidebar px-6 transition-colors">
-        <div className="flex items-center gap-4">
+      <header className="sticky top-0 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-[#2a3147] bg-white dark:bg-[#161b27] px-6 transition-colors">
+        <div className="flex items-center gap-4 relative z-[60]">
           <SidebarTrigger className="text-slate-400 dark:text-[#a8b3cf] hover:bg-slate-50 dark:hover:bg-accent transition-colors" />
         </div>
         
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 relative z-[60]">
           {mounted && (
             <div
               onClick={handleToggle}
@@ -145,7 +147,7 @@ export function AdminHeader() {
           <Button 
             variant="outline" 
             size="sm" 
-            className="gap-2 border-slate-200 dark:border-border text-slate-600 dark:text-[#a8b3cf] hover:bg-slate-50 dark:hover:bg-accent rounded-lg"
+            className="gap-2 border-slate-200 dark:border-[#2a3147] text-slate-600 dark:text-[#a8b3cf] hover:bg-slate-50 dark:hover:bg-accent rounded-lg"
             onClick={() => signOut(auth)}
           >
             <LogOut className="h-4 w-4" />
