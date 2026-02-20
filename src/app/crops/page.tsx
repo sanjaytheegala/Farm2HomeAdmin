@@ -4,7 +4,7 @@ import { useState } from "react"
 import { collection, doc } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
 import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -95,16 +95,14 @@ export default function CropsPage() {
         </Button>
       </div>
 
-      <div className="flex flex-col lg:flex-row items-center gap-6 bg-white p-6 rounded-2xl border shadow-sm">
-        <div className="flex-1 w-full relative">
-          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input 
-            placeholder="Search inventory..." 
-            className="pl-11 bg-slate-50 border-none h-11 rounded-xl"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
+      <div className="relative max-w-md">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Input 
+          placeholder="Search inventory..." 
+          className="pl-9 bg-white rounded-full border-slate-200 h-10"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
       </div>
 
       <Card className="rounded-2xl border shadow-sm overflow-hidden bg-white">
