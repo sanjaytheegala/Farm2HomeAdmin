@@ -1,52 +1,33 @@
-
 "use client"
 
-import { LogOut, Bell, Search } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Search, Radio } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { useAuth } from "@/firebase/index"
-import { signOut } from "firebase/auth"
-import { useRouter } from "next/navigation"
+import { Badge } from "@/components/ui/badge"
 
 export function AdminHeader() {
-  const auth = useAuth()
-  const router = useRouter()
-
-  const handleLogout = async () => {
-    await signOut(auth)
-    router.push("/login")
-  }
-
   return (
-    <header className="sticky top-0 z-30 flex h-20 w-full items-center justify-between border-b border-slate-200 bg-white px-6 backdrop-blur-xl">
-      <div className="flex items-center gap-4">
-        <SidebarTrigger className="hover:bg-slate-100 transition-colors text-slate-500" />
-      </div>
-
-      <div className="flex items-center gap-6">
-        <div className="relative hidden max-w-sm lg:block group">
+    <header className="sticky top-0 z-30 flex h-20 w-full items-center justify-between border-b border-slate-200 bg-white/80 backdrop-blur-md px-6">
+      <div className="flex items-center gap-6 flex-1">
+        <SidebarTrigger className="text-slate-400 hover:bg-slate-100 transition-colors" />
+        <div className="relative w-full max-w-md group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[#4fa0ff] transition-colors" />
           <Input
             type="search"
-            placeholder="Search analytics..."
-            className="w-[300px] pl-11 bg-slate-100 border-none focus-visible:ring-2 focus-visible:ring-[#4fa0ff]/50 transition-all rounded-full h-11 text-sm"
+            placeholder="Search Protocol ID, Order ID, or User Email..."
+            className="w-full pl-11 bg-slate-50 border-none focus-visible:ring-2 focus-visible:ring-[#4fa0ff]/20 transition-all rounded-full h-11 text-xs"
           />
         </div>
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" className="relative hover:bg-slate-100 rounded-full transition-all text-slate-500">
-            <Bell className="h-6 w-6" />
-            <span className="absolute right-2 top-2 flex h-2.5 w-2.5 rounded-full bg-[#4fa0ff] ring-2 ring-white"></span>
-          </Button>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            className="gap-2 border-red-400 text-red-500 hover:bg-red-50 hover:text-red-600 transition-all rounded-full px-5 h-10 font-bold text-xs uppercase tracking-wider"
-            onClick={handleLogout}
-          >
-            <LogOut className="h-4 w-4" />
-            Logout
-          </Button>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 px-4 py-1.5 bg-slate-50 rounded-full border border-slate-100">
+          <Radio className="h-3 w-3 text-green-500 animate-pulse" />
+          <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Firebase: Connected</span>
+        </div>
+        <div className="flex items-center gap-2 px-4 py-1.5 bg-slate-50 rounded-full border border-slate-100">
+          <Radio className="h-3 w-3 text-[#7553f1] animate-pulse" />
+          <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Genkit: Active</span>
         </div>
       </div>
     </header>

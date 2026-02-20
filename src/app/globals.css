@@ -23,7 +23,7 @@
     --border: 214 32% 91%;
     --input: 214 32% 91%;
     --ring: 212 100% 65%;
-    --radius: 1.25rem;
+    --radius: 1rem;
   }
 }
 
@@ -32,15 +32,18 @@
     @apply border-border;
   }
   body {
-    @apply bg-slate-50 text-foreground font-body antialiased;
+    @apply bg-slate-50 text-foreground font-sans antialiased;
   }
 }
 
 @layer utilities {
-  .glass-effect {
-    @apply bg-white/80 backdrop-blur-md border border-white/20 shadow-sm;
+  .master-shadow {
+    @apply shadow-[0_8px_30px_rgb(0,0,0,0.04)];
   }
-  .font-cursive {
-    font-family: 'Dancing Script', cursive;
+  .master-gradient {
+    @apply bg-gradient-to-br from-[#0f172a] to-[#1e293b];
+  }
+  .brand-text-gradient {
+    @apply bg-gradient-to-r from-[#4fa0ff] to-[#7553f1] bg-clip-text text-transparent;
   }
 }

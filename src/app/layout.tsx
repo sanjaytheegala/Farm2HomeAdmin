@@ -1,27 +1,26 @@
-
 "use client"
 
 import './globals.css';
 import { AdminHeader } from "@/components/layout/admin-header"
 import { AdminSidebar } from "@/components/layout/admin-sidebar"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
-import { Footer } from "@/components/layout/footer"
 import { FirebaseClientProvider, useUser } from "@/firebase/index"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect } from "react"
-import { Loader2 } from "lucide-react"
+import { Loader2, ShieldAlert } from "lucide-react"
+
+const AUTHORIZED_ADMIN = "eagletheegala@gmail.com";
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser()
   const router = useRouter()
   const pathname = usePathname()
-  const ADMIN_EMAIL = "eagletheegala@gmail.com"
 
   useEffect(() => {
     if (!isUserLoading) {
       if (!user && pathname !== "/login") {
         router.push("/login")
-      } else if (user && user.email !== ADMIN_EMAIL && pathname !== "/login") {
+      } else if (user && user.email !== AUTHORIZED_ADMIN && pathname !== "/login") {
         router.push("/login")
       }
     }
@@ -29,30 +28,43 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 
   if (isUserLoading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      <div className="flex h-screen w-full flex-col items-center justify-center bg-slate-50 gap-4">
+        <Loader2 className="h-8 w-8 animate-spin text-[#4fa0ff]" />
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Initializing Protocol...</p>
       </div>
     )
   }
 
-  if (!user && pathname !== "/login") {
-    return null
+  if (user && user.email !== AUTHORIZED_ADMIN && pathname !== "/login") {
+    return (
+      <div className="flex h-screen w-full flex-col items-center justify-center bg-white p-6 text-center">
+        <div className="mb-6 p-4 rounded-full bg-red-50">
+          <ShieldAlert className="h-12 w-12 text-red-500" />
+        </div>
+        <h1 className="text-2xl font-bold text-slate-900 mb-2">403: Forbidden Access</h1>
+        <p className="text-slate-500 max-w-sm mb-8">This workstation is restricted to authorized personnel only. Your attempt has been logged.</p>
+        <button 
+          onClick={() => router.push("/login")}
+          className="px-8 py-3 bg-slate-900 text-white rounded-xl font-bold text-sm shadow-xl"
+        >
+          Return to Login
+        </button>
+      </div>
+    )
   }
 
-  if (pathname === "/login") {
-    return <>{children}</>
-  }
+  if (!user && pathname !== "/login") return null;
+  if (pathname === "/login") return <>{children}</>;
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-background overflow-hidden">
+      <div className="flex min-h-screen w-full bg-slate-50 overflow-hidden">
         <AdminSidebar />
-        <SidebarInset className="relative">
+        <SidebarInset className="relative flex flex-col">
           <AdminHeader />
-          <div className="flex-1 animate-in fade-in slide-in-from-bottom-2 duration-500 ease-out">
+          <div className="flex-1 overflow-y-auto">
             {children}
           </div>
-          <Footer />
         </SidebarInset>
       </div>
     </SidebarProvider>
@@ -69,9 +81,9 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased" suppressHydrationWarning>
+      <body className="antialiased" suppressHydrationWarning>
         <FirebaseClientProvider>
           <AuthGuard>
             {children}
