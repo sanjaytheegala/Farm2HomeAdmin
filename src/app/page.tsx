@@ -5,10 +5,6 @@ import { collection } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { 
-  Tractor, 
-  Users, 
-  Leaf, 
-  ShoppingCart,
   TrendingUp,
   Activity
 } from "lucide-react"
@@ -31,10 +27,10 @@ export default function DashboardPage() {
   const orderCount = (orders || []).length
 
   const stats = [
-    { title: "Active Farmers", value: farmerCount, icon: Tractor, color: "text-green-600", bg: "bg-green-50" },
-    { title: "Active Consumers", value: consumerCount, icon: Users, color: "text-blue-600", bg: "bg-blue-50" },
-    { title: "Available Crops", value: cropCount, icon: Leaf, color: "text-orange-600", bg: "bg-orange-50" },
-    { title: "Total Orders", value: orderCount, icon: ShoppingCart, color: "text-primary", bg: "bg-primary/5" },
+    { title: "Active Farmers", value: farmerCount },
+    { title: "Active Consumers", value: consumerCount },
+    { title: "Available Crops", value: cropCount },
+    { title: "Total Orders", value: orderCount },
   ]
 
   return (
@@ -49,18 +45,15 @@ export default function DashboardPage() {
           <Card key={stat.title} className="border-none shadow-sm bg-white overflow-hidden group hover:shadow-md transition-all">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <div className={`p-3 rounded-xl ${stat.bg} ${stat.color} transition-transform group-hover:scale-110`}>
-                  <stat.icon className="h-6 w-6" />
+                <div className="space-y-1">
+                  <p className="text-xs font-bold uppercase tracking-widest text-slate-400">{stat.title}</p>
                 </div>
                 <Badge variant="outline" className="bg-green-50 text-green-700 border-green-100 gap-1 px-2 py-0.5 text-[10px] font-bold">
                   <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
                   LIVE
                 </Badge>
               </div>
-              <div className="space-y-1">
-                <p className="text-xs font-bold uppercase tracking-widest text-slate-400">{stat.title}</p>
-                <div className="text-3xl font-black text-slate-900">{stat.value}</div>
-              </div>
+              <div className="text-3xl font-black text-slate-900">{stat.value}</div>
             </CardContent>
           </Card>
         ))}
