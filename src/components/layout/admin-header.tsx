@@ -53,7 +53,8 @@ export function AdminHeader() {
       y: rect.top + rect.height / 2,
     }
 
-    const oldColor = isDark ? "#ffffff" : "#111111"
+    // Colors adjusted for softer feel
+    const oldColor = isDark ? "#ffffff" : "#020617" 
     
     setIsDark(nextDark)
     if (nextDark) document.documentElement.classList.add("dark")
@@ -61,7 +62,7 @@ export function AdminHeader() {
     localStorage.setItem("darkMode", nextDark.toString())
 
     let radius = 0
-    const SPEED = 1500
+    const SPEED = 1200 // Slightly slower for smoother feel
     let lastTime: number | null = null
 
     function step(timestamp: number) {
@@ -105,7 +106,7 @@ export function AdminHeader() {
         ref={canvasRef} 
         className="fixed inset-0 pointer-events-none z-[9999]" 
       />
-      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-6 transition-colors">
+      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-slate-800/50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md px-6 transition-colors">
         <div className="flex items-center gap-4">
           <SidebarTrigger className="text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors" />
         </div>
@@ -115,7 +116,7 @@ export function AdminHeader() {
             <div
               onClick={handleToggle}
               className={cn(
-                "w-[60px] h-[32px] rounded-full relative cursor-pointer flex items-center p-1 transition-colors duration-300 outline-none",
+                "w-[56px] h-[28px] rounded-full relative cursor-pointer flex items-center p-1 transition-colors duration-300 outline-none",
                 isDark ? "bg-slate-800" : "bg-slate-200"
               )}
               role="switch"
@@ -132,14 +133,14 @@ export function AdminHeader() {
               <div 
                 ref={thumbRef}
                 className={cn(
-                  "w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-300 shadow-sm",
-                  isDark ? "translate-x-[28px] bg-slate-950" : "translate-x-0 bg-white"
+                  "w-5 h-5 rounded-full flex items-center justify-center transition-transform duration-300 shadow-sm",
+                  isDark ? "translate-x-[26px] bg-slate-950" : "translate-x-0 bg-white"
                 )}
               >
                 {isDark ? (
-                  <Moon className="h-3.5 w-3.5 text-yellow-400 fill-yellow-400" />
+                  <Moon className="h-3 w-3 text-yellow-400 fill-yellow-400" />
                 ) : (
-                  <Sun className="h-3.5 w-3.5 text-orange-400 fill-orange-400" />
+                  <Sun className="h-3 w-3 text-orange-400 fill-orange-400" />
                 )}
               </div>
             </div>
@@ -148,7 +149,7 @@ export function AdminHeader() {
           <Button 
             variant="outline" 
             size="sm" 
-            className="gap-2 border-red-100 dark:border-red-900/30 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-lg"
+            className="gap-2 border-slate-200 dark:border-slate-800/50 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-lg"
             onClick={() => signOut(auth)}
           >
             <LogOut className="h-4 w-4" />
