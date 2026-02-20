@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { TrendingUp, MapPin, Sparkles, Loader2, CheckCircle2 } from "lucide-react"
+import { TrendingUp, MapPin, CheckCircle2 } from "lucide-react"
 import { fetchMarketPrices } from "@/ai/flows/market-prices-flow"
 import { toast } from "@/hooks/use-toast"
 
@@ -74,7 +74,6 @@ export default function MarketPricesPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
           <h2 className="text-2xl font-bold tracking-tight text-slate-900">Market Intelligence</h2>
-          <p className="text-slate-500 text-sm">AI-powered localized price discovery system.</p>
         </div>
         
         <div className="flex flex-wrap items-center gap-3">
@@ -126,7 +125,6 @@ export default function MarketPricesPage() {
             disabled={isFetching}
             className="rounded-lg bg-primary hover:bg-primary/90 px-8"
           >
-            {isFetching && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
             Search
           </Button>
         </div>
@@ -136,7 +134,7 @@ export default function MarketPricesPage() {
         <CardHeader className="bg-slate-50/50 px-6 py-4 border-b">
           <div className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg font-bold">Live Data Transformation Ledger</CardTitle>
+            <CardTitle className="text-lg font-bold">Current Market Values</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="p-0">
