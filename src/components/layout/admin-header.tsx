@@ -76,7 +76,8 @@ export function AdminHeader() {
 
       ctx.globalCompositeOperation = "destination-out"
       ctx.beginPath()
-      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2)
+      // Safety check to ensure radius is never negative
+      ctx.arc(centerX, centerY, Math.max(0, radius), 0, Math.PI * 2)
       ctx.fill()
 
       if (radius < maxRadius) {
