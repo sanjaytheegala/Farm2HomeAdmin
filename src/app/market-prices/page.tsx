@@ -144,25 +144,26 @@ export default function MarketPricesPage() {
             {isFetching ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
             Search
           </Button>
-
-          {fetchedData && (
-            <Button 
-              onClick={handleApproveAll} 
-              disabled={isPublishing}
-              className="rounded-lg bg-green-600 hover:bg-green-700 px-8 h-10 gap-2"
-            >
-              {isPublishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              Publish All Results ({fetchedData.prices.length})
-            </Button>
-          )}
         </div>
       </div>
 
       <Card className="border-none shadow-sm overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/50 px-6 py-4 border-b">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg font-bold">Current Market Values</CardTitle>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-primary" />
+              <CardTitle className="text-lg font-bold">Current Market Values</CardTitle>
+            </div>
+            {fetchedData && (
+              <Button 
+                onClick={handleApproveAll} 
+                disabled={isPublishing}
+                className="rounded-lg bg-green-600 hover:bg-green-700 px-6 h-9 gap-2 text-xs font-bold shadow-md shadow-green-600/20"
+              >
+                {isPublishing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
+                Publish All Results ({fetchedData.prices.length})
+              </Button>
+            )}
           </div>
         </CardHeader>
         <CardContent className="p-0">
