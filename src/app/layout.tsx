@@ -76,10 +76,9 @@ export default function RootLayout(props: {
   children: React.ReactNode;
   params: Promise<any>;
 }) {
-  // In Next.js 15, dynamic APIs like params are promises and must be unwrapped
-  // in Client Components to avoid enumeration errors when destructuring props.
+  // Access dynamic props directly without enumeration to avoid Next.js 15 warnings
   use(props.params);
-  const { children } = props;
+  const children = props.children;
 
   return (
     <html lang="en" suppressHydrationWarning>

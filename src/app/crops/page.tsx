@@ -38,8 +38,7 @@ import { toast } from "@/hooks/use-toast"
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
 
 export default function CropsPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
-  // In Next.js 15, dynamic APIs like params are promises and must be unwrapped
-  // in Client Components to avoid enumeration errors.
+  // Use dynamic props directly to avoid enumeration errors in Next.js 15
   use(props.params);
   use(props.searchParams);
 
