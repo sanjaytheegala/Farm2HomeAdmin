@@ -41,16 +41,18 @@ export function AdminHeader() {
     const ctx = canvas.getContext("2d")
     if (!ctx) return
 
-    // Capture the OLD color before we flip the theme
-    const oldColor = !nextDark ? "#0f1117" : "#f8fafc"
+    // Determine the color of the theme we are LEAVING
+    // Light bg is #f8fafc, Dark bg is #0f1117
+    const oldColor = nextDark ? "#f8fafc" : "#0f1117"
     
-    // Apply new theme IMMEDIATELY so destination-out reveal works
+    // Apply new theme INSTANTLY to the page underneath
     if (nextDark) document.documentElement.classList.add("dark")
     else document.documentElement.classList.remove("dark")
     
     setIsDark(nextDark)
     localStorage.setItem("darkMode", nextDark.toString())
 
+    // Prepare canvas
     canvas.width = window.innerWidth
     canvas.height = window.innerHeight
     const maxRadius = Math.hypot(canvas.width, canvas.height)
@@ -62,7 +64,7 @@ export function AdminHeader() {
     }
 
     let radius = 0
-    const SPEED = 1600 
+    const SPEED = 1800 
     let lastTime: number | null = null
 
     function step(timestamp: number) {
@@ -72,17 +74,18 @@ export function AdminHeader() {
 
       radius += SPEED * delta
 
-      // FILL canvas with OLD color
+      // 1. Fill entire canvas with OLD theme color
       ctx.globalCompositeOperation = "source-over"
       ctx.fillStyle = oldColor
       ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-      // CUT a growing hole to reveal NEW page beneath
+      // 2. Cut an expanding circular hole to reveal NEW page
       ctx.globalCompositeOperation = "destination-out"
       ctx.beginPath()
       ctx.arc(center.x, center.y, radius, 0, Math.PI * 2)
       ctx.fill()
 
+      // Reset for safety
       ctx.globalCompositeOperation = "source-over"
 
       if (radius < maxRadius) {
@@ -104,19 +107,19 @@ export function AdminHeader() {
     <>
       <canvas 
         ref={canvasRef} 
-        className="fixed inset-0 pointer-events-none z-50" 
+        className="fixed inset-0 pointer-events-none z-[60]" 
       />
-      <header className="sticky top-0 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-[#2a3147] bg-white dark:bg-[#161b27] px-6">
-        <div className="flex items-center gap-4 relative">
+      <header className="sticky top-0 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-[#2a3147] bg-white dark:bg-[#161b27] px-6 z-40">
+        <div className="flex items-center gap-4">
           <SidebarTrigger className="text-slate-400 dark:text-[#a8b3cf] hover:bg-slate-50 dark:hover:bg-accent transition-colors" />
         </div>
         
-        <div className="flex items-center gap-4 relative">
+        <div className="flex items-center gap-4">
           {mounted && (
             <div
               onClick={handleToggle}
               className={cn(
-                "w-[56px] h-[28px] rounded-full relative cursor-pointer flex items-center p-1 transition-colors duration-300 outline-none z-[60]",
+                "w-[56px] h-[28px] rounded-full relative cursor-pointer flex items-center p-1 transition-colors duration-300 outline-none z-[70]",
                 isDark ? "bg-[#2a3147]" : "bg-slate-200"
               )}
               role="switch"

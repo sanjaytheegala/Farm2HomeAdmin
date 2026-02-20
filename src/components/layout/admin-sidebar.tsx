@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -41,7 +42,7 @@ export function AdminSidebar() {
   const { state } = useSidebar()
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-slate-200 dark:border-border bg-sidebar">
+    <Sidebar collapsible="icon" className="border-r border-slate-200 dark:border-border bg-sidebar z-30">
       <SidebarHeader className="h-16 flex items-center justify-between px-4 border-b border-slate-50 dark:border-border">
         <div className="flex items-center gap-3">
           <div className="relative h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-white font-black text-xs uppercase">
