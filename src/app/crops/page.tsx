@@ -32,7 +32,8 @@ import {
   Loader2,
   TrendingUp,
   SlidersHorizontal,
-  RefreshCw
+  RefreshCw,
+  MapPin
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
@@ -98,7 +99,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
 
   const handleSyncAll = useCallback(() => {
     if (!crops) return;
-    toast({ title: "Syncing All Rates", description: "Triggering AI lookups for the entire inventory." });
+    toast({ title: "Syncing All Rates", description: "Triggering high-precision AI market lookup." });
     triggeredSearches.current.clear();
     crops.forEach(crop => {
       if (crop.cropName) {
@@ -239,6 +240,9 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
                   Qty
                 </TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
+                  Location
+                </TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
                   Status
                 </TableHead>
                 <TableHead className="text-right font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground pr-8">Actions</TableHead>
@@ -265,7 +269,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
                       ) : isSearching ? (
                         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-primary/60 animate-pulse">
                           <Loader2 className="h-3 w-3 animate-spin" />
-                          AI Searching...
+                          Searching...
                         </div>
                       ) : (
                         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
@@ -275,6 +279,12 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
                     </TableCell>
                     <TableCell className="text-sm font-mono font-bold text-slate-600 dark:text-muted-foreground">
                       {crop.quantity}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-muted-foreground uppercase tracking-tight">
+                        <MapPin className="h-3 w-3 opacity-40" />
+                        {crop.district || 'Nizamabad'}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <Badge 
@@ -302,7 +312,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
               })}
               {sortedAndFilteredCrops.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-48 text-center text-slate-400 dark:text-muted-foreground italic font-medium">
+                  <TableCell colSpan={7} className="h-48 text-center text-slate-400 dark:text-muted-foreground italic font-medium">
                     No matching records found in inventory.
                   </TableCell>
                 </TableRow>
