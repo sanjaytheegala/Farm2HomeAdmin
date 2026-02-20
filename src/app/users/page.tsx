@@ -15,8 +15,6 @@ import {
   Search, 
   Pencil, 
   Trash2, 
-  Tractor, 
-  ShoppingBasket,
   Loader2 
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
@@ -59,20 +57,28 @@ export default function UsersPage() {
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-4 bg-slate-50 dark:bg-muted/50 p-2 rounded-2xl border dark:border-border shadow-inner">
             <div className="flex items-center gap-2">
-              <Tractor className={`h-4 w-4 transition-colors ${view === 'farmer' ? 'text-green-500' : 'text-slate-300 dark:text-muted/20'}`} />
-              <Label htmlFor="view-toggle" className={`text-[10px] font-black uppercase tracking-widest cursor-pointer transition-colors ${view === 'farmer' ? 'text-slate-900 dark:text-foreground' : 'text-slate-400 dark:text-muted-foreground'}`}>Farmers</Label>
+              <Label 
+                htmlFor="view-toggle" 
+                className="text-[10px] font-black uppercase tracking-widest cursor-pointer text-slate-500 dark:text-muted-foreground"
+              >
+                Farmers
+              </Label>
             </div>
             
             <Switch 
               id="view-toggle" 
               checked={view === "consumer"}
               onCheckedChange={(checked) => setView(checked ? "consumer" : "farmer")}
-              className="bg-slate-200/50 dark:bg-slate-800/50 data-[state=checked]:bg-slate-200/50 data-[state=unchecked]:bg-slate-200/50 dark:data-[state=checked]:bg-slate-800/50 dark:data-[state=unchecked]:bg-slate-800/50 [&_span]:bg-[#74D258] border-none shadow-sm"
+              className="bg-slate-200/50 dark:bg-slate-800/50 data-[state=checked]:bg-slate-200/50 data-[state=unchecked]:bg-slate-200/50 dark:data-[state=checked]:bg-slate-800/50 dark:data-[state=unchecked]:bg-slate-800/50 [&_span]:bg-slate-900 dark:[&_span]:bg-white border-none shadow-sm"
             />
 
             <div className="flex items-center gap-2">
-              <Label htmlFor="view-toggle" className={`text-[10px] font-black uppercase tracking-widest cursor-pointer transition-colors ${view === 'consumer' ? 'text-blue-600' : 'text-slate-400 dark:text-muted-foreground'}`}>Consumers</Label>
-              <ShoppingBasket className={`h-4 w-4 transition-colors ${view === 'consumer' ? 'text-blue-600' : 'text-slate-300 dark:text-muted/20'}`} />
+              <Label 
+                htmlFor="view-toggle" 
+                className="text-[10px] font-black uppercase tracking-widest cursor-pointer text-slate-500 dark:text-muted-foreground"
+              >
+                Consumers
+              </Label>
             </div>
           </div>
           <Button className="rounded-full gap-2 px-6 shadow-sm dark:bg-primary dark:text-white">
@@ -94,7 +100,6 @@ export default function UsersPage() {
       <Card className="border-none shadow-sm overflow-hidden bg-white dark:bg-card">
         <CardHeader className="bg-slate-50/50 dark:bg-muted border-b dark:border-border">
           <div className="flex items-center gap-2">
-            {view === "farmer" ? <Tractor className="h-5 w-5 text-green-600" /> : <ShoppingBasket className="h-5 w-5 text-blue-600" />}
             <CardTitle className="text-lg font-bold capitalize text-slate-900 dark:text-foreground">{view} Directory</CardTitle>
           </div>
         </CardHeader>
