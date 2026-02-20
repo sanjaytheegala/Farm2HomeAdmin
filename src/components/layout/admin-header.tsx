@@ -41,11 +41,14 @@ export function AdminHeader() {
     const ctx = canvas.getContext("2d")
     if (!ctx) return
 
-    const oldColor = isDark ? "#161b27" : "#f8fafc" 
+    // Capture the OLD color before we flip the theme
+    // We use the page background color for the fill
+    const oldColor = !nextDark ? "#0f1117" : "#f8fafc"
     
     // Apply new theme IMMEDIATELY so destination-out reveal works
     if (nextDark) document.documentElement.classList.add("dark")
     else document.documentElement.classList.remove("dark")
+    
     setIsDark(nextDark)
     localStorage.setItem("darkMode", nextDark.toString())
 
