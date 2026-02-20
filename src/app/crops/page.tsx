@@ -125,7 +125,7 @@ export default function CropsPage() {
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="rounded-xl border-slate-200 text-slate-600 hover:bg-slate-50 gap-2 h-10 px-4 transition-all active:scale-95">
                 <SlidersHorizontal className="h-4 w-4" /> 
-                <span className="font-semibold">Sort & Filter</span>
+                <span className="font-semibold">Filters</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56 rounded-xl border-slate-200">
