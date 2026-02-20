@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useRef } from "react"
@@ -41,8 +40,10 @@ export function AdminHeader() {
     const ctx = canvas.getContext("2d")
     if (!ctx) return
 
-    const oldColor = nextDark ? "#ffffff" : "#0f1117"
+    // oldColor is the color of the theme we are leaving
+    const oldColor = isDark ? "#0f1117" : "#ffffff"
     
+    // Apply new theme instantly underneath
     if (nextDark) document.documentElement.classList.add("dark")
     else document.documentElement.classList.remove("dark")
     
@@ -70,13 +71,14 @@ export function AdminHeader() {
 
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       
+      // Step 1: Draw the full screen with the old color
       ctx.globalCompositeOperation = "source-over"
       ctx.fillStyle = oldColor
       ctx.fillRect(0, 0, canvas.width, canvas.height)
 
+      // Step 2: Cut a hole to reveal the new theme instantly beneath
       ctx.globalCompositeOperation = "destination-out"
       ctx.beginPath()
-      // Safety check to ensure radius is never negative
       ctx.arc(centerX, centerY, Math.max(0, radius), 0, Math.PI * 2)
       ctx.fill()
 

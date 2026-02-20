@@ -1,4 +1,3 @@
-
 "use client"
 
 import { collection } from "firebase/firestore"

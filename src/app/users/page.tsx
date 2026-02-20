@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -57,15 +56,23 @@ export default function UsersPage() {
         </div>
 
         <div className="flex items-center gap-6">
-          <div className="flex items-center space-x-2 bg-slate-100 dark:bg-muted p-1.5 rounded-full px-4 border dark:border-border shadow-inner">
-            <Label htmlFor="view-toggle" className={`text-[10px] font-black uppercase tracking-widest ${view === 'farmer' ? 'text-primary' : 'text-slate-400 dark:text-muted-foreground'}`}>Farmers</Label>
+          <div className="flex items-center gap-4 bg-slate-50 dark:bg-muted/50 p-2 rounded-2xl border dark:border-border shadow-inner">
+            <div className="flex items-center gap-2">
+              <Tractor className={`h-4 w-4 transition-colors ${view === 'farmer' ? 'text-green-500' : 'text-slate-300 dark:text-muted/20'}`} />
+              <Label htmlFor="view-toggle" className={`text-[10px] font-black uppercase tracking-widest cursor-pointer transition-colors ${view === 'farmer' ? 'text-slate-900 dark:text-foreground' : 'text-slate-400 dark:text-muted-foreground'}`}>Farmers</Label>
+            </div>
+            
             <Switch 
               id="view-toggle" 
               checked={view === "consumer"}
               onCheckedChange={(checked) => setView(checked ? "consumer" : "farmer")}
-              className="data-[state=checked]:bg-slate-200 data-[state=unchecked]:bg-slate-200 dark:data-[state=checked]:bg-slate-800 dark:data-[state=unchecked]:bg-slate-800 [&_span]:bg-[#74D258]"
+              className="data-[state=checked]:bg-blue-600/20 data-[state=unchecked]:bg-green-600/20 dark:data-[state=checked]:bg-blue-500/10 dark:data-[state=unchecked]:bg-green-500/10 [&_span]:bg-[#74D258] border-none shadow-sm"
             />
-            <Label htmlFor="view-toggle" className={`text-[10px] font-black uppercase tracking-widest ${view === 'consumer' ? 'text-blue-600' : 'text-slate-400 dark:text-muted-foreground'}`}>Consumers</Label>
+
+            <div className="flex items-center gap-2">
+              <Label htmlFor="view-toggle" className={`text-[10px] font-black uppercase tracking-widest cursor-pointer transition-colors ${view === 'consumer' ? 'text-blue-600' : 'text-slate-400 dark:text-muted-foreground'}`}>Consumers</Label>
+              <ShoppingBasket className={`h-4 w-4 transition-colors ${view === 'consumer' ? 'text-blue-600' : 'text-slate-300 dark:text-muted/20'}`} />
+            </div>
           </div>
           <Button className="rounded-full gap-2 px-6 shadow-sm dark:bg-primary dark:text-white">
             <Plus className="h-4 w-4" /> Add User
