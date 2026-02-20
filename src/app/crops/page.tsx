@@ -17,24 +17,37 @@ import {
   TableRow 
 } from "@/components/ui/table"
 import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { 
   Plus, 
   Search, 
   Trash2,
   Loader2,
   TrendingUp,
   Sparkles,
-  Filter
+  SlidersHorizontal,
+  ArrowUpDown
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
 
 export default function CropsPage() {
   const [searchTerm, setSearchTerm] = useState("")
-  // We keep the state/district hooks for the AI lookup context, but remove them from the UI
   const [state] = useState("telangana")
   const [district] = useState("nizamabad")
   const [aiPrices, setAiPrices] = useState<Record<string, number>>({})
   const [loadingCrops, setLoadingCrops] = useState<Record<string, boolean>>({})
+  const [sortConfig, setSortConfig] = useState<{ field: string; direction: 'asc' | 'desc' }>({
+    field: "cropName",
+    direction: "asc"
+  })
 
   const firestore = useFirestore()
 
@@ -43,16 +56,6 @@ export default function CropsPage() {
 
   const ratesQuery = useMemoFirebase(() => collection(firestore, "market_rates"), [firestore])
   const { data: marketRates } = useCollection(ratesQuery)
-
-  const filteredCrops = (crops || []).filter(crop => {
-    return (crop.cropName?.toLowerCase() || "").includes(searchTerm.toLowerCase())
-  })
-
-  const handleDelete = (crop: any) => {
-    const cropRef = doc(firestore, "crops", crop.id);
-    deleteDocumentNonBlocking(cropRef);
-    toast({ title: "Deleted", description: "Inventory item removed." })
-  };
 
   const getMarketValue = (cropName: string) => {
     if (aiPrices[cropName]) return aiPrices[cropName];
@@ -63,6 +66,32 @@ export default function CropsPage() {
     );
     return match ? match.modal_price_per_kg : null;
   }
+
+  const sortedAndFilteredCrops = [...(crops || [])]
+    .filter(crop => (crop.cropName?.toLowerCase() || "").includes(searchTerm.toLowerCase()))
+    .sort((a, b) => {
+      const { field, direction } = sortConfig;
+      let valA = a[field];
+      let valB = b[field];
+
+      if (field === 'marketPrice') {
+        valA = getMarketValue(a.cropName) || 0;
+        valB = getMarketValue(b.cropName) || 0;
+      }
+
+      if (typeof valA === 'string') valA = valA.toLowerCase();
+      if (typeof valB === 'string') valB = valB.toLowerCase();
+
+      if (valA < valB) return direction === 'asc' ? -1 : 1;
+      if (valA > valB) return direction === 'asc' ? 1 : -1;
+      return 0;
+    });
+
+  const handleDelete = (crop: any) => {
+    const cropRef = doc(firestore, "crops", crop.id);
+    deleteDocumentNonBlocking(cropRef);
+    toast({ title: "Deleted", description: "Inventory item removed." })
+  };
 
   const handleAISearch = async (cropName: string) => {
     setLoadingCrops(prev => ({ ...prev, [cropName]: true }));
@@ -92,9 +121,33 @@ export default function CropsPage() {
           <p className="text-sm text-slate-500">Manage agricultural assets and compare against live market prices.</p>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="rounded-xl border-slate-200 text-slate-600 hover:bg-slate-50">
-            <Filter className="h-4 w-4 mr-2" /> Filters
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="rounded-xl border-slate-200 text-slate-600 hover:bg-slate-50 gap-2 h-10 px-4 transition-all active:scale-95">
+                <SlidersHorizontal className="h-4 w-4" /> 
+                <span className="font-semibold">Sort & Filter</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56 rounded-xl border-slate-200">
+              <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 p-3">Sort By Column</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuRadioGroup value={sortConfig.field} onValueChange={(val) => setSortConfig(prev => ({ ...prev, field: val }))}>
+                <DropdownMenuRadioItem value="cropName" className="text-sm font-medium py-2.5">Item Name</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="price" className="text-sm font-medium py-2.5">Farmer Price</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="marketPrice" className="text-sm font-medium py-2.5">Market Price</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="quantity" className="text-sm font-medium py-2.5">Quantity</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="status" className="text-sm font-medium py-2.5">Status</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 p-3">Direction</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuRadioGroup value={sortConfig.direction} onValueChange={(val) => setSortConfig(prev => ({ ...prev, direction: val as 'asc' | 'desc' }))}>
+                <DropdownMenuRadioItem value="asc" className="text-sm font-medium py-2.5">Ascending</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="desc" className="text-sm font-medium py-2.5">Descending</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           <Button className="rounded-xl bg-slate-900 hover:bg-slate-800 shadow-lg shadow-slate-200">
             <Plus className="h-4 w-4 mr-2" /> Add Record
           </Button>
@@ -120,17 +173,42 @@ export default function CropsPage() {
           <Table>
             <TableHeader className="bg-slate-50/50">
               <TableRow className="hover:bg-transparent border-b">
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 py-5 pl-8">Item Name</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 py-5 pl-8">
+                  <div className="flex items-center gap-2">
+                    Item Name
+                    {sortConfig.field === 'cropName' && <ArrowUpDown className="h-3 w-3 text-primary" />}
+                  </div>
+                </TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Category</TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Farmer Price</TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Market Price</TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Qty</TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Status</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">
+                   <div className="flex items-center gap-2">
+                    Farmer Price
+                    {sortConfig.field === 'price' && <ArrowUpDown className="h-3 w-3 text-primary" />}
+                  </div>
+                </TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">
+                   <div className="flex items-center gap-2">
+                    Market Price
+                    {sortConfig.field === 'marketPrice' && <ArrowUpDown className="h-3 w-3 text-primary" />}
+                  </div>
+                </TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">
+                   <div className="flex items-center gap-2">
+                    Qty
+                    {sortConfig.field === 'quantity' && <ArrowUpDown className="h-3 w-3 text-primary" />}
+                  </div>
+                </TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">
+                   <div className="flex items-center gap-2">
+                    Status
+                    {sortConfig.field === 'status' && <ArrowUpDown className="h-3 w-3 text-primary" />}
+                  </div>
+                </TableHead>
                 <TableHead className="text-right font-bold text-[10px] uppercase tracking-widest text-slate-500 pr-8">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredCrops.map((crop) => {
+              {sortedAndFilteredCrops.map((crop) => {
                 const officialRate = getMarketValue(crop.cropName);
                 const isSearching = loadingCrops[crop.cropName];
                 
@@ -191,7 +269,7 @@ export default function CropsPage() {
                   </TableRow>
                 )
               })}
-              {filteredCrops.length === 0 && (
+              {sortedAndFilteredCrops.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={7} className="h-48 text-center text-slate-400 italic font-medium">
                     No matching records found in inventory.
