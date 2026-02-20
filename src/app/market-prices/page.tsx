@@ -124,10 +124,10 @@ export default function MarketPricesPage() {
           <Button 
             onClick={handleSync} 
             disabled={isFetching}
-            className="rounded-lg bg-primary hover:bg-primary/90 gap-2"
+            className="rounded-lg bg-primary hover:bg-primary/90 px-8"
           >
-            {isFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            Sync Market Prices
+            {isFetching && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+            Search
           </Button>
         </div>
       </div>
