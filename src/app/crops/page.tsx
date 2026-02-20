@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -78,7 +77,6 @@ export default function CropsPage() {
                 <TableHead className="font-semibold text-xs uppercase tracking-wider">Item Name</TableHead>
                 <TableHead className="font-semibold text-xs uppercase tracking-wider">Category</TableHead>
                 <TableHead className="font-semibold text-xs uppercase tracking-wider">Status</TableHead>
-                <TableHead className="font-semibold text-xs uppercase tracking-wider">AI Insight</TableHead>
                 <TableHead className="font-semibold text-xs uppercase tracking-wider">Price</TableHead>
                 <TableHead className="font-semibold text-xs uppercase tracking-wider">Qty</TableHead>
                 <TableHead className="text-right font-semibold text-xs uppercase tracking-wider">Actions</TableHead>
@@ -100,13 +98,6 @@ export default function CropsPage() {
                     >
                       {crop.status || "pending"}
                     </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-col max-w-[200px]">
-                      <span className="text-[10px] text-muted-foreground italic line-clamp-1">
-                        {crop.verificationReason || "Awaiting verification..."}
-                      </span>
-                    </div>
                   </TableCell>
                   <TableCell className="text-sm">
                     ₹{crop.price}/{crop.unit || 'kg'}
@@ -130,7 +121,7 @@ export default function CropsPage() {
               ))}
               {filteredCrops.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-48 text-center text-muted-foreground text-sm italic">
+                  <TableCell colSpan={6} className="h-48 text-center text-muted-foreground text-sm italic">
                     No matching records found.
                   </TableCell>
                 </TableRow>
