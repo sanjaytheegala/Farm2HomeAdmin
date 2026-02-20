@@ -4,47 +4,26 @@
 
 @layer base {
   :root {
-    --background: 130 33% 97%;
-    --foreground: 145 25% 10%;
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 145 25% 10%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 145 25% 10%;
-    --primary: 142 24% 40%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 106 58% 58%;
-    --secondary-foreground: 145 25% 10%;
-    --muted: 130 20% 90%;
-    --muted-foreground: 142 10% 40%;
-    --accent: 106 58% 58%;
-    --accent-foreground: 145 25% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 142 15% 85%;
-    --input: 142 15% 85%;
-    --ring: 142 24% 40%;
-    --radius: 1rem;
-  }
-  .dark {
-    --background: 145 25% 5%;
-    --foreground: 130 33% 97%;
-    --card: 145 25% 8%;
-    --card-foreground: 130 33% 97%;
-    --popover: 145 25% 8%;
-    --popover-foreground: 130 33% 97%;
-    --primary: 106 58% 58%;
-    --primary-foreground: 145 25% 5%;
-    --secondary: 142 24% 40%;
-    --secondary-foreground: 130 33% 97%;
-    --muted: 145 20% 15%;
-    --muted-foreground: 130 10% 60%;
-    --accent: 142 24% 40%;
-    --accent-foreground: 130 33% 97%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 145 20% 15%;
-    --input: 145 20% 15%;
-    --ring: 106 58% 58%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 212 100% 65%; /* #4fa0ff */
+    --primary-foreground: 210 40% 98%;
+    --secondary: 253 84% 64%; /* #7553f1 */
+    --secondary-foreground: 210 40% 98%;
+    --muted: 214 32% 91%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 212 100% 65%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 212 100% 65%;
+    --radius: 1.25rem;
   }
 }
 
@@ -53,13 +32,13 @@
     @apply border-border;
   }
   body {
-    @apply bg-[#f8fafc] text-foreground font-body antialiased;
+    @apply bg-slate-50 text-foreground font-body antialiased;
   }
 }
 
 @layer utilities {
   .glass-effect {
-    @apply bg-white/70 backdrop-blur-md border border-white/20;
+    @apply bg-white/80 backdrop-blur-md border border-white/20 shadow-sm;
   }
   .font-cursive {
     font-family: 'Dancing Script', cursive;

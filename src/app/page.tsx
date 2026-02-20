@@ -1,4 +1,3 @@
-
 "use client"
 
 import { StatsCards } from "@/components/dashboard/stats-cards"
@@ -17,18 +16,20 @@ export default function DashboardPage() {
   }, [])
 
   return (
-    <main className="flex-1 space-y-10 p-6 sm:p-8 lg:p-12 bg-slate-50 min-h-screen">
-      <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-top-6 duration-700">
-        <h2 className="text-3xl font-bold tracking-tight text-slate-800">
-          {greeting}, Admin 👋
-        </h2>
-        <div className="flex items-center gap-2">
+    <main className="flex-1 space-y-10 p-6 sm:p-8 lg:p-12 min-h-screen bg-slate-50/50">
+      <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-top-6 duration-1000">
+        <div className="flex items-center gap-3">
+           <h2 className="text-4xl font-black tracking-tight text-slate-800">
+            {greeting}, Admin 👋
+          </h2>
+        </div>
+        <div className="flex items-center gap-3">
           <p className="text-slate-500 font-medium">
-            System overview and platform performance summary.
+            Welcome back to the Farm2Home strategic control center.
           </p>
-          <span className="h-1 w-1 rounded-full bg-slate-300"></span>
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-            Last Sync: Just Now
+          <span className="h-1.5 w-1.5 rounded-full bg-slate-300"></span>
+          <span className="text-[10px] font-black text-[#4fa0ff] uppercase tracking-[0.2em] bg-[#4fa0ff]/5 px-3 py-1 rounded-full">
+            Real-time Status: Active
           </span>
         </div>
       </div>
@@ -36,10 +37,10 @@ export default function DashboardPage() {
       <StatsCards />
 
       <div className="grid gap-10 lg:grid-cols-7 items-start">
-        <div className="lg:col-span-4 animate-in fade-in slide-in-from-left-6 duration-1000 delay-150">
+        <div className="lg:col-span-4 animate-in fade-in slide-in-from-left-6 duration-1000 delay-200 fill-mode-backwards">
           <SalesChart />
         </div>
-        <div className="lg:col-span-3 animate-in fade-in slide-in-from-right-6 duration-1000 delay-150">
+        <div className="lg:col-span-3 animate-in fade-in slide-in-from-right-6 duration-1000 delay-300 fill-mode-backwards">
           <RecentOrdersTable />
         </div>
       </div>
