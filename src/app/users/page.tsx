@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -66,7 +67,7 @@ export default function UsersPage() {
               id="view-toggle" 
               checked={view === "consumer"}
               onCheckedChange={(checked) => setView(checked ? "consumer" : "farmer")}
-              className="data-[state=checked]:bg-blue-600/20 data-[state=unchecked]:bg-green-600/20 dark:data-[state=checked]:bg-blue-500/10 dark:data-[state=unchecked]:bg-green-500/10 [&_span]:bg-[#74D258] border-none shadow-sm"
+              className="bg-slate-200/50 dark:bg-slate-800/50 data-[state=checked]:bg-slate-200/50 data-[state=unchecked]:bg-slate-200/50 dark:data-[state=checked]:bg-slate-800/50 dark:data-[state=unchecked]:bg-slate-800/50 [&_span]:bg-[#74D258] border-none shadow-sm"
             />
 
             <div className="flex items-center gap-2">
