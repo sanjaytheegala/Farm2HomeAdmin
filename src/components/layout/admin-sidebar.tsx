@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -43,8 +42,8 @@ export function AdminSidebar() {
   const { state } = useSidebar()
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-slate-200 bg-white">
-      <SidebarHeader className="h-16 flex items-center justify-between px-4 border-b border-slate-50">
+    <Sidebar collapsible="icon" className="border-r border-slate-200 dark:border-slate-800 bg-sidebar">
+      <SidebarHeader className="h-16 flex items-center justify-between px-4 border-b border-slate-50 dark:border-slate-800">
         <div className="flex items-center gap-3">
           <div className="relative h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-white font-black text-xs uppercase">
             {user?.email?.[0] || 'A'}
@@ -54,7 +53,7 @@ export function AdminSidebar() {
             </span>
           </div>
           {state === "expanded" && (
-            <span className="font-bold tracking-tight text-slate-900 truncate">
+            <span className="font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
               Farm2Home <span className="text-primary">Admin</span>
             </span>
           )}
@@ -76,7 +75,7 @@ export function AdminSidebar() {
                       className={`rounded-lg transition-all duration-200 h-10 px-3 ${
                         isActive 
                           ? 'bg-primary text-white hover:bg-primary/90' 
-                          : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-900'
                       }`}
                     >
                       <Link href={item.url}>
@@ -92,8 +91,8 @@ export function AdminSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-4 border-t border-slate-50">
-        {/* Sign out moved to header */}
+      <SidebarFooter className="p-4 border-t border-slate-50 dark:border-slate-800">
+        {/* Sign out is in header */}
       </SidebarFooter>
     </Sidebar>
   )

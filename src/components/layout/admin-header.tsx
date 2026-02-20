@@ -1,29 +1,161 @@
 "use client"
 
+import { useState, useEffect, useRef } from "react"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { useAuth } from "@/firebase/index"
 import { signOut } from "firebase/auth"
 import { Button } from "@/components/ui/button"
-import { LogOut } from "lucide-react"
+import { LogOut, Sun, Moon } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 export function AdminHeader() {
   const auth = useAuth()
+  const [isDark, setIsDark] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const thumbRef = useRef<HTMLDivElement>(null)
+  const animating = useRef(false)
+  const queued = useRef(false)
+
+  useEffect(() => {
+    setMounted(true)
+    const isDarkMode = document.documentElement.classList.contains("dark")
+    setIsDark(isDarkMode)
+  }, [])
+
+  const startAnimation = (nextDark: boolean) => {
+    if (animating.current) {
+      queued.current = !queued.current
+      return
+    }
+
+    const canvas = canvasRef.current
+    const thumb = thumbRef.current
+    if (!canvas || !thumb) {
+      setIsDark(nextDark)
+      if (nextDark) document.documentElement.classList.add("dark")
+      else document.documentElement.classList.remove("dark")
+      localStorage.setItem("darkMode", nextDark.toString())
+      return
+    }
+
+    animating.current = true
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return
+
+    canvas.width = window.innerWidth
+    canvas.height = window.innerHeight
+    const maxRadius = Math.hypot(canvas.width, canvas.height)
+    
+    const rect = thumb.getBoundingClientRect()
+    const center = {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    }
+
+    const oldColor = isDark ? "#ffffff" : "#111111"
+    
+    setIsDark(nextDark)
+    if (nextDark) document.documentElement.classList.add("dark")
+    else document.documentElement.classList.remove("dark")
+    localStorage.setItem("darkMode", nextDark.toString())
+
+    let radius = 0
+    const SPEED = 1500
+    let lastTime: number | null = null
+
+    function step(timestamp: number) {
+      if (lastTime === null) lastTime = timestamp
+      const delta = (timestamp - lastTime) / 1000
+      lastTime = timestamp
+
+      radius += SPEED * delta
+
+      ctx.globalCompositeOperation = "source-over"
+      ctx.fillStyle = oldColor
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+      ctx.globalCompositeOperation = "destination-out"
+      ctx.beginPath()
+      ctx.arc(center.x, center.y, radius, 0, Math.PI * 2)
+      ctx.fill()
+
+      if (radius < maxRadius) {
+        requestAnimationFrame(step)
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+        animating.current = false
+        if (queued.current) {
+          queued.current = false
+          startAnimation(!nextDark)
+        }
+      }
+    }
+
+    requestAnimationFrame(step)
+  }
+
+  const handleToggle = () => {
+    startAnimation(!isDark)
+  }
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white px-6">
-      <div className="flex items-center gap-4">
-        <SidebarTrigger className="text-slate-400 hover:bg-slate-50 transition-colors" />
-      </div>
-      
-      <Button 
-        variant="outline" 
-        size="sm" 
-        className="gap-2 border-red-100 text-red-500 hover:bg-red-50 hover:text-red-600 rounded-lg"
-        onClick={() => signOut(auth)}
-      >
-        <LogOut className="h-4 w-4" />
-        <span className="hidden sm:inline">Sign Out</span>
-      </Button>
-    </header>
+    <>
+      <canvas 
+        ref={canvasRef} 
+        className="fixed inset-0 pointer-events-none z-[9999]" 
+      />
+      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-6 transition-colors">
+        <div className="flex items-center gap-4">
+          <SidebarTrigger className="text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors" />
+        </div>
+        
+        <div className="flex items-center gap-4">
+          {mounted && (
+            <div
+              onClick={handleToggle}
+              className={cn(
+                "w-[60px] h-[32px] rounded-full relative cursor-pointer flex items-center p-1 transition-colors duration-300 outline-none",
+                isDark ? "bg-slate-800" : "bg-slate-200"
+              )}
+              role="switch"
+              aria-checked={isDark}
+              aria-label="Toggle dark mode"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault()
+                  handleToggle()
+                }
+              }}
+            >
+              <div 
+                ref={thumbRef}
+                className={cn(
+                  "w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-300 shadow-sm",
+                  isDark ? "translate-x-[28px] bg-slate-950" : "translate-x-0 bg-white"
+                )}
+              >
+                {isDark ? (
+                  <Moon className="h-3.5 w-3.5 text-yellow-400 fill-yellow-400" />
+                ) : (
+                  <Sun className="h-3.5 w-3.5 text-orange-400 fill-orange-400" />
+                )}
+              </div>
+            </div>
+          )}
+
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="gap-2 border-red-100 dark:border-red-900/30 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-lg"
+            onClick={() => signOut(auth)}
+          >
+            <LogOut className="h-4 w-4" />
+            <span className="hidden sm:inline">Sign Out</span>
+          </Button>
+        </div>
+      </header>
+    </>
   )
 }
