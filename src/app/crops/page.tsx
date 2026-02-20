@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { collection, doc } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
 import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates"
@@ -48,6 +48,7 @@ export default function CropsPage() {
     direction: "asc"
   })
 
+  const triggeredSearches = useRef<Set<string>>(new Set())
   const firestore = useFirestore()
 
   const cropsQuery = useMemoFirebase(() => collection(firestore, "crops"), [firestore])
@@ -56,7 +57,7 @@ export default function CropsPage() {
   const ratesQuery = useMemoFirebase(() => collection(firestore, "market_rates"), [firestore])
   const { data: marketRates } = useCollection(ratesQuery)
 
-  const getMarketValue = (cropName: string) => {
+  const getMarketValue = useCallback((cropName: string) => {
     if (aiPrices[cropName]) return aiPrices[cropName];
     if (!marketRates || !cropName) return null;
     const match = marketRates.find(rate => 
@@ -64,7 +65,52 @@ export default function CropsPage() {
       rate.district?.toLowerCase() === district.toLowerCase()
     );
     return match ? match.modal_price_per_kg : null;
-  }
+  }, [aiPrices, marketRates, district])
+
+  const handleAISearch = useCallback(async (cropName: string, silent = false) => {
+    if (!cropName || loadingCrops[cropName] || aiPrices[cropName]) return;
+    setLoadingCrops(prev => ({ ...prev, [cropName]: true }));
+    try {
+      const result = await fetchSingleCropPrice({ cropName, state, district });
+      setAiPrices(prev => ({ ...prev, [cropName]: result.modal_price_per_kg }));
+      if (!silent) {
+        toast({ 
+          title: "AI Lookup Success", 
+          description: `Found official rate for ${cropName} via ${result.source}.` 
+        });
+      }
+    } catch (err) {
+      if (!silent) {
+        toast({ 
+          title: "AI Error", 
+          description: "Could not retrieve live market value.", 
+          variant: "destructive" 
+        });
+      }
+    } finally {
+      setLoadingCrops(prev => ({ ...prev, [cropName]: false }));
+    }
+  }, [state, district, aiPrices, loadingCrops])
+
+  // Automated Search Logic: Trigger fetch if official rate is missing
+  useEffect(() => {
+    if (!crops || isCropsLoading || !marketRates) return;
+    
+    crops.forEach(crop => {
+      const name = crop.cropName;
+      if (!name) return;
+      
+      const rate = getMarketValue(name);
+      const isSearching = loadingCrops[name];
+      const isAlreadyFound = !!aiPrices[name];
+      const alreadyTriggered = triggeredSearches.current.has(name);
+      
+      if (!rate && !isSearching && !isAlreadyFound && !alreadyTriggered) {
+        triggeredSearches.current.add(name);
+        handleAISearch(name, true);
+      }
+    });
+  }, [crops, isCropsLoading, marketRates, getMarketValue, handleAISearch, loadingCrops, aiPrices]);
 
   const sortedAndFilteredCrops = [...(crops || [])]
     .filter(crop => (crop.cropName?.toLowerCase() || "").includes(searchTerm.toLowerCase()))
@@ -91,26 +137,6 @@ export default function CropsPage() {
     deleteDocumentNonBlocking(cropRef);
     toast({ title: "Deleted", description: "Inventory item removed." })
   };
-
-  const handleAISearch = async (cropName: string) => {
-    setLoadingCrops(prev => ({ ...prev, [cropName]: true }));
-    try {
-      const result = await fetchSingleCropPrice({ cropName, state, district });
-      setAiPrices(prev => ({ ...prev, [cropName]: result.modal_price_per_kg }));
-      toast({ 
-        title: "AI Lookup Success", 
-        description: `Found official rate for ${cropName} via ${result.source}.` 
-      });
-    } catch (err) {
-      toast({ 
-        title: "AI Error", 
-        description: "Could not retrieve live market value.", 
-        variant: "destructive" 
-      });
-    } finally {
-      setLoadingCrops(prev => ({ ...prev, [cropName]: false }));
-    }
-  }
 
   return (
     <main className="flex-1 space-y-6 p-6 lg:p-10">
@@ -207,17 +233,15 @@ export default function CropsPage() {
                           <TrendingUp className="h-3 w-3" />
                           ₹{officialRate}/kg
                         </div>
+                      ) : isSearching ? (
+                        <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-primary/60 animate-pulse">
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                          AI Searching...
+                        </div>
                       ) : (
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          onClick={() => handleAISearch(crop.cropName)}
-                          disabled={isSearching}
-                          className="h-8 px-3 gap-2 text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary/5 rounded-full border border-primary/10"
-                        >
-                          {isSearching ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
-                          {isSearching ? 'Searching...' : 'Ask AI'}
-                        </Button>
+                        <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                          Fetching AI Rate...
+                        </div>
                       )}
                     </TableCell>
                     <TableCell className="text-sm font-mono font-bold text-slate-600 dark:text-muted-foreground">

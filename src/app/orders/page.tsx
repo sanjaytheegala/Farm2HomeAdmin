@@ -1,4 +1,3 @@
-
 "use client"
 
 import { collection } from "firebase/firestore"
@@ -14,7 +13,7 @@ import {
   TableRow 
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { ShoppingCart, Eye, Package, Truck, CheckCircle2, Clock, Loader2 } from "lucide-react"
+import { Eye, Package, Truck, CheckCircle2, Clock, Loader2 } from "lucide-react"
 
 export default function OrdersPage() {
   const firestore = useFirestore()
@@ -49,7 +48,6 @@ export default function OrdersPage() {
       <Card className="border-none shadow-sm overflow-hidden bg-white dark:bg-card">
         <CardHeader className="bg-slate-50/50 dark:bg-muted border-b dark:border-border">
           <div className="flex items-center gap-2">
-            <ShoppingCart className="h-5 w-5 text-primary" />
             <CardTitle className="text-lg font-bold text-slate-900 dark:text-foreground">Transaction History</CardTitle>
           </div>
         </CardHeader>

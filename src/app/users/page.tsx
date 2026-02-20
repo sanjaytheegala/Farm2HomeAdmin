@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -61,8 +60,8 @@ export default function UsersPage() {
               <Label 
                 htmlFor="view-toggle" 
                 className={cn(
-                  "text-[10px] font-black uppercase tracking-widest cursor-pointer transition-colors",
-                  view === "farmer" ? "text-slate-900 dark:text-white" : "text-slate-400 dark:text-muted-foreground/50"
+                  "text-[10px] uppercase tracking-widest cursor-pointer transition-colors",
+                  view === "farmer" ? "text-slate-900 dark:text-white font-black" : "text-slate-400 dark:text-muted-foreground/30 font-medium"
                 )}
               >
                 Farmers
@@ -80,8 +79,8 @@ export default function UsersPage() {
               <Label 
                 htmlFor="view-toggle" 
                 className={cn(
-                  "text-[10px] font-black uppercase tracking-widest cursor-pointer transition-colors",
-                  view === "consumer" ? "text-slate-900 dark:text-white" : "text-slate-400 dark:text-muted-foreground/50"
+                  "text-[10px] uppercase tracking-widest cursor-pointer transition-colors",
+                  view === "consumer" ? "text-slate-900 dark:text-white font-black" : "text-slate-400 dark:text-muted-foreground/30 font-medium"
                 )}
               >
                 Consumers

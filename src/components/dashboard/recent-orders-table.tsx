@@ -1,4 +1,3 @@
-
 "use client"
 
 import { collection } from "firebase/firestore"
@@ -14,7 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ExternalLink, Eye, Loader2, ShoppingCart } from "lucide-react"
+import { ExternalLink, Eye, Loader2 } from "lucide-react"
 import Link from "next/link"
 
 export function RecentOrdersTable() {
@@ -34,9 +33,6 @@ export function RecentOrdersTable() {
     <Card className="h-full shadow-md border-none rounded-2xl bg-white dark:bg-card overflow-hidden">
       <CardHeader className="flex flex-row items-center justify-between px-6 py-6 border-b border-slate-50 dark:border-border">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-slate-50 dark:bg-muted rounded-xl text-slate-600 dark:text-sidebar-foreground">
-            <ShoppingCart className="h-5 w-5" />
-          </div>
           <CardTitle className="text-xl font-bold text-slate-800 dark:text-foreground">
             Recent Orders
           </CardTitle>
@@ -54,7 +50,6 @@ export function RecentOrdersTable() {
           </div>
         ) : recentOrders.length === 0 ? (
           <div className="flex h-64 flex-col items-center justify-center text-center p-8">
-            <ShoppingCart className="h-16 w-16 text-slate-200 dark:text-muted mb-4" />
             <h4 className="text-slate-800 dark:text-foreground font-bold">No orders found</h4>
             <p className="text-slate-400 dark:text-muted-foreground text-sm mt-1">New transactions will appear here automatically.</p>
           </div>
