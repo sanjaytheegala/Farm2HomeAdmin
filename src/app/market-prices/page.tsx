@@ -1,7 +1,8 @@
+
 "use client"
 
 import { useState } from "react"
-import { collection } from "firebase/firestore"
+import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { 
@@ -19,90 +20,167 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select"
+import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ShieldCheck, ArrowRightLeft, MapPin } from "lucide-react"
+import { TrendingUp, MapPin, Sparkles, Loader2, CheckCircle2 } from "lucide-react"
+import { fetchMarketPrices } from "@/ai/flows/market-prices-flow"
+import { toast } from "@/hooks/use-toast"
 
-export default function MarketIntelligencePage() {
-  const [district, setDistrict] = useState("nizamabad")
+export default function MarketPricesPage() {
+  const [state, setState] = useState("telangana")
+  const [district, setDistrict] = useState("")
+  const [isFetching, setIsFetching] = useState(false)
+  const [fetchedData, setFetchedData] = useState<any | null>(null)
+  
   const firestore = useFirestore()
   const ratesQuery = useMemoFirebase(() => collection(firestore, "market_rates"), [firestore])
-  const { data: rates } = useCollection(ratesQuery)
+  const { data: savedRates } = useCollection(ratesQuery)
 
-  const filteredRates = (rates || []).filter(r => r.district?.toLowerCase() === district)
+  async function handleSync() {
+    if (!state || !district) {
+      toast({ title: "Configuration Required", description: "Select both State and District to sync.", variant: "destructive" })
+      return
+    }
+
+    setIsFetching(true)
+    try {
+      const result = await fetchMarketPrices({ state, district })
+      setFetchedData(result)
+      toast({ title: "Sync Complete", description: `Fetched rates for ${district}.` })
+    } catch (err) {
+      toast({ title: "AI Error", description: "Could not fetch market rates.", variant: "destructive" })
+    } finally {
+      setIsFetching(false)
+    }
+  }
+
+  async function handleApprove(priceItem: any) {
+    try {
+      await addDoc(collection(firestore, "market_rates"), {
+        ...priceItem,
+        state,
+        district,
+        date: new Date().toISOString().split('T')[0],
+        last_updated: serverTimestamp()
+      })
+      toast({ title: "Rate Published", description: `${priceItem.crop_name} price updated in marketplace.` })
+    } catch (e) {
+      toast({ title: "Error", description: "Failed to save rate.", variant: "destructive" })
+    }
+  }
 
   return (
-    <main className="p-8 lg:p-12 space-y-10 max-w-[1600px] mx-auto">
-      <div className="flex items-center justify-between">
+    <main className="p-6 lg:p-10 space-y-8">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
-          <h2 className="text-3xl font-black tracking-tight text-slate-900">Market Intelligence</h2>
-          <p className="text-slate-500 font-medium text-sm">Real-time unit transformation and localized data isolation.</p>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Market Intelligence</h2>
+          <p className="text-slate-500 text-sm">AI-powered localized price discovery system.</p>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-3 px-4 py-2 bg-white rounded-xl master-shadow border border-slate-100">
-            <MapPin className="h-4 w-4 text-[#4fa0ff]" />
-            <Select value={district} onValueChange={setDistrict}>
-              <SelectTrigger className="w-[180px] border-none bg-transparent shadow-none font-bold text-xs p-0 h-auto focus:ring-0">
-                <SelectValue placeholder="Select District" />
+        
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border shadow-sm">
+            <MapPin className="h-4 w-4 text-primary" />
+            <Select value={state} onValueChange={setState}>
+              <SelectTrigger className="w-[140px] border-none shadow-none focus:ring-0 text-xs font-bold">
+                <SelectValue placeholder="State" />
               </SelectTrigger>
-              <SelectContent className="rounded-xl">
-                <SelectItem value="nizamabad">Nizamabad (TS)</SelectItem>
-                <SelectItem value="guntur">Guntur (AP)</SelectItem>
-                <SelectItem value="kurnool">Kurnool (AP)</SelectItem>
-                <SelectItem value="warangal">Warangal (TS)</SelectItem>
+              <SelectContent>
+                <SelectItem value="telangana">Telangana</SelectItem>
+                <SelectItem value="andhra_pradesh">Andhra Pradesh</SelectItem>
+                <SelectItem value="karnataka">Karnataka</SelectItem>
+                <SelectItem value="tamil_nadu">Tamil Nadu</SelectItem>
+                <SelectItem value="kerala">Kerala</SelectItem>
+                <SelectItem value="goa">Goa</SelectItem>
               </SelectContent>
             </Select>
           </div>
+
+          <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border shadow-sm">
+            <MapPin className="h-4 w-4 text-slate-400" />
+            <Select value={district} onValueChange={setDistrict}>
+              <SelectTrigger className="w-[140px] border-none shadow-none focus:ring-0 text-xs font-bold">
+                <SelectValue placeholder="District" />
+              </SelectTrigger>
+              <SelectContent>
+                {state === "telangana" ? (
+                  <>
+                    <SelectItem value="nizamabad">Nizamabad</SelectItem>
+                    <SelectItem value="warangal">Warangal</SelectItem>
+                    <SelectItem value="khammam">Khammam</SelectItem>
+                  </>
+                ) : state === "andhra_pradesh" ? (
+                  <>
+                    <SelectItem value="guntur">Guntur</SelectItem>
+                    <SelectItem value="kurnool">Kurnool</SelectItem>
+                    <SelectItem value="chittoor">Chittoor</SelectItem>
+                  </>
+                ) : (
+                  <SelectItem value="all">Select State First</SelectItem>
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <Button 
+            onClick={handleSync} 
+            disabled={isFetching}
+            className="rounded-lg bg-primary hover:bg-primary/90 gap-2"
+          >
+            {isFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            Sync Market Prices
+          </Button>
         </div>
       </div>
 
-      <Card className="border-none master-shadow overflow-hidden">
-        <CardHeader className="bg-slate-50/50 border-b border-slate-50 px-8 py-6">
+      <Card className="border-none shadow-sm overflow-hidden">
+        <CardHeader className="bg-slate-50/50 px-6 py-4 border-b">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-green-500" />
-            <CardTitle className="text-lg font-black uppercase tracking-widest text-slate-800">Data Transformation Ledger</CardTitle>
+            <TrendingUp className="h-5 w-5 text-primary" />
+            <CardTitle className="text-lg font-bold">Live Data Transformation Ledger</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader className="bg-slate-50">
-              <TableRow className="border-none">
-                <TableHead className="px-8 py-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Crop Analysis</TableHead>
-                <TableHead className="py-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Raw Market (Quintal)</TableHead>
-                <TableHead className="py-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400 text-center"><ArrowRightLeft className="h-4 w-4 mx-auto" /></TableHead>
-                <TableHead className="py-4 font-black text-[10px] uppercase tracking-[0.2em] text-[#4fa0ff]">Standardized (1KG)</TableHead>
-                <TableHead className="px-8 py-4 text-right font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Verification</TableHead>
+              <TableRow>
+                <TableHead className="px-6 font-bold text-[10px] uppercase tracking-widest text-slate-500">Crop Analysis</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Market Category</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Min/Max (KG)</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Modal (KG)</TableHead>
+                <TableHead className="px-6 text-right font-bold text-[10px] uppercase tracking-widest text-slate-500">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredRates.length === 0 ? (
+              {!fetchedData ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="h-48 text-center text-slate-400 italic text-sm">No synchronized data found for this district protocol.</TableCell>
+                  <TableCell colSpan={5} className="h-48 text-center text-slate-400 italic text-sm">
+                    Select a district and trigger Gemini Sync to fetch live market rates.
+                  </TableCell>
                 </TableRow>
               ) : (
-                filteredRates.map((rate) => (
-                  <TableRow key={rate.id} className="hover:bg-slate-50 transition-colors border-b border-slate-50 last:border-0">
-                    <TableCell className="px-8 py-6">
-                      <div className="font-black text-slate-800">{rate.crop_name}</div>
-                      <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{rate.category || 'General'}</div>
+                fetchedData.prices.map((item: any, idx: number) => (
+                  <TableRow key={idx} className="hover:bg-slate-50 transition-colors border-b">
+                    <TableCell className="px-6">
+                      <div className="font-bold text-slate-800">{item.crop_name}</div>
+                      <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{item.sourceMarket}</div>
                     </TableCell>
-                    <TableCell className="py-6">
-                      <div className="font-mono text-sm text-slate-500 font-bold">₹{(rate.modal_price_per_kg * 100).toLocaleString()}</div>
-                    </TableCell>
-                    <TableCell className="py-6 text-center">
-                      <div className="h-8 w-8 rounded-full bg-slate-100 flex items-center justify-center mx-auto">
-                        <div className="h-1 w-1 rounded-full bg-slate-300" />
-                      </div>
-                    </TableCell>
-                    <TableCell className="py-6">
-                      <Badge className="bg-[#4fa0ff]/10 text-[#4fa0ff] border-none font-black text-xs px-3 py-1">
-                        ₹{rate.modal_price_per_kg}/KG
+                    <TableCell>
+                      <Badge variant="outline" className="text-[10px] uppercase font-bold px-2 py-0">
+                        {item.category}
                       </Badge>
                     </TableCell>
-                    <TableCell className="px-8 py-6 text-right">
-                      <div className="flex flex-col items-end">
-                        <span className="text-[10px] font-black text-green-500 uppercase tracking-widest">Protocol Sync: OK</span>
-                        <span className="text-[9px] text-slate-400 font-medium">Source: MCX India Aggregator</span>
-                      </div>
+                    <TableCell className="text-sm font-mono text-slate-500">
+                      ₹{item.min_price_per_kg} - ₹{item.max_price_per_kg}
+                    </TableCell>
+                    <TableCell>
+                      <Badge className="bg-primary/10 text-primary border-none font-bold">
+                        ₹{item.modal_price_per_kg}/KG
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="px-6 text-right">
+                      <Button size="sm" onClick={() => handleApprove(item)} className="h-8 rounded-lg gap-1 px-4">
+                        <CheckCircle2 className="h-3 w-3" /> Approve
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))

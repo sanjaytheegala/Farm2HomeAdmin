@@ -1,197 +1,149 @@
+
 "use client"
 
 import { useState } from "react"
-import { collection } from "firebase/firestore"
+import { collection, doc, deleteDoc } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Input } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
+import { Label } from "@/components/ui/label"
 import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select"
-import { 
-  UserPlus, 
-  Tractor, 
-  ShoppingBasket, 
+  Plus, 
   Search, 
-  Eye, 
-  Pencil,
-  Filter,
-  Loader2
+  Pencil, 
+  Trash2, 
+  Tractor, 
+  ShoppingBasket,
+  Loader2 
 } from "lucide-react"
+import { toast } from "@/hooks/use-toast"
+import { Badge } from "@/components/ui/badge"
 
 export default function UsersPage() {
+  const [view, setView] = useState<"farmer" | "consumer">("farmer")
   const [searchTerm, setSearchTerm] = useState("")
-  const [statusFilter, setStatusFilter] = useState("all")
+  
   const firestore = useFirestore()
-
   const usersQuery = useMemoFirebase(() => collection(firestore, "users"), [firestore])
   const { data: users, isLoading } = useCollection(usersQuery)
 
-  const filteredUsers = (users || []).filter(user => {
-    const matchesSearch = (user.firstName?.toLowerCase() || "").includes(searchTerm.toLowerCase()) || 
-                          (user.lastName?.toLowerCase() || "").includes(searchTerm.toLowerCase()) || 
-                          (user.email?.toLowerCase() || "").includes(searchTerm.toLowerCase())
-    const matchesStatus = statusFilter === "all" || user.status?.toLowerCase() === statusFilter.toLowerCase()
-    return matchesSearch && matchesStatus
+  const filteredUsers = (users || []).filter(u => {
+    const roleMatch = u.role?.toLowerCase() === view
+    const searchMatch = (u.firstName?.toLowerCase() || "").includes(searchTerm.toLowerCase()) || 
+                       (u.email?.toLowerCase() || "").includes(searchTerm.toLowerCase())
+    return roleMatch && searchMatch
   })
 
-  const farmers = filteredUsers.filter(user => user.role?.toLowerCase() === "farmer")
-  const consumers = filteredUsers.filter(user => user.role?.toLowerCase() === "consumer")
-
-  const UserTable = ({ data }: { data: any[] }) => (
-    <Table>
-      <TableHeader>
-        <TableRow className="bg-muted/30 border-none">
-          <TableHead className="w-[80px] rounded-l-lg">User</TableHead>
-          <TableHead>Name</TableHead>
-          <TableHead>Email</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="text-right rounded-r-lg">Actions</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {data.map((user) => (
-          <TableRow key={user.id} className="group hover:bg-primary/5 transition-all duration-200">
-            <TableCell>
-              <Avatar className="ring-2 ring-transparent group-hover:ring-primary/20 transition-all">
-                <AvatarImage src={user.avatar || `https://picsum.photos/seed/${user.id}/100/100`} />
-                <AvatarFallback>{(user.firstName?.[0] || "") + (user.lastName?.[0] || "")}</AvatarFallback>
-              </Avatar>
-            </TableCell>
-            <TableCell className="font-semibold">{`${user.firstName || ''} ${user.lastName || ''}`}</TableCell>
-            <TableCell className="text-muted-foreground">{user.email}</TableCell>
-            <TableCell>
-              <Badge 
-                variant={user.status === "Active" || user.status === "active" ? "default" : "secondary"}
-                className={user.status === "Active" || user.status === "active" ? "bg-primary shadow-sm" : ""}
-              >
-                {user.status || "Active"}
-              </Badge>
-            </TableCell>
-            <TableCell className="text-right">
-              <div className="flex justify-end gap-1.5">
-                <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 hover:text-primary rounded-full transition-all">
-                  <Eye className="h-4 w-4" />
-                </Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-accent/20 hover:text-accent-foreground rounded-full transition-all">
-                  <Pencil className="h-4 w-4" />
-                </Button>
-              </div>
-            </TableCell>
-          </TableRow>
-        ))}
-        {data.length === 0 && !isLoading && (
-          <TableRow>
-            <TableCell colSpan={5} className="h-32 text-center text-muted-foreground">
-              <div className="flex flex-col items-center gap-2">
-                <Search className="h-8 w-8 text-muted/50" />
-                <p>No users found matching your search.</p>
-              </div>
-            </TableCell>
-          </TableRow>
-        )}
-        {isLoading && (
-          <TableRow>
-            <TableCell colSpan={5} className="h-32 text-center">
-              <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/50" />
-            </TableCell>
-          </TableRow>
-        )}
-      </TableBody>
-    </Table>
-  )
+  async function handleDelete(userId: string) {
+    if (confirm("Permanently delete this user record?")) {
+      try {
+        await deleteDoc(doc(firestore, "users", userId))
+        toast({ title: "User Removed", description: "Record has been deleted from Firestore." })
+      } catch (e) {
+        toast({ title: "Error", description: "Failed to delete user.", variant: "destructive" })
+      }
+    }
+  }
 
   return (
-    <main className="flex-1 space-y-8 p-4 pt-6 sm:p-6 lg:p-8">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between animate-in fade-in slide-in-from-top-4 duration-500">
-        <div>
-          <h2 className="text-3xl font-headline font-bold tracking-tight text-primary">User Management</h2>
-          <p className="text-muted-foreground">Oversee and manage the community of farmers and consumers.</p>
+    <main className="p-6 lg:p-10 space-y-8">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">User Management</h2>
+          <p className="text-slate-500 text-sm">Control center for marketplace participants.</p>
         </div>
-        <Button className="gap-2 shadow-lg hover:shadow-xl transition-all duration-300 rounded-full px-6">
-          <UserPlus className="h-4 w-4" /> Add New User
-        </Button>
+
+        <div className="flex items-center gap-6">
+          <div className="flex items-center space-x-2 bg-slate-100 p-1.5 rounded-full px-4 border shadow-inner">
+            <Label htmlFor="view-toggle" className={`text-[10px] font-black uppercase tracking-widest ${view === 'farmer' ? 'text-primary' : 'text-slate-400'}`}>Farmers</Label>
+            <Switch 
+              id="view-toggle" 
+              checked={view === "consumer"}
+              onCheckedChange={(checked) => setView(checked ? "consumer" : "farmer")}
+              className="data-[state=checked]:bg-blue-600"
+            />
+            <Label htmlFor="view-toggle" className={`text-[10px] font-black uppercase tracking-widest ${view === 'consumer' ? 'text-blue-600' : 'text-slate-400'}`}>Consumers</Label>
+          </div>
+          <Button className="rounded-full gap-2 px-6 shadow-sm">
+            <Plus className="h-4 w-4" /> Add User
+          </Button>
+        </div>
       </div>
 
-      <Card className="p-1 shadow-md border-white/50 animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
-          <div className="relative flex-1 group">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
-            <Input 
-              placeholder="Search by name or email..." 
-              className="pl-9 bg-muted/20 border-none focus-visible:ring-primary/50 transition-all rounded-full"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
+      <div className="relative max-w-md">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Input 
+          placeholder={`Search ${view}s...`} 
+          className="pl-9 bg-white rounded-full border-slate-200"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+
+      <Card className="border-none shadow-sm overflow-hidden bg-white">
+        <CardHeader className="bg-slate-50/50 border-b">
           <div className="flex items-center gap-2">
-            <Filter className="h-4 w-4 text-muted-foreground" />
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[150px] bg-muted/20 border-none focus:ring-primary/50 rounded-full">
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
-              </SelectContent>
-            </Select>
+            {view === "farmer" ? <Tractor className="h-5 w-5 text-green-600" /> : <ShoppingBasket className="h-5 w-5 text-blue-600" />}
+            <CardTitle className="text-lg font-bold capitalize">{view} Directory</CardTitle>
           </div>
-        </div>
-
-        <Tabs defaultValue="farmers" className="space-y-4 px-4 pb-4">
-          <TabsList className="grid w-full max-w-md grid-cols-2 bg-muted/30 p-1 rounded-full">
-            <TabsTrigger value="farmers" className="gap-2 rounded-full transition-all duration-300">
-              <Tractor className="h-4 w-4" /> Farmers ({farmers.length})
-            </TabsTrigger>
-            <TabsTrigger value="consumers" className="gap-2 rounded-full transition-all duration-300">
-              <ShoppingBasket className="h-4 w-4" /> Consumers ({consumers.length})
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="farmers" className="animate-in fade-in slide-in-from-left-4 duration-500 outline-none">
-            <Card className="border-none shadow-none bg-transparent">
-              <CardHeader className="px-0">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 bg-primary/10 rounded-lg">
-                    <Tractor className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <CardTitle className="text-lg">Registered Farmers</CardTitle>
-                    <CardDescription>View and manage primary producers on the platform.</CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
-              <UserTable data={farmers} />
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="consumers" className="animate-in fade-in slide-in-from-right-4 duration-500 outline-none">
-            <Card className="border-none shadow-none bg-transparent">
-              <CardHeader className="px-0">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 bg-secondary/10 rounded-lg">
-                    <ShoppingBasket className="h-5 w-5 text-secondary" />
-                  </div>
-                  <div>
-                    <CardTitle className="text-lg">Registered Consumers</CardTitle>
-                    <CardDescription>View and manage buyers and household customers.</CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
-              <UserTable data={consumers} />
-            </Card>
-          </TabsContent>
-        </Tabs>
+        </CardHeader>
+        <CardContent className="p-0">
+          {isLoading ? (
+            <div className="h-64 flex items-center justify-center">
+              <Loader2 className="h-8 w-8 animate-spin text-primary/30" />
+            </div>
+          ) : (
+            <Table>
+              <TableHeader className="bg-slate-50">
+                <TableRow>
+                  <TableHead className="px-6 font-bold text-[10px] uppercase tracking-widest text-slate-500">Identity</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Contact</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500">Status</TableHead>
+                  <TableHead className="px-6 text-right font-bold text-[10px] uppercase tracking-widest text-slate-500">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredUsers.map((user) => (
+                  <TableRow key={user.id} className="hover:bg-slate-50 transition-colors border-b last:border-0">
+                    <TableCell className="px-6">
+                      <div className="font-bold text-slate-900">{user.firstName} {user.lastName}</div>
+                      <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">UID: {user.id.slice(0, 8)}</div>
+                    </TableCell>
+                    <TableCell className="text-sm text-slate-600">{user.email}</TableCell>
+                    <TableCell>
+                      <Badge className={user.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'} variant="outline">
+                        {user.status || 'Active'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="px-6 text-right">
+                      <div className="flex justify-end gap-2">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-slate-100">
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-8 w-8 rounded-full text-red-400 hover:text-red-600 hover:bg-red-50"
+                          onClick={() => handleDelete(user.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {filteredUsers.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={4} className="h-48 text-center text-slate-400 italic">No {view}s found.</TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
       </Card>
     </main>
   )
