@@ -36,30 +36,22 @@ const prompt = ai.definePrompt({
   output: { schema: MarketPriceOutputSchema },
   prompt: `You are an expert agricultural market analyst with access to authoritative databases.
   
-  TASK: Fetch "Today's Official Market Rates" for the district of {{{district}}} in the state of {{{state}}}.
+  TASK: Fetch "TODAY'S ACCURATE OFFICIAL MARKET RATES" for edible crops in the district of {{{district}}} in the state of {{{state}}}.
   
-  AUTHORITATIVE SOURCES TO CROSS-REFERENCE:
-  - Agmarknet (Ministry of Agriculture)
-  - e-NAM (National Agriculture Market)
-  - Rythu Bajar (Telangana/AP)
-  - TNAU Agritech Portal (Tamil Nadu)
-  - MCX India & Commodity Online
-  - Regional news business sections (Eenadu, Sakshi, Hindu)
+  STRICT ACCURACY REQUIREMENTS:
+  1. FOCUS ON EDIBLE CROPS: Prioritize vegetables, fruits, grains, and pulses.
+  2. CURRENT DATE: You must ensure the prices are valid for TODAY (${new Date().toLocaleDateString()}). If today's specific data is unavailable, use the most recent confirmed trading day data (no older than 24-48 hours).
+  3. HIGH PRECISION: Cross-reference at least 3 sources (Agmarknet, e-NAM, and regional newspapers like Eenadu/The Hindu) to provide the most correct modal price.
   
   STRICT DISTRICT ISOLATION:
-  - ONLY return crops that are actively traded in the markets of {{{district}}}.
+  - ONLY return crops that are actively traded in the specific markets of {{{district}}}.
   - If a crop is not traded in this district, DO NOT include it.
   
   UNIT CONVERSION (MANDATORY):
   - All prices MUST be returned in "Price per 1kg".
-  - If source data is in Quintals (100kg), divide by 100.
+  - If source data is in Quintals (100kg), you MUST divide by 100 to provide the KG rate.
   
-  CALCULATION:
-  - Provide the Min, Max, and Modal (Average) prices based on a cross-comparison of at least 3 sources where available to ensure high precision.
-  
-  Current Date: ${new Date().toLocaleDateString()}
-  
-  Return a structured JSON list of crops relevant to this specific district's economy.`,
+  Return a structured JSON list of edible crops relevant to this specific district's economy.`,
 });
 
 export const fetchMarketPrices = ai.defineFlow(
