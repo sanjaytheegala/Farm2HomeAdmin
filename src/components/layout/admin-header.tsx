@@ -41,7 +41,7 @@ export function AdminHeader() {
     const ctx = canvas.getContext("2d")
     if (!ctx) return
 
-    const oldColor = nextDark ? "#f8fafc" : "#0f1117"
+    const oldColor = nextDark ? "#ffffff" : "#0f1117"
     
     if (nextDark) document.documentElement.classList.add("dark")
     else document.documentElement.classList.remove("dark")
@@ -54,13 +54,11 @@ export function AdminHeader() {
     const maxRadius = Math.hypot(canvas.width, canvas.height)
     
     const rect = thumb.getBoundingClientRect()
-    const center = {
-      x: rect.left + rect.width / 2,
-      y: rect.top + rect.height / 2,
-    }
+    const centerX = rect.left + rect.width / 2
+    const centerY = rect.top + rect.height / 2
 
     let radius = 0
-    const SPEED = 2400 
+    const SPEED = 2800 
     let lastTime: number | null = null
 
     function step(timestamp: number) {
@@ -70,13 +68,15 @@ export function AdminHeader() {
 
       radius += SPEED * delta
 
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      
       ctx.globalCompositeOperation = "source-over"
       ctx.fillStyle = oldColor
       ctx.fillRect(0, 0, canvas.width, canvas.height)
 
       ctx.globalCompositeOperation = "destination-out"
       ctx.beginPath()
-      ctx.arc(center.x, center.y, radius, 0, Math.PI * 2)
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2)
       ctx.fill()
 
       if (radius < maxRadius) {
@@ -109,6 +109,7 @@ export function AdminHeader() {
           {mounted && (
             <div
               onClick={handleToggle}
+              ref={thumbRef}
               className={cn(
                 "w-[56px] h-[28px] rounded-full relative cursor-pointer flex items-center p-1 transition-colors duration-300 outline-none z-[60]",
                 isDark ? "bg-[#2a3147]" : "bg-slate-200"
@@ -125,7 +126,6 @@ export function AdminHeader() {
               }}
             >
               <div 
-                ref={thumbRef}
                 className={cn(
                   "w-5 h-5 rounded-full flex items-center justify-center transition-transform duration-300 shadow-sm",
                   isDark ? "translate-x-[26px] bg-[#0f1117]" : "translate-x-0 bg-white"

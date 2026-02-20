@@ -63,7 +63,7 @@ export default function UsersPage() {
               id="view-toggle" 
               checked={view === "consumer"}
               onCheckedChange={(checked) => setView(checked ? "consumer" : "farmer")}
-              className="data-[state=checked]:bg-slate-300 data-[state=unchecked]:bg-slate-300 dark:data-[state=checked]:bg-slate-700 dark:data-[state=unchecked]:bg-slate-700"
+              className="data-[state=checked]:bg-slate-300 data-[state=unchecked]:bg-slate-300 dark:data-[state=checked]:bg-slate-700 dark:data-[state=unchecked]:bg-slate-700 [&_span]:bg-[#FFD700]"
             />
             <Label htmlFor="view-toggle" className={`text-[10px] font-black uppercase tracking-widest ${view === 'consumer' ? 'text-blue-600' : 'text-slate-400 dark:text-muted-foreground'}`}>Consumers</Label>
           </div>
