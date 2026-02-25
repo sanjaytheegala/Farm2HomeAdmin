@@ -23,8 +23,6 @@ import {
   Mail,
   Leaf,
   MapPin,
-  X,
-  ArrowLeft,
   CheckCircle2,
   XCircle
 } from "lucide-react"
@@ -308,22 +306,8 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
 
       <Dialog open={!!viewingCropsForUser} onOpenChange={(open) => !open && setViewingCropsForUser(null)}>
         <DialogContent className="rounded-3xl sm:max-w-[900px] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-card">
-          <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border flex flex-row items-center gap-4">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="rounded-full hover:bg-slate-200 dark:hover:bg-accent -ml-2" 
-              onClick={() => {
-                setEditingUser(viewingCropsForUser);
-                setViewingCropsForUser(null);
-              }}
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            <div>
-              <DialogTitle className="text-xl font-black tracking-tight uppercase text-slate-900 dark:text-white">Farmer Inventory Audit</DialogTitle>
-              <p className="text-xs text-slate-500 mt-1 font-medium">Viewing agricultural assets for {viewingCropsForUser?.firstName} {viewingCropsForUser?.lastName}</p>
-            </div>
+          <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border">
+            <DialogTitle className="text-xl font-black tracking-tight uppercase text-slate-900 dark:text-white">Farmer Inventory Audit</DialogTitle>
           </DialogHeader>
           <div className="max-h-[60vh] overflow-y-auto">
             <Table>
