@@ -311,7 +311,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
             <Button 
               variant="ghost" 
               size="icon" 
-              className="rounded-full h-10 w-10 hover:bg-slate-200 dark:hover:bg-sidebar-accent"
+              className="rounded-full h-10 w-10 text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/10"
               onClick={() => {
                 setEditingUser(viewingCropsForUser);
                 setViewingCropsForUser(null);
