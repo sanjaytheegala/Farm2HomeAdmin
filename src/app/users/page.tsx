@@ -1,7 +1,6 @@
-
 "use client"
 
-import { useState } from "react"
+import { useState, use } from "react"
 import { collection, doc, deleteDoc } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -21,8 +20,12 @@ import { toast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
-export default function UsersPage() {
-  const [view, setView] = useState<"farmer" | "consumer">("farmer")
+export default function UsersPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
+  // Use dynamic props directly to avoid enumeration errors in Next.js 15
+  const searchParams = use(props.searchParams);
+  const initialRole = searchParams.role === "consumer" ? "consumer" : "farmer";
+
+  const [view, setView] = useState<"farmer" | "consumer">(initialRole)
   const [searchTerm, setSearchTerm] = useState("")
   
   const firestore = useFirestore()

@@ -8,6 +8,7 @@ import {
   Activity
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import Link from "next/link"
 
 export default function DashboardPage() {
   const firestore = useFirestore()
@@ -26,10 +27,10 @@ export default function DashboardPage() {
   const orderCount = (orders || []).length
 
   const stats = [
-    { title: "Active Farmers", value: farmerCount },
-    { title: "Active Consumers", value: consumerCount },
-    { title: "Available Crops", value: cropCount },
-    { title: "Total Orders", value: orderCount },
+    { title: "Active Farmers", value: farmerCount, href: "/users" },
+    { title: "Active Consumers", value: consumerCount, href: "/users?role=consumer" },
+    { title: "Available Crops", value: cropCount, href: "/crops" },
+    { title: "Total Orders", value: orderCount, href: "/orders" },
   ]
 
   return (
@@ -41,16 +42,18 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
-          <Card key={stat.title} className="border border-green-200 dark:border-green-900/50 shadow-sm bg-white dark:bg-card overflow-hidden group hover:shadow-md transition-all">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="space-y-1">
-                  <p className="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-muted-foreground">{stat.title}</p>
+          <Link key={stat.title} href={stat.href} className="block transition-transform active:scale-95">
+            <Card className="border border-green-200 dark:border-green-900/50 shadow-sm bg-white dark:bg-card overflow-hidden group hover:shadow-md hover:border-primary/30 transition-all cursor-pointer h-full">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-muted-foreground group-hover:text-primary transition-colors">{stat.title}</p>
+                  </div>
                 </div>
-              </div>
-              <div className="text-3xl font-black text-slate-900 dark:text-foreground">{stat.value}</div>
-            </CardContent>
-          </Card>
+                <div className="text-3xl font-black text-slate-900 dark:text-foreground">{stat.value}</div>
+              </CardContent>
+            </Card>
+          </Link>
         ))}
       </div>
 
