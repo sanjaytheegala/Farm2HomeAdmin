@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview AI Flow for fetching a high-precision market price for a specific crop.
+ * @fileOverview AI Flow for fetching a high-precision market price for a specific crop using real-time web intelligence.
  */
 
 import { ai } from '@/ai/genkit';
@@ -26,16 +26,17 @@ const prompt = ai.definePrompt({
   name: 'singleCropLookupPrompt',
   input: { schema: SingleCropLookupInputSchema },
   output: { schema: SingleCropLookupOutputSchema },
-  prompt: `You are a high-precision agricultural market analyst.
+  prompt: `You are a high-precision agricultural market analyst with specialized access to real-time search data.
   
   TASK: Find today's exact market price for "{{{cropName}}}" in the district of {{{district}}}, {{{state}}}.
   
-  REQUIREMENTS:
-  1. SEARCH: Look through official sources (Agmarknet, e-NAM) and today's regional newspapers (Eenadu, Sakshi, The Hindu Business Line).
-  2. CONVERSION: Most sources list per Quintal. You MUST divide by 100 to return the price per 1KG.
-  3. DATE: Ensure the value is valid for today: ${new Date().toLocaleDateString()}.
+  STRICT REQUIREMENTS:
+  1. WEB SEARCH: Proactively search official agricultural portals (Agmarknet, e-NAM), regional marketing boards, and today's regional newspapers (Eenadu, Sakshi, The Hindu Business Line, Dinamalar) for the current district context.
+  2. UNIT CONVERSION: Official sources usually list prices per Quintal (100kg). You MUST divide the value by 100 to return the "Price per 1KG" in INR.
+  3. DATE VERIFICATION: Ensure the data is valid for TODAY: ${new Date().toLocaleDateString()}. If today's specific market data is unavailable, use the most recent trading data (within the last 48 hours).
+  4. ACCURACY: If you find multiple rates, prioritize the "Modal" or "Average" price for the specific district's main market yard.
   
-  Return the modal price per kg and the specific source found.`,
+  Return the modal price per kg and the specific official source used.`,
 });
 
 export const fetchSingleCropPrice = ai.defineFlow(

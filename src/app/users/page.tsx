@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, use } from "react"
@@ -36,7 +35,6 @@ import {
 import { useRouter } from "next/navigation"
 
 export default function UsersPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
-  // Use dynamic props directly with React.use() to avoid enumeration errors in Next.js 15
   const searchParams = use(props.searchParams);
   const initialRole = searchParams.role === "consumer" ? "consumer" : "farmer";
 
@@ -57,6 +55,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
   const filteredUsers = (users || []).filter(u => {
     const roleMatch = u.role?.toLowerCase() === view
     const searchMatch = (u.firstName?.toLowerCase() || "").includes(searchTerm.toLowerCase()) || 
+                       (u.lastName?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
                        (u.email?.toLowerCase() || "").includes(searchTerm.toLowerCase())
     return roleMatch && searchMatch
   })

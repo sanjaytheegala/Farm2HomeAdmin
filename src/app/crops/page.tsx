@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef, use } from "react"
@@ -41,7 +40,6 @@ import { toast } from "@/hooks/use-toast"
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
 
 export default function CropsPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
-  // Use dynamic props directly to avoid enumeration errors in Next.js 15
   use(props.params);
   const searchParams = use(props.searchParams);
   const initialFarmerId = searchParams.farmerId;
@@ -122,7 +120,6 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
     });
   }, [crops, handleAISearch]);
 
-  // Automated Search Logic: Trigger fetch if official rate is missing
   useEffect(() => {
     if (!crops || isCropsLoading || !marketRates) return;
     
