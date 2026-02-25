@@ -24,7 +24,8 @@ import {
   Leaf,
   MapPin,
   CheckCircle2,
-  XCircle
+  XCircle,
+  ArrowLeft
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -306,7 +307,18 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
 
       <Dialog open={!!viewingCropsForUser} onOpenChange={(open) => !open && setViewingCropsForUser(null)}>
         <DialogContent className="rounded-3xl sm:max-w-[900px] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-card">
-          <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border">
+          <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border flex-row items-center gap-4 space-y-0">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="rounded-full h-10 w-10 hover:bg-slate-200 dark:hover:bg-sidebar-accent"
+              onClick={() => {
+                setEditingUser(viewingCropsForUser);
+                setViewingCropsForUser(null);
+              }}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
             <DialogTitle className="text-xl font-black tracking-tight uppercase text-slate-900 dark:text-white">Farmer Inventory Audit</DialogTitle>
           </DialogHeader>
           <div className="max-h-[60vh] overflow-y-auto">
@@ -387,9 +399,6 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                 )}
               </TableBody>
             </Table>
-          </div>
-          <div className="p-6 bg-slate-50/50 dark:bg-muted/50 border-t dark:border-border flex justify-end">
-            <Button className="rounded-xl px-8" onClick={() => setViewingCropsForUser(null)}>Close Audit</Button>
           </div>
         </DialogContent>
       </Dialog>
