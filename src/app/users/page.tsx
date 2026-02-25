@@ -93,14 +93,6 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
     toast({ title: "Status Updated", description: `Crop marked as ${status}.` });
   };
 
-  const handleDeleteCrop = (cropId: string) => {
-    if (confirm("Delete this listing permanently?")) {
-      const cropRef = doc(firestore, "crops", cropId);
-      deleteDocumentNonBlocking(cropRef);
-      toast({ title: "Listing Removed", description: "The crop listing has been deleted." });
-    }
-  };
-
   return (
     <main className="p-6 lg:p-10 space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -330,7 +322,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Qty</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Location</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Status</TableHead>
-                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground text-right">Actions</TableHead>
+                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground text-right">Audit Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -362,30 +354,22 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                           <Button 
                             variant="ghost" 
                             size="icon" 
-                            className="h-8 w-8 rounded-full text-green-500 hover:bg-green-50 dark:hover:bg-green-500/10"
+                            className="h-9 w-9 rounded-xl text-green-500 hover:bg-green-50 dark:hover:bg-green-500/10"
                             onClick={() => handleUpdateCropStatus(crop.id, 'verified')}
                           >
-                            <CheckCircle2 className="h-4 w-4" />
+                            <CheckCircle2 className="h-5 w-5" />
                           </Button>
                         )}
                         {crop.status !== 'invalid' && (
                           <Button 
                             variant="ghost" 
                             size="icon" 
-                            className="h-8 w-8 rounded-full text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/10"
+                            className="h-9 w-9 rounded-xl text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/10"
                             onClick={() => handleUpdateCropStatus(crop.id, 'invalid')}
                           >
-                            <XCircle className="h-4 w-4" />
+                            <XCircle className="h-5 w-5" />
                           </Button>
                         )}
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-8 w-8 rounded-full text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
-                          onClick={() => handleDeleteCrop(crop.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>
