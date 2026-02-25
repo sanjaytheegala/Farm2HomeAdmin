@@ -48,7 +48,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
 
   const [searchTerm, setSearchTerm] = useState("")
   const [state] = useState("telangana")
-  const [district] = useState("nizamabad")
+  const [defaultDistrict] = useState("nizamabad")
   const [aiPrices, setAiPrices] = useState<Record<string, number>>({})
   const [loadingCrops, setLoadingCrops] = useState<Record<string, boolean>>({})
   const [sortConfig, setSortConfig] = useState<{ field: string; direction: 'asc' | 'desc' }>({
@@ -65,40 +65,42 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
   const ratesQuery = useMemoFirebase(() => collection(firestore, "market_rates"), [firestore])
   const { data: marketRates } = useCollection(ratesQuery)
 
-  const getMarketValue = useCallback((cropName: string) => {
+  const getMarketValue = useCallback((cropName: string, cropDistrict?: string) => {
     if (aiPrices[cropName]) return aiPrices[cropName];
     if (!marketRates || !cropName) return null;
+    const districtToMatch = cropDistrict || defaultDistrict;
     const match = marketRates.find(rate => 
       rate.crop_name?.toLowerCase().trim() === cropName.toLowerCase().trim() &&
-      rate.district?.toLowerCase() === district.toLowerCase()
+      rate.district?.toLowerCase() === districtToMatch.toLowerCase()
     );
     return match ? match.modal_price_per_kg : null;
-  }, [aiPrices, marketRates, district])
+  }, [aiPrices, marketRates, defaultDistrict])
 
-  const handleAISearch = useCallback(async (cropName: string, silent = false) => {
+  const handleAISearch = useCallback(async (cropName: string, cropDistrict?: string, silent = false) => {
     if (!cropName || loadingCrops[cropName] || aiPrices[cropName]) return;
     setLoadingCrops(prev => ({ ...prev, [cropName]: true }));
+    const districtToSearch = cropDistrict || defaultDistrict;
     try {
-      const result = await fetchSingleCropPrice({ cropName, state, district });
+      const result = await fetchSingleCropPrice({ cropName, state, district: districtToSearch });
       setAiPrices(prev => ({ ...prev, [cropName]: result.modal_price_per_kg }));
       if (!silent) {
         toast({ 
           title: "AI Lookup Success", 
-          description: `Found official rate for ${cropName} via ${result.source}.` 
+          description: `Found official rate for ${cropName} in ${districtToSearch} via ${result.source}.` 
         });
       }
     } catch (err) {
       if (!silent) {
         toast({ 
           title: "AI Error", 
-          description: `Could not retrieve live market value.`, 
+          description: `Could not retrieve live market value for ${cropName}.`, 
           variant: "destructive" 
         });
       }
     } finally {
       setLoadingCrops(prev => ({ ...prev, [cropName]: false }));
     }
-  }, [state, district, aiPrices, loadingCrops])
+  }, [state, defaultDistrict, aiPrices, loadingCrops])
 
   const handleSyncAll = useCallback(() => {
     if (!crops) return;
@@ -106,7 +108,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
     triggeredSearches.current.clear();
     crops.forEach(crop => {
       if (crop.cropName) {
-        handleAISearch(crop.cropName, true);
+        handleAISearch(crop.cropName, crop.district, true);
       }
     });
   }, [crops, handleAISearch]);
@@ -119,14 +121,14 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
       const name = crop.cropName;
       if (!name) return;
       
-      const rate = getMarketValue(name);
+      const rate = getMarketValue(name, crop.district);
       const isSearching = loadingCrops[name];
       const isAlreadyFound = !!aiPrices[name];
       const alreadyTriggered = triggeredSearches.current.has(name);
       
       if (!rate && !isSearching && !isAlreadyFound && !alreadyTriggered) {
         triggeredSearches.current.add(name);
-        handleAISearch(name, true);
+        handleAISearch(name, crop.district, true);
       }
     });
   }, [crops, isCropsLoading, marketRates, getMarketValue, handleAISearch, loadingCrops, aiPrices]);
@@ -143,8 +145,8 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
       let valB = b[field];
 
       if (field === 'marketPrice') {
-        valA = getMarketValue(a.cropName) || 0;
-        valB = getMarketValue(b.cropName) || 0;
+        valA = getMarketValue(a.cropName, a.district) || 0;
+        valB = getMarketValue(b.cropName, b.district) || 0;
       }
 
       if (typeof valA === 'string') valA = valA.toLowerCase();
@@ -198,7 +200,6 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
                 <DropdownMenuRadioItem value="status" className="text-sm font-medium py-2.5 cursor-pointer">Status</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
               <DropdownMenuSeparator className="dark:bg-border" />
-              <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-muted-foreground p-3">Direction</DropdownMenuLabel>
               <DropdownMenuSeparator className="dark:bg-border" />
               <DropdownMenuRadioGroup value={sortConfig.direction} onValueChange={(val) => setSortConfig(prev => ({ ...prev, direction: val as 'asc' | 'desc' }))}>
                 <DropdownMenuRadioItem value="asc" className="text-sm font-medium py-2.5 cursor-pointer">Ascending</DropdownMenuRadioItem>
@@ -266,7 +267,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
             </TableHeader>
             <TableBody>
               {sortedAndFilteredCrops.map((crop) => {
-                const officialRate = getMarketValue(crop.cropName);
+                const officialRate = getMarketValue(crop.cropName, crop.district);
                 const isSearching = loadingCrops[crop.cropName];
                 
                 return (

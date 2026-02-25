@@ -18,7 +18,6 @@ import {
   Loader2,
   ShieldCheck,
   ShieldAlert,
-  Mail,
   Leaf,
   MapPin,
   XCircle,
@@ -227,8 +226,8 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
             <DialogTitle className="text-xl font-black tracking-tight uppercase text-slate-400">Admin Control Center</DialogTitle>
           </DialogHeader>
           {editingUser && (
-            <div className="p-8 space-y-8">
-              <div className="flex items-center gap-4">
+            <div className="p-8 space-y-4">
+              <div className="flex items-center gap-4 mb-4">
                 <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-black text-lg">
                   {editingUser.firstName?.[0]}{editingUser.lastName?.[0]}
                 </div>
@@ -239,46 +238,35 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                 <Badge className="ml-auto bg-green-500/10 text-green-600 border-none font-bold uppercase text-[9px] tracking-widest">{editingUser.status}</Badge>
               </div>
 
-              <div className="space-y-4">
-                <div className="flex flex-col gap-3">
-                  <Button 
-                    variant="outline" 
-                    className="h-14 justify-start px-6 gap-4 rounded-2xl border-slate-100 hover:border-primary/30 hover:bg-primary/5 transition-all group"
-                    onClick={() => handleUpdateStatus(editingUser.id, 'Active')}
-                  >
-                    <ShieldCheck className="h-5 w-5 text-green-500 group-hover:scale-110 transition-transform" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">Authorize Access</span>
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    className="h-14 justify-start px-6 gap-4 rounded-2xl border-slate-100 hover:border-red-100 hover:bg-red-50/50 transition-all group"
-                    onClick={() => handleUpdateStatus(editingUser.id, 'Inactive')}
-                  >
-                    <ShieldAlert className="h-5 w-5 text-red-500 group-hover:scale-110 transition-transform" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">Hold Access</span>
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    className="h-14 justify-start px-6 gap-4 rounded-2xl border-slate-100 group"
-                    onClick={() => {
-                      setViewingCropsForUser(editingUser);
-                      setEditingUser(null);
-                    }}
-                  >
-                    <Leaf className="h-5 w-5 text-green-600 group-hover:scale-110 transition-transform" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">View Listings</span>
-                  </Button>
-                </div>
+              <div className="flex flex-col gap-3">
+                <Button 
+                  variant="outline" 
+                  className="h-12 justify-start px-6 gap-4 rounded-xl border-slate-100 hover:border-primary/30 hover:bg-primary/5 transition-all group"
+                  onClick={() => handleUpdateStatus(editingUser.id, 'Active')}
+                >
+                  <ShieldCheck className="h-5 w-5 text-green-500 group-hover:scale-110 transition-transform" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">Authorize Access</span>
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="h-12 justify-start px-6 gap-4 rounded-xl border-slate-100 hover:border-red-100 hover:bg-red-50/50 transition-all group"
+                  onClick={() => handleUpdateStatus(editingUser.id, 'Inactive')}
+                >
+                  <ShieldAlert className="h-5 w-5 text-red-500 group-hover:scale-110 transition-transform" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">Hold Access</span>
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="h-12 justify-start px-6 gap-4 rounded-xl border-slate-100 group"
+                  onClick={() => {
+                    setViewingCropsForUser(editingUser);
+                    setEditingUser(null);
+                  }}
+                >
+                  <Leaf className="h-5 w-5 text-green-600 group-hover:scale-110 transition-transform" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">View Listings</span>
+                </Button>
               </div>
-
-              <Button 
-                variant="ghost" 
-                className="w-full rounded-2xl h-12 gap-2 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
-                onClick={() => toast({ title: "Messenger", description: "Contacting user via internal platform relay." })}
-              >
-                <Mail className="h-4 w-4" />
-                <span className="text-[10px] font-black uppercase tracking-widest">Send Platform Message</span>
-              </Button>
             </div>
           )}
         </DialogContent>
@@ -309,7 +297,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Qty</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Location</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Status</TableHead>
-                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground text-right">Audit Action</TableHead>
+                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -377,5 +365,3 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
     </main>
   )
 }
-
-    
