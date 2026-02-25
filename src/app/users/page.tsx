@@ -24,7 +24,8 @@ import {
   Leaf,
   MapPin,
   XCircle,
-  ArrowLeft
+  ArrowLeft,
+  CheckCircle2
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -357,16 +358,19 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                     </TableCell>
                     <TableCell className="px-8 text-right">
                       <div className="flex justify-end gap-2">
-                        {crop.status !== 'invalid' && (
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-9 w-9 rounded-xl text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/10"
-                            onClick={() => handleUpdateCropStatus(crop.id, 'invalid')}
-                          >
-                            <XCircle className="h-5 w-5" />
-                          </Button>
-                        )}
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className={cn(
+                            "h-9 w-9 rounded-xl transition-colors",
+                            crop.status === 'invalid' 
+                              ? "text-green-500 hover:bg-green-50 dark:hover:bg-green-500/10" 
+                              : "text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/10"
+                          )}
+                          onClick={() => handleUpdateCropStatus(crop.id, crop.status === 'invalid' ? 'verified' : 'invalid')}
+                        >
+                          {crop.status === 'invalid' ? <CheckCircle2 className="h-5 w-5" /> : <XCircle className="h-5 w-5" />}
+                        </Button>
                         <Button 
                           variant="ghost" 
                           size="icon" 
