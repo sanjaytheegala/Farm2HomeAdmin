@@ -3,7 +3,7 @@
 
 import { useState, use } from "react"
 import { collection, doc, deleteDoc, updateDoc } from "firebase/firestore"
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
+import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/index"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
@@ -23,7 +23,10 @@ import {
   Mail,
   Leaf,
   MapPin,
-  X
+  X,
+  ArrowLeft,
+  CheckCircle2,
+  XCircle
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -84,6 +87,20 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
       toast({ title: "Error", description: "Failed to update status.", variant: "destructive" });
     }
   }
+
+  const handleUpdateCropStatus = (cropId: string, status: string) => {
+    const cropRef = doc(firestore, "crops", cropId);
+    updateDocumentNonBlocking(cropRef, { status });
+    toast({ title: "Status Updated", description: `Crop marked as ${status}.` });
+  };
+
+  const handleDeleteCrop = (cropId: string) => {
+    if (confirm("Delete this listing permanently?")) {
+      const cropRef = doc(firestore, "crops", cropId);
+      deleteDocumentNonBlocking(cropRef);
+      toast({ title: "Listing Removed", description: "The crop listing has been deleted." });
+    }
+  };
 
   return (
     <main className="p-6 lg:p-10 space-y-8">
@@ -289,17 +306,24 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
         </DialogContent>
       </Dialog>
 
-      {/* New Dialog for in-page Farmer Crops list */}
       <Dialog open={!!viewingCropsForUser} onOpenChange={(open) => !open && setViewingCropsForUser(null)}>
-        <DialogContent className="rounded-3xl sm:max-w-[800px] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-card">
-          <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border flex flex-row items-center justify-between">
+        <DialogContent className="rounded-3xl sm:max-w-[900px] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-card">
+          <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border flex flex-row items-center gap-4">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="rounded-full hover:bg-slate-200 dark:hover:bg-accent -ml-2" 
+              onClick={() => {
+                setEditingUser(viewingCropsForUser);
+                setViewingCropsForUser(null);
+              }}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
             <div>
               <DialogTitle className="text-xl font-black tracking-tight uppercase text-slate-900 dark:text-white">Farmer Inventory Audit</DialogTitle>
               <p className="text-xs text-slate-500 mt-1 font-medium">Viewing agricultural assets for {viewingCropsForUser?.firstName} {viewingCropsForUser?.lastName}</p>
             </div>
-            <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setViewingCropsForUser(null)}>
-              <X className="h-4 w-4" />
-            </Button>
           </DialogHeader>
           <div className="max-h-[60vh] overflow-y-auto">
             <Table>
@@ -309,7 +333,8 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Price</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Qty</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Location</TableHead>
-                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Status</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Status</TableHead>
+                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -324,7 +349,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                         {crop.district || 'Unassigned'}
                       </div>
                     </TableCell>
-                    <TableCell className="px-8">
+                    <TableCell>
                       <Badge 
                         className={`text-[10px] uppercase font-black px-2.5 py-0.5 border-none ${
                           crop.status === "verified" ? "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]" : 
@@ -335,11 +360,43 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                         {crop.status || "pending"}
                       </Badge>
                     </TableCell>
+                    <TableCell className="px-8 text-right">
+                      <div className="flex justify-end gap-2">
+                        {crop.status !== 'verified' && (
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 rounded-full text-green-500 hover:bg-green-50 dark:hover:bg-green-500/10"
+                            onClick={() => handleUpdateCropStatus(crop.id, 'verified')}
+                          >
+                            <CheckCircle2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                        {crop.status !== 'invalid' && (
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 rounded-full text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/10"
+                            onClick={() => handleUpdateCropStatus(crop.id, 'invalid')}
+                          >
+                            <XCircle className="h-4 w-4" />
+                          </Button>
+                        )}
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-8 w-8 rounded-full text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
+                          onClick={() => handleDeleteCrop(crop.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
                   </TableRow>
                 ))}
                 {farmerCrops.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={5} className="h-48 text-center text-slate-400 dark:text-muted-foreground italic font-medium">
+                    <TableCell colSpan={6} className="h-48 text-center text-slate-400 dark:text-muted-foreground italic font-medium">
                       No listing records found for this farmer.
                     </TableCell>
                   </TableRow>
