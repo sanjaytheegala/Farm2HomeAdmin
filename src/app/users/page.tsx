@@ -23,7 +23,6 @@ import {
   Mail,
   Leaf,
   MapPin,
-  CheckCircle2,
   XCircle,
   ArrowLeft
 } from "lucide-react"
@@ -39,7 +38,7 @@ import {
 import { useRouter } from "next/navigation"
 
 export default function UsersPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
-  // Use dynamic props directly to avoid enumeration errors in Next.js 15
+  // Use dynamic props directly with React.use() to avoid enumeration errors in Next.js 15
   const searchParams = use(props.searchParams);
   const initialRole = searchParams.role === "consumer" ? "consumer" : "farmer";
 
@@ -91,6 +90,14 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
     const cropRef = doc(firestore, "crops", cropId);
     updateDocumentNonBlocking(cropRef, { status });
     toast({ title: "Status Updated", description: `Crop marked as ${status}.` });
+  };
+
+  const handleDeleteCrop = (cropId: string) => {
+    if (confirm("Delete this listing permanently?")) {
+      const cropRef = doc(firestore, "crops", cropId);
+      deleteDocumentNonBlocking(cropRef);
+      toast({ title: "Listing Removed", description: "Inventory item deleted." });
+    }
   };
 
   return (
@@ -350,16 +357,6 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                     </TableCell>
                     <TableCell className="px-8 text-right">
                       <div className="flex justify-end gap-2">
-                        {crop.status !== 'verified' && (
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-9 w-9 rounded-xl text-green-500 hover:bg-green-50 dark:hover:bg-green-500/10"
-                            onClick={() => handleUpdateCropStatus(crop.id, 'verified')}
-                          >
-                            <CheckCircle2 className="h-5 w-5" />
-                          </Button>
-                        )}
                         {crop.status !== 'invalid' && (
                           <Button 
                             variant="ghost" 
@@ -370,6 +367,14 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                             <XCircle className="h-5 w-5" />
                           </Button>
                         )}
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-9 w-9 rounded-xl text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
+                          onClick={() => handleDeleteCrop(crop.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>
