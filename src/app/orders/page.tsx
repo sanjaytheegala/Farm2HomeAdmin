@@ -14,7 +14,7 @@ import {
   TableRow 
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { Eye, Package, Truck, CheckCircle2, Clock, Loader2 } from "lucide-react"
+import { Eye, Truck, CheckCircle2, Clock, Loader2 } from "lucide-react"
 
 export default function OrdersPage() {
   const firestore = useFirestore()
@@ -25,7 +25,6 @@ export default function OrdersPage() {
     switch (status?.toLowerCase()) {
       case 'shipped': return <Truck className="h-3 w-3" />
       case 'delivered': return <CheckCircle2 className="h-3 w-3" />
-      case 'processing': return <Package className="h-3 w-3" />
       default: return <Clock className="h-3 w-3" />
     }
   }

@@ -1,7 +1,8 @@
+
 "use client"
 
 import { useState, use } from "react"
-import { collection, doc, deleteDoc } from "firebase/firestore"
+import { collection, doc, deleteDoc, updateDoc } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -19,6 +20,12 @@ import {
 import { toast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 
 export default function UsersPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
   // Use dynamic props directly to avoid enumeration errors in Next.js 15
@@ -27,6 +34,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
 
   const [view, setView] = useState<"farmer" | "consumer">(initialRole)
   const [searchTerm, setSearchTerm] = useState("")
+  const [editingUser, setEditingUser] = useState<any | null>(null)
   
   const firestore = useFirestore()
   const usersQuery = useMemoFirebase(() => collection(firestore, "users"), [firestore])
@@ -47,6 +55,16 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
       } catch (e) {
         toast({ title: "Error", description: "Failed to delete user.", variant: "destructive" })
       }
+    }
+  }
+
+  async function handleUpdateStatus(userId: string, newStatus: string) {
+    try {
+      await updateDoc(doc(firestore, "users", userId), { status: newStatus });
+      toast({ title: "Status Updated", description: `Account is now ${newStatus}.` });
+      setEditingUser(null);
+    } catch (e) {
+      toast({ title: "Error", description: "Failed to update status.", variant: "destructive" });
     }
   }
 
@@ -143,7 +161,12 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                     </TableCell>
                     <TableCell className="px-6 text-right">
                       <div className="flex justify-end gap-2">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-sidebar-accent">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-sidebar-accent"
+                          onClick={() => setEditingUser(user)}
+                        >
                           <Pencil className="h-4 w-4" />
                         </Button>
                         <Button 
@@ -168,6 +191,43 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={!!editingUser} onOpenChange={(open) => !open && setEditingUser(null)}>
+        <DialogContent className="rounded-2xl sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold tracking-tight">Edit Platform User</DialogTitle>
+          </DialogHeader>
+          {editingUser && (
+            <div className="space-y-6 py-4">
+              <div className="space-y-1">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Account Identity</p>
+                <p className="font-bold text-slate-900 dark:text-foreground">{editingUser.firstName} {editingUser.lastName}</p>
+                <p className="text-xs text-slate-500">{editingUser.email}</p>
+              </div>
+
+              <div className="space-y-3">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Account Status</Label>
+                <div className="flex gap-3">
+                  <Button 
+                    variant={editingUser.status === 'Active' ? 'default' : 'outline'}
+                    className="flex-1 rounded-xl h-11 font-bold"
+                    onClick={() => handleUpdateStatus(editingUser.id, 'Active')}
+                  >
+                    Active
+                  </Button>
+                  <Button 
+                    variant={editingUser.status === 'Inactive' ? 'destructive' : 'outline'}
+                    className="flex-1 rounded-xl h-11 font-bold"
+                    onClick={() => handleUpdateStatus(editingUser.id, 'Inactive')}
+                  >
+                    Inactive
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </main>
   )
 }
