@@ -34,7 +34,8 @@ import {
   SlidersHorizontal,
   RefreshCw,
   MapPin,
-  X
+  X,
+  Leaf
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
