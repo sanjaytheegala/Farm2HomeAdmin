@@ -18,8 +18,6 @@ import {
   Loader2,
   ShieldCheck,
   ShieldAlert,
-  KeyRound,
-  UserCheck,
   Mail,
   Leaf,
   MapPin,
@@ -245,49 +243,33 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
 
               <div className="space-y-4">
                 <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Marketplace Protocol</Label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-col gap-3">
                   <Button 
                     variant="outline" 
-                    className="h-24 flex-col gap-2 rounded-2xl border-slate-100 hover:border-primary/30 hover:bg-primary/5 transition-all group"
+                    className="h-14 justify-start px-6 gap-4 rounded-2xl border-slate-100 hover:border-primary/30 hover:bg-primary/5 transition-all group"
                     onClick={() => handleUpdateStatus(editingUser.id, 'Active')}
                   >
-                    <ShieldCheck className="h-6 w-6 text-green-500 group-hover:scale-110 transition-transform" />
+                    <ShieldCheck className="h-5 w-5 text-green-500 group-hover:scale-110 transition-transform" />
                     <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">Authorize Access</span>
                   </Button>
                   <Button 
                     variant="outline" 
-                    className="h-24 flex-col gap-2 rounded-2xl border-slate-100 hover:border-red-100 hover:bg-red-50/50 transition-all group"
+                    className="h-14 justify-start px-6 gap-4 rounded-2xl border-slate-100 hover:border-red-100 hover:bg-red-50/50 transition-all group"
                     onClick={() => handleUpdateStatus(editingUser.id, 'Inactive')}
                   >
-                    <ShieldAlert className="h-6 w-6 text-red-500 group-hover:scale-110 transition-transform" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">Suspend Access</span>
+                    <ShieldAlert className="h-5 w-5 text-red-500 group-hover:scale-110 transition-transform" />
+                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">Hold Access</span>
                   </Button>
                   <Button 
                     variant="outline" 
-                    className="h-24 flex-col gap-2 rounded-2xl border-slate-100 group"
+                    className="h-14 justify-start px-6 gap-4 rounded-2xl border-slate-100 group"
                     onClick={() => {
                       setViewingCropsForUser(editingUser);
                       setEditingUser(null);
                     }}
                   >
-                    <Leaf className="h-6 w-6 text-green-600 group-hover:scale-110 transition-transform" />
+                    <Leaf className="h-5 w-5 text-green-600 group-hover:scale-110 transition-transform" />
                     <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">View Listings</span>
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    className="h-24 flex-col gap-2 rounded-2xl border-slate-100 group"
-                    onClick={() => toast({ title: "Reset Initiated", description: "Security key recovery sent to registered email." })}
-                  >
-                    <KeyRound className="h-6 w-6 text-blue-500 group-hover:scale-110 transition-transform" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">Reset Security</span>
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    className="h-24 flex-col gap-2 rounded-2xl border-slate-100 group"
-                    onClick={() => toast({ title: "Verification Req", description: "Identity audit scheduled for this profile." })}
-                  >
-                    <UserCheck className="h-6 w-6 text-violet-500 group-hover:scale-110 transition-transform" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">Verify ID</span>
                   </Button>
                 </div>
               </div>
@@ -328,7 +310,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                   <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Item Name</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Price</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Qty</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Location</TableHead>
+                  <TableHead className="font-bold text-[10px) uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Location</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Status</TableHead>
                   <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground text-right">Audit Action</TableHead>
                 </TableRow>
