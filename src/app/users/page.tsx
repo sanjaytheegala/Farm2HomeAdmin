@@ -171,8 +171,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
             <Table>
               <TableHeader className="bg-slate-50 dark:bg-muted">
                 <TableRow className="dark:border-border">
-                  <TableHead className="px-6 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Identity</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Contact</TableHead>
+                  <TableHead className="px-6 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Account Information</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Status</TableHead>
                   <TableHead className="px-6 text-right font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Actions</TableHead>
                 </TableRow>
@@ -182,9 +181,8 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                   <TableRow key={user.id} className="hover:bg-slate-50 dark:hover:bg-accent transition-colors border-b dark:border-border last:border-0">
                     <TableCell className="px-6">
                       <div className="font-bold text-slate-900 dark:text-foreground">{user.firstName} {user.lastName}</div>
-                      <div className="text-[10px] text-slate-400 dark:text-muted-foreground font-bold uppercase tracking-widest">UID: {user.id.slice(0, 8)}</div>
+                      <div className="text-[10px] text-slate-400 dark:text-muted-foreground font-bold uppercase tracking-widest">{user.email}</div>
                     </TableCell>
-                    <TableCell className="text-sm text-slate-600 dark:text-sidebar-foreground">{user.email}</TableCell>
                     <TableCell>
                       <Badge className={user.status === 'Active' ? 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]' : 'bg-slate-100 text-slate-500 dark:bg-muted dark:text-muted-foreground'} variant="outline">
                         {user.status || 'Active'}
@@ -214,7 +212,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                 ))}
                 {filteredUsers.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={4} className="h-48 text-center text-slate-400 dark:text-muted-foreground italic">No {view}s found.</TableCell>
+                    <TableCell colSpan={3} className="h-48 text-center text-slate-400 dark:text-muted-foreground italic">No {view}s found.</TableCell>
                   </TableRow>
                 )}
               </TableBody>
@@ -242,7 +240,6 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
               </div>
 
               <div className="space-y-4">
-                <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Marketplace Protocol</Label>
                 <div className="flex flex-col gap-3">
                   <Button 
                     variant="outline" 
@@ -310,7 +307,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                   <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Item Name</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Price</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Qty</TableHead>
-                  <TableHead className="font-bold text-[10px) uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Location</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Location</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Status</TableHead>
                   <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground text-right">Audit Action</TableHead>
                 </TableRow>
@@ -380,3 +377,5 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
     </main>
   )
 }
+
+    
