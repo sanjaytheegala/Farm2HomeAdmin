@@ -51,6 +51,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
   const [defaultDistrict] = useState("nizamabad")
   const [aiPrices, setAiPrices] = useState<Record<string, number>>({})
   const [loadingCrops, setLoadingCrops] = useState<Record<string, boolean>>({})
+  const [failedLookups, setFailedLookups] = useState<Set<string>>(new Set())
   const [sortConfig, setSortConfig] = useState<{ field: string; direction: 'asc' | 'desc' }>({
     field: "cropName",
     direction: "asc"
@@ -78,8 +79,10 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
 
   const handleAISearch = useCallback(async (cropName: string, cropDistrict?: string, silent = false) => {
     if (!cropName || loadingCrops[cropName] || aiPrices[cropName]) return;
+    
     setLoadingCrops(prev => ({ ...prev, [cropName]: true }));
     const districtToSearch = cropDistrict || defaultDistrict;
+    
     try {
       const result = await fetchSingleCropPrice({ cropName, state, district: districtToSearch });
       setAiPrices(prev => ({ ...prev, [cropName]: result.modal_price_per_kg }));
@@ -90,6 +93,11 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
         });
       }
     } catch (err) {
+      setFailedLookups(prev => {
+        const next = new Set(prev);
+        next.add(cropName);
+        return next;
+      });
       if (!silent) {
         toast({ 
           title: "AI Error", 
@@ -106,6 +114,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
     if (!crops) return;
     toast({ title: "Syncing All Rates", description: "Triggering high-precision AI market lookup." });
     triggeredSearches.current.clear();
+    setFailedLookups(new Set());
     crops.forEach(crop => {
       if (crop.cropName) {
         handleAISearch(crop.cropName, crop.district, true);
@@ -122,16 +131,17 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
       if (!name) return;
       
       const rate = getMarketValue(name, crop.district);
-      const isSearching = loadingCrops[name];
+      const isSearching = !!loadingCrops[name];
       const isAlreadyFound = !!aiPrices[name];
       const alreadyTriggered = triggeredSearches.current.has(name);
+      const isFailed = failedLookups.has(name);
       
-      if (!rate && !isSearching && !isAlreadyFound && !alreadyTriggered) {
+      if (!rate && !isSearching && !isAlreadyFound && !alreadyTriggered && !isFailed) {
         triggeredSearches.current.add(name);
         handleAISearch(name, crop.district, true);
       }
     });
-  }, [crops, isCropsLoading, marketRates, getMarketValue, handleAISearch, loadingCrops, aiPrices]);
+  }, [crops, isCropsLoading, marketRates, getMarketValue, handleAISearch, loadingCrops, aiPrices, failedLookups]);
 
   const sortedAndFilteredCrops = [...(crops || [])]
     .filter(crop => {
@@ -177,7 +187,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
             <Badge variant="secondary" className="gap-2 px-3 py-1.5 h-10 rounded-xl bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400 border-green-100 dark:border-green-900/30">
               <Leaf className="h-3.5 w-3.5" /> 
               Filtering by Farmer 
-              <button onClick={() => window.history.replaceState(null, '', '/crops')} className="hover:text-green-900 dark:hover:text-green-200">
+              <button onClick={() => window.history.replaceState(null, '', '/crops')} className="hover:text-green-900 dark:hover:text-green-200 ml-1">
                 <X className="h-3 w-3" />
               </button>
             </Badge>
@@ -199,7 +209,6 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
                 <DropdownMenuRadioItem value="quantity" className="text-sm font-medium py-2.5 cursor-pointer">Quantity</DropdownMenuRadioItem>
                 <DropdownMenuRadioItem value="status" className="text-sm font-medium py-2.5 cursor-pointer">Status</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
-              <DropdownMenuSeparator className="dark:bg-border" />
               <DropdownMenuSeparator className="dark:bg-border" />
               <DropdownMenuRadioGroup value={sortConfig.direction} onValueChange={(val) => setSortConfig(prev => ({ ...prev, direction: val as 'asc' | 'desc' }))}>
                 <DropdownMenuRadioItem value="asc" className="text-sm font-medium py-2.5 cursor-pointer">Ascending</DropdownMenuRadioItem>
@@ -269,6 +278,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
               {sortedAndFilteredCrops.map((crop) => {
                 const officialRate = getMarketValue(crop.cropName, crop.district);
                 const isSearching = loadingCrops[crop.cropName];
+                const hasFailed = failedLookups.has(crop.cropName);
                 
                 return (
                   <TableRow key={crop.id} className="hover:bg-slate-50/50 dark:hover:bg-accent transition-colors border-b dark:border-border last:border-0">
@@ -287,6 +297,10 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
                         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-primary/60 animate-pulse">
                           <Loader2 className="h-3 w-3 animate-spin" />
                           Searching...
+                        </div>
+                      ) : hasFailed ? (
+                        <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                          Rate Unavailable
                         </div>
                       ) : (
                         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
