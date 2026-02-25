@@ -91,7 +91,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
       if (!silent) {
         toast({ 
           title: "AI Error", 
-          description: `Could not retrieve rate for ${cropName}.`, 
+          description: `Could not retrieve live market value.`, 
           variant: "destructive" 
         });
       }

@@ -21,7 +21,9 @@ import {
   KeyRound,
   UserCheck,
   Mail,
-  Leaf
+  Leaf,
+  MapPin,
+  X
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -42,11 +44,16 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
   const [view, setView] = useState<"farmer" | "consumer">(initialRole)
   const [searchTerm, setSearchTerm] = useState("")
   const [editingUser, setEditingUser] = useState<any | null>(null)
+  const [viewingCropsForUser, setViewingCropsForUser] = useState<any | null>(null)
   
   const firestore = useFirestore()
   const router = useRouter()
+  
   const usersQuery = useMemoFirebase(() => collection(firestore, "users"), [firestore])
   const { data: users, isLoading } = useCollection(usersQuery)
+
+  const cropsQuery = useMemoFirebase(() => collection(firestore, "crops"), [firestore])
+  const { data: allCrops } = useCollection(cropsQuery)
 
   const filteredUsers = (users || []).filter(u => {
     const roleMatch = u.role?.toLowerCase() === view
@@ -54,6 +61,8 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                        (u.email?.toLowerCase() || "").includes(searchTerm.toLowerCase())
     return roleMatch && searchMatch
   })
+
+  const farmerCrops = allCrops?.filter(c => c.farmerId === viewingCropsForUser?.id) || []
 
   async function handleDelete(userId: string) {
     if (confirm("Permanently delete this user record?")) {
@@ -241,8 +250,8 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                     variant="outline" 
                     className="h-24 flex-col gap-2 rounded-2xl border-slate-100 group"
                     onClick={() => {
+                      setViewingCropsForUser(editingUser);
                       setEditingUser(null);
-                      router.push(`/crops?farmerId=${editingUser.id}`);
                     }}
                   >
                     <Leaf className="h-6 w-6 text-green-600 group-hover:scale-110 transition-transform" />
@@ -277,6 +286,70 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
               </Button>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* New Dialog for in-page Farmer Crops list */}
+      <Dialog open={!!viewingCropsForUser} onOpenChange={(open) => !open && setViewingCropsForUser(null)}>
+        <DialogContent className="rounded-3xl sm:max-w-[800px] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-card">
+          <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border flex flex-row items-center justify-between">
+            <div>
+              <DialogTitle className="text-xl font-black tracking-tight uppercase text-slate-900 dark:text-white">Farmer Inventory Audit</DialogTitle>
+              <p className="text-xs text-slate-500 mt-1 font-medium">Viewing agricultural assets for {viewingCropsForUser?.firstName} {viewingCropsForUser?.lastName}</p>
+            </div>
+            <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setViewingCropsForUser(null)}>
+              <X className="h-4 w-4" />
+            </Button>
+          </DialogHeader>
+          <div className="max-h-[60vh] overflow-y-auto">
+            <Table>
+              <TableHeader className="bg-slate-50 dark:bg-muted sticky top-0 z-10">
+                <TableRow className="dark:border-border">
+                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Item Name</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Price</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Qty</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Location</TableHead>
+                  <TableHead className="px-8 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {farmerCrops.map((crop) => (
+                  <TableRow key={crop.id} className="hover:bg-slate-50 dark:hover:bg-accent transition-colors border-b dark:border-border last:border-0">
+                    <TableCell className="px-8 py-4 font-bold text-slate-900 dark:text-foreground">{crop.cropName}</TableCell>
+                    <TableCell className="text-sm font-bold text-slate-800 dark:text-sidebar-foreground">₹{crop.price}/{crop.unit || 'kg'}</TableCell>
+                    <TableCell className="text-sm font-mono font-bold text-slate-600 dark:text-muted-foreground">{crop.quantity}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-muted-foreground uppercase tracking-tight">
+                        <MapPin className="h-3 w-3 opacity-40" />
+                        {crop.district || 'Unassigned'}
+                      </div>
+                    </TableCell>
+                    <TableCell className="px-8">
+                      <Badge 
+                        className={`text-[10px] uppercase font-black px-2.5 py-0.5 border-none ${
+                          crop.status === "verified" ? "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]" : 
+                          crop.status === "invalid" ? "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400" : 
+                          "bg-slate-100 text-slate-500 dark:bg-sidebar-accent dark:text-sidebar-foreground"
+                        }`}
+                      >
+                        {crop.status || "pending"}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {farmerCrops.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={5} className="h-48 text-center text-slate-400 dark:text-muted-foreground italic font-medium">
+                      No listing records found for this farmer.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+          <div className="p-6 bg-slate-50/50 dark:bg-muted/50 border-t dark:border-border flex justify-end">
+            <Button className="rounded-xl px-8" onClick={() => setViewingCropsForUser(null)}>Close Audit</Button>
+          </div>
         </DialogContent>
       </Dialog>
     </main>
