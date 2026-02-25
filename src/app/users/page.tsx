@@ -20,7 +20,8 @@ import {
   ShieldAlert,
   KeyRound,
   UserCheck,
-  Mail
+  Mail,
+  Leaf
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -31,6 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useRouter } from "next/navigation"
 
 export default function UsersPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
   // Use dynamic props directly to avoid enumeration errors in Next.js 15
@@ -42,6 +44,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
   const [editingUser, setEditingUser] = useState<any | null>(null)
   
   const firestore = useFirestore()
+  const router = useRouter()
   const usersQuery = useMemoFirebase(() => collection(firestore, "users"), [firestore])
   const { data: users, isLoading } = useCollection(usersQuery)
 
@@ -233,6 +236,17 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                   >
                     <ShieldAlert className="h-6 w-6 text-red-500 group-hover:scale-110 transition-transform" />
                     <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">Suspend Access</span>
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="h-24 flex-col gap-2 rounded-2xl border-slate-100 group"
+                    onClick={() => {
+                      setEditingUser(null);
+                      router.push(`/crops?farmerId=${editingUser.id}`);
+                    }}
+                  >
+                    <Leaf className="h-6 w-6 text-green-600 group-hover:scale-110 transition-transform" />
+                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">View Listings</span>
                   </Button>
                   <Button 
                     variant="outline" 

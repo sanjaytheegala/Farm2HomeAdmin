@@ -33,7 +33,8 @@ import {
   TrendingUp,
   SlidersHorizontal,
   RefreshCw,
-  MapPin
+  MapPin,
+  X
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
@@ -41,7 +42,8 @@ import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
 export default function CropsPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
   // Use dynamic props directly to avoid enumeration errors in Next.js 15
   use(props.params);
-  use(props.searchParams);
+  const searchParams = use(props.searchParams);
+  const initialFarmerId = searchParams.farmerId;
 
   const [searchTerm, setSearchTerm] = useState("")
   const [state] = useState("telangana")
@@ -73,7 +75,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
   }, [aiPrices, marketRates, district])
 
   const handleAISearch = useCallback(async (cropName: string, silent = false) => {
-    if (!cropName || loadingCrops[cropName]) return;
+    if (!cropName || loadingCrops[cropName] || aiPrices[cropName]) return;
     setLoadingCrops(prev => ({ ...prev, [cropName]: true }));
     try {
       const result = await fetchSingleCropPrice({ cropName, state, district });
@@ -95,7 +97,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
     } finally {
       setLoadingCrops(prev => ({ ...prev, [cropName]: false }));
     }
-  }, [state, district, loadingCrops])
+  }, [state, district, aiPrices, loadingCrops])
 
   const handleSyncAll = useCallback(() => {
     if (!crops) return;
@@ -129,7 +131,11 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
   }, [crops, isCropsLoading, marketRates, getMarketValue, handleAISearch, loadingCrops, aiPrices]);
 
   const sortedAndFilteredCrops = [...(crops || [])]
-    .filter(crop => (crop.cropName?.toLowerCase() || "").includes(searchTerm.toLowerCase()))
+    .filter(crop => {
+      const searchMatch = (crop.cropName?.toLowerCase() || "").includes(searchTerm.toLowerCase());
+      const farmerMatch = initialFarmerId ? crop.farmerId === initialFarmerId : true;
+      return searchMatch && farmerMatch;
+    })
     .sort((a, b) => {
       const { field, direction } = sortConfig;
       let valA = a[field];
@@ -164,6 +170,15 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
           <p className="text-sm text-slate-500 dark:text-muted-foreground">Manage agricultural assets and compare against live market prices.</p>
         </div>
         <div className="flex items-center gap-3">
+          {initialFarmerId && (
+            <Badge variant="secondary" className="gap-2 px-3 py-1.5 h-10 rounded-xl bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400 border-green-100 dark:border-green-900/30">
+              <Leaf className="h-3.5 w-3.5" /> 
+              Filtering by Farmer 
+              <button onClick={() => window.history.replaceState(null, '', '/crops')} className="hover:text-green-900 dark:hover:text-green-200">
+                <X className="h-3 w-3" />
+              </button>
+            </Badge>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="rounded-xl border-slate-200 dark:border-border text-slate-600 dark:text-sidebar-foreground hover:bg-slate-50 dark:hover:bg-accent h-10 w-10 p-0 transition-all active:scale-95">
