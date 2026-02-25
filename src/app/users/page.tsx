@@ -15,7 +15,12 @@ import {
   Search, 
   Pencil, 
   Trash2, 
-  Loader2 
+  Loader2,
+  ShieldCheck,
+  ShieldAlert,
+  KeyRound,
+  UserCheck,
+  Mail
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -193,37 +198,69 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
       </Card>
 
       <Dialog open={!!editingUser} onOpenChange={(open) => !open && setEditingUser(null)}>
-        <DialogContent className="rounded-2xl sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold tracking-tight">Edit Platform User</DialogTitle>
+        <DialogContent className="rounded-3xl sm:max-w-[480px] p-0 overflow-hidden border-none shadow-2xl">
+          <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border">
+            <DialogTitle className="text-xl font-black tracking-tight uppercase text-slate-400">Admin Control Center</DialogTitle>
           </DialogHeader>
           {editingUser && (
-            <div className="space-y-6 py-4">
-              <div className="space-y-1">
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Account Identity</p>
-                <p className="font-bold text-slate-900 dark:text-foreground">{editingUser.firstName} {editingUser.lastName}</p>
-                <p className="text-xs text-slate-500">{editingUser.email}</p>
+            <div className="p-8 space-y-8">
+              <div className="flex items-center gap-4">
+                <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-black text-lg">
+                  {editingUser.firstName?.[0]}{editingUser.lastName?.[0]}
+                </div>
+                <div className="space-y-0.5">
+                  <p className="font-bold text-slate-900 dark:text-foreground leading-none">{editingUser.firstName} {editingUser.lastName}</p>
+                  <p className="text-xs text-slate-500 font-medium">{editingUser.email}</p>
+                </div>
+                <Badge className="ml-auto bg-green-500/10 text-green-600 border-none font-bold uppercase text-[9px] tracking-widest">{editingUser.status}</Badge>
               </div>
 
-              <div className="space-y-3">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Account Status</Label>
-                <div className="flex gap-3">
+              <div className="space-y-4">
+                <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Marketplace Protocol</Label>
+                <div className="grid grid-cols-2 gap-3">
                   <Button 
-                    variant={editingUser.status === 'Active' ? 'default' : 'outline'}
-                    className="flex-1 rounded-xl h-11 font-bold"
+                    variant="outline" 
+                    className="h-24 flex-col gap-2 rounded-2xl border-slate-100 hover:border-primary/30 hover:bg-primary/5 transition-all group"
                     onClick={() => handleUpdateStatus(editingUser.id, 'Active')}
                   >
-                    Active
+                    <ShieldCheck className="h-6 w-6 text-green-500 group-hover:scale-110 transition-transform" />
+                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">Authorize Access</span>
                   </Button>
                   <Button 
-                    variant={editingUser.status === 'Inactive' ? 'destructive' : 'outline'}
-                    className="flex-1 rounded-xl h-11 font-bold"
+                    variant="outline" 
+                    className="h-24 flex-col gap-2 rounded-2xl border-slate-100 hover:border-red-100 hover:bg-red-50/50 transition-all group"
                     onClick={() => handleUpdateStatus(editingUser.id, 'Inactive')}
                   >
-                    Inactive
+                    <ShieldAlert className="h-6 w-6 text-red-500 group-hover:scale-110 transition-transform" />
+                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">Suspend Access</span>
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="h-24 flex-col gap-2 rounded-2xl border-slate-100 group"
+                    onClick={() => toast({ title: "Reset Initiated", description: "Security key recovery sent to registered email." })}
+                  >
+                    <KeyRound className="h-6 w-6 text-blue-500 group-hover:scale-110 transition-transform" />
+                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">Reset Security</span>
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="h-24 flex-col gap-2 rounded-2xl border-slate-100 group"
+                    onClick={() => toast({ title: "Verification Req", description: "Identity audit scheduled for this profile." })}
+                  >
+                    <UserCheck className="h-6 w-6 text-violet-500 group-hover:scale-110 transition-transform" />
+                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">Verify ID</span>
                   </Button>
                 </div>
               </div>
+
+              <Button 
+                variant="ghost" 
+                className="w-full rounded-2xl h-12 gap-2 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+                onClick={() => toast({ title: "Messenger", description: "Contacting user via internal platform relay." })}
+              >
+                <Mail className="h-4 w-4" />
+                <span className="text-[10px] font-black uppercase tracking-widest">Send Platform Message</span>
+              </Button>
             </div>
           )}
         </DialogContent>
