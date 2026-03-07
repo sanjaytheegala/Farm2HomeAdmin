@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, use } from "react"
@@ -12,7 +13,6 @@ import { Label } from "@/components/ui/label"
 import { 
   Plus, 
   Search, 
-  Pencil, 
   Trash2, 
   Loader2,
   ShieldCheck,
@@ -32,9 +32,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { useRouter } from "next/navigation"
 
 export default function UsersPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
+  use(props.params);
   const searchParams = use(props.searchParams);
   const initialRole = searchParams.role === "consumer" ? "consumer" : "farmer";
 
@@ -44,7 +44,6 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
   const [viewingCropsForUser, setViewingCropsForUser] = useState<any | null>(null)
   
   const firestore = useFirestore()
-  const router = useRouter()
   
   const usersQuery = useMemoFirebase(() => collection(firestore, "users"), [firestore])
   const { data: users, isLoading } = useCollection(usersQuery)
@@ -107,17 +106,15 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
 
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-4 bg-slate-50 dark:bg-muted/50 p-2 rounded-2xl border dark:border-border shadow-inner">
-            <div className="flex items-center gap-2">
-              <Label 
-                htmlFor="view-toggle" 
-                className={cn(
-                  "text-[10px] uppercase tracking-widest cursor-pointer transition-colors",
-                  view === "farmer" ? "text-slate-900 dark:text-white font-black" : "text-slate-400 dark:text-muted-foreground/30 font-medium"
-                )}
-              >
-                Farmers
-              </Label>
-            </div>
+            <Label 
+              htmlFor="view-toggle" 
+              className={cn(
+                "text-[10px] uppercase tracking-widest cursor-pointer transition-colors",
+                view === "farmer" ? "text-slate-900 dark:text-white font-black" : "text-slate-400 dark:text-muted-foreground/30 font-medium"
+              )}
+            >
+              Farmers
+            </Label>
             
             <Switch 
               id="view-toggle" 
@@ -126,17 +123,15 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
               className="bg-slate-200/50 dark:bg-slate-800/50 data-[state=checked]:bg-slate-200/50 data-[state=unchecked]:bg-slate-200/50 dark:data-[state=checked]:bg-slate-800/50 dark:data-[state=unchecked]:bg-slate-800/50 [&_span]:bg-slate-900 dark:[&_span]:bg-white border-none shadow-sm"
             />
 
-            <div className="flex items-center gap-2">
-              <Label 
-                htmlFor="view-toggle" 
-                className={cn(
-                  "text-[10px] uppercase tracking-widest cursor-pointer transition-colors",
-                  view === "consumer" ? "text-slate-900 dark:text-white font-black" : "text-slate-400 dark:text-muted-foreground/30 font-medium"
-                )}
-              >
-                Consumers
-              </Label>
-            </div>
+            <Label 
+              htmlFor="view-toggle" 
+              className={cn(
+                "text-[10px] uppercase tracking-widest cursor-pointer transition-colors",
+                view === "consumer" ? "text-slate-900 dark:text-white font-black" : "text-slate-400 dark:text-muted-foreground/30 font-medium"
+              )}
+            >
+              Consumers
+            </Label>
           </div>
           <Button className="rounded-full gap-2 px-6 shadow-sm dark:bg-primary dark:text-white">
             <Plus className="h-4 w-4" /> Add User
@@ -156,9 +151,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
 
       <Card className="border-none shadow-sm overflow-hidden bg-white dark:bg-card">
         <CardHeader className="bg-slate-50/50 dark:bg-muted border-b dark:border-border">
-          <div className="flex items-center gap-2">
-            <CardTitle className="text-lg font-bold capitalize text-slate-900 dark:text-foreground">{view} Directory</CardTitle>
-          </div>
+          <CardTitle className="text-lg font-bold capitalize text-slate-900 dark:text-foreground">{view} Directory</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {isLoading ? (
@@ -194,7 +187,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                           className="h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-sidebar-accent"
                           onClick={() => setEditingUser(user)}
                         >
-                          <Pencil className="h-4 w-4" />
+                          <Leaf className="h-4 w-4" />
                         </Button>
                         <Button 
                           variant="ghost" 
