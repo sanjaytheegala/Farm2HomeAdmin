@@ -16,13 +16,9 @@ import {
   TableRow 
 } from "@/components/ui/table"
 import { 
-  BarChart3, 
   Plus, 
   Loader2, 
   TrendingUp, 
-  ShoppingCart,
-  MapPin,
-  Package
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -44,6 +40,7 @@ export default function DemandsPage() {
     try {
       await addDoc(collection(firestore, "market_demands"), {
         ...newDemand,
+        quantity_needed: newDemand.quantity,
         status: "Active",
         createdAt: serverTimestamp()
       })
@@ -58,12 +55,16 @@ export default function DemandsPage() {
 
   // Simple supply-demand gap analysis
   const analyzeGap = (cropName: string) => {
-    const supply = crops?.filter(c => c.cropName?.toLowerCase() === cropName.toLowerCase())
+    if (!cropName) return { supply: 0, demand: 0, gap: 0 };
+    
+    const supply = crops?.filter(c => c.cropName?.toLowerCase().trim() === cropName.toLowerCase().trim())
       .reduce((acc, c) => acc + (c.quantity || 0), 0) || 0
-    const demand = demands?.filter(d => d.crop_name?.toLowerCase() === cropName.toLowerCase())
+    const demand = demands?.filter(d => d.crop_name?.toLowerCase().trim() === cropName.toLowerCase().trim())
       .reduce((acc, d) => acc + (d.quantity_needed || d.quantity || 0), 0) || 0
     return { supply, demand, gap: demand - supply }
   }
+
+  const uniqueCropNames = Array.from(new Set(demands?.map(d => d.crop_name).filter(Boolean))) as string[];
 
   return (
     <main className="p-6 lg:p-10 space-y-10 animate-in fade-in duration-500">
@@ -82,7 +83,7 @@ export default function DemandsPage() {
             <Input type="number" placeholder="Quantity Needed (KG)" value={newDemand.quantity} onChange={e => setNewDemand({...newDemand, quantity: Number(e.target.value)})} />
             <Input placeholder="District" value={newDemand.district} onChange={e => setNewDemand({...newDemand, district: e.target.value})} />
             <Input type="number" placeholder="Target Price (per KG)" value={newDemand.target_price} onChange={e => setNewDemand({...newDemand, target_price: Number(e.target.value)})} />
-            <Button onClick={handleAddDemand} disabled={isAdding} className="w-full h-12 rounded-xl bg-primary text-white font-bold">
+            <Button onClick={handleAddDemand} disabled={isAdding} className="w-full h-12 rounded-xl bg-slate-900 text-white font-bold">
               {isAdding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Update Demand Log
             </Button>
@@ -112,7 +113,7 @@ export default function DemandsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {Array.from(new Set(demands?.map(d => d.crop_name))).map((cropName: any) => {
+                  {uniqueCropNames.map((cropName) => {
                     const { supply, demand, gap } = analyzeGap(cropName)
                     return (
                       <TableRow key={cropName} className="hover:bg-slate-50 dark:hover:bg-accent border-b dark:border-border">
@@ -127,6 +128,11 @@ export default function DemandsPage() {
                       </TableRow>
                     )
                   })}
+                  {uniqueCropNames.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={4} className="h-48 text-center text-slate-400 italic">No demand records currently logged.</TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             )}
