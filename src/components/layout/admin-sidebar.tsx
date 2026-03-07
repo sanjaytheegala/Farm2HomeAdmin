@@ -11,6 +11,8 @@ import {
   Leaf,
   ShoppingCart,
   BarChart3,
+  MessageSquareWarning,
+  PackageSearch
 } from "lucide-react"
 
 import {
@@ -30,9 +32,11 @@ import { useUser } from "@/firebase/index"
 const navItems = [
   { title: "Dashboard", icon: LayoutDashboard, url: "/" },
   { title: "User Management", icon: Users, url: "/users" },
-  { title: "Market Prices", icon: TrendingUp, url: "/market-prices" },
+  { title: "Market Rates", icon: TrendingUp, url: "/market-prices" },
+  { title: "Market Demands", icon: PackageSearch, url: "/demands" },
   { title: "Available Crops", icon: Leaf, url: "/crops" },
   { title: "Orders", icon: ShoppingCart, url: "/orders" },
+  { title: "Complaints & AI", icon: MessageSquareWarning, url: "/complaints" },
   { title: "Analytics", icon: BarChart3, url: "/analytics" },
 ]
 
@@ -92,7 +96,6 @@ export function AdminSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="p-4 border-t border-slate-50 dark:border-border">
-        {/* Sign out is in header */}
       </SidebarFooter>
     </Sidebar>
   )

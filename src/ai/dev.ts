@@ -5,3 +5,4 @@ import './flows/verify-crop-image-flow';
 import './flows/business-analytics-flow';
 import './flows/translate-notification-flow';
 import './flows/single-crop-price-lookup-flow';
+import './flows/summarize-complaints-flow';

@@ -61,6 +61,31 @@
       },
       "required": ["crop_name", "state", "min_price_per_kg", "max_price_per_kg", "modal_price_per_kg", "date"]
     },
+    "MarketDemand": {
+      "title": "MarketDemand",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "crop_name": { "type": "string" },
+        "quantity_needed": { "type": "number" },
+        "district": { "type": "string" },
+        "target_price": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "Fulfilled"] }
+      }
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "description": { "type": "string" },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "status": { "type": "string", "enum": ["Pending", "Resolved"] },
+        "ai_summary": { "type": "string" }
+      }
+    },
     "Order": {
       "title": "Order",
       "type": "object",
@@ -102,6 +127,22 @@
           "entityName": "MarketRate",
           "schema": { "$ref": "#/backend/entities/MarketRate" },
           "description": "Daily approved market rates."
+        }
+      },
+      {
+        "path": "/market_demands/{demandId}",
+        "definition": {
+          "entityName": "MarketDemand",
+          "schema": { "$ref": "#/backend/entities/MarketDemand" },
+          "description": "Consumer market demands."
+        }
+      },
+      {
+        "path": "/complaints/{complaintId}",
+        "definition": {
+          "entityName": "Complaint",
+          "schema": { "$ref": "#/backend/entities/Complaint" },
+          "description": "User complaints and feedback."
         }
       },
       {
