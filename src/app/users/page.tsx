@@ -2,7 +2,7 @@
 "use client"
 
 import { useState, use } from "react"
-import { collection, doc, deleteDoc, updateDoc } from "firebase/firestore"
+import { collection, doc } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/index"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -61,25 +61,19 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
 
   const farmerCrops = allCrops?.filter(c => c.farmerId === viewingCropsForUser?.id) || []
 
-  async function handleDelete(userId: string) {
+  function handleDelete(userId: string) {
     if (confirm("Permanently delete this user record?")) {
-      try {
-        await deleteDoc(doc(firestore, "users", userId))
-        toast({ title: "User Removed", description: "Record has been deleted from Firestore." })
-      } catch (e) {
-        toast({ title: "Error", description: "Failed to delete user.", variant: "destructive" })
-      }
+      const userRef = doc(firestore, "users", userId)
+      deleteDocumentNonBlocking(userRef)
+      toast({ title: "User Removed", description: "Record has been deleted from Firestore." })
     }
   }
 
-  async function handleUpdateStatus(userId: string, newStatus: string) {
-    try {
-      await updateDoc(doc(firestore, "users", userId), { status: newStatus });
-      toast({ title: "Status Updated", description: `Account is now ${newStatus}.` });
-      setEditingUser(null);
-    } catch (e) {
-      toast({ title: "Error", description: "Failed to update status.", variant: "destructive" });
-    }
+  function handleUpdateStatus(userId: string, newStatus: string) {
+    const userRef = doc(firestore, "users", userId)
+    updateDocumentNonBlocking(userRef, { status: newStatus })
+    toast({ title: "Status Updated", description: `Account is now ${newStatus}.` })
+    setEditingUser(null)
   }
 
   const handleUpdateCropStatus = (cropId: string, status: string) => {
@@ -172,7 +166,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                   <TableRow key={user.id} className="hover:bg-slate-50 dark:hover:bg-accent transition-colors border-b dark:border-border last:border-0">
                     <TableCell className="px-6">
                       <div className="font-bold text-slate-900 dark:text-foreground">{user.firstName} {user.lastName}</div>
-                      <div className="text-[10px] text-slate-400 dark:text-muted-foreground font-bold uppercase tracking-widest">{user.email}</div>
+                      <div className="text-[10px] text-slate-400 dark:text-muted-foreground font-medium">{user.email}</div>
                     </TableCell>
                     <TableCell>
                       <Badge className={user.status === 'Active' ? 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]' : 'bg-slate-100 text-slate-500 dark:bg-muted dark:text-muted-foreground'} variant="outline">
@@ -227,7 +221,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                   <p className="font-bold text-slate-900 dark:text-foreground leading-none">{editingUser.firstName} {editingUser.lastName}</p>
                   <p className="text-xs text-slate-500 font-medium">{editingUser.email}</p>
                 </div>
-                <Badge className="ml-auto bg-green-500/10 text-green-600 border-none font-bold uppercase text-[9px] tracking-widest">{editingUser.status}</Badge>
+                <Badge className="ml-auto bg-green-500/10 text-green-600 border-none font-bold uppercase text-[9px] tracking-widest">{editingUser.status || 'Active'}</Badge>
               </div>
 
               <div className="flex flex-col gap-3">

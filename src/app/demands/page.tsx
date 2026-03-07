@@ -54,17 +54,19 @@ export default function DemandsPage() {
   }
 
   // Simple supply-demand gap analysis
-  const analyzeGap = (cropName: string) => {
+  const analyzeGap = (cropName: string | undefined) => {
     if (!cropName) return { supply: 0, demand: 0, gap: 0 };
     
-    const supply = crops?.filter(c => c.cropName?.toLowerCase().trim() === cropName.toLowerCase().trim())
+    const normalizedName = cropName.toLowerCase().trim();
+    
+    const supply = crops?.filter(c => c.cropName?.toLowerCase().trim() === normalizedName)
       .reduce((acc, c) => acc + (c.quantity || 0), 0) || 0
-    const demand = demands?.filter(d => d.crop_name?.toLowerCase().trim() === cropName.toLowerCase().trim())
+    const demand = demands?.filter(d => d.crop_name?.toLowerCase().trim() === normalizedName)
       .reduce((acc, d) => acc + (d.quantity_needed || d.quantity || 0), 0) || 0
     return { supply, demand, gap: demand - supply }
   }
 
-  const uniqueCropNames = Array.from(new Set(demands?.map(d => d.crop_name).filter(Boolean))) as string[];
+  const uniqueCropNames = Array.from(new Set((demands || []).map(d => d.crop_name).filter(Boolean))) as string[];
 
   return (
     <main className="p-6 lg:p-10 space-y-10 animate-in fade-in duration-500">
