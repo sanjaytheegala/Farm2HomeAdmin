@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview AI Flow for fetching a high-precision market price for a specific crop using real-time web intelligence.
@@ -33,10 +34,10 @@ const prompt = ai.definePrompt({
   STRICT REQUIREMENTS:
   1. WEB SEARCH: Proactively search official agricultural portals (Agmarknet, e-NAM), regional marketing boards, and today's regional newspapers (Eenadu, Sakshi, The Hindu Business Line, Dinamalar) for the current district context.
   2. UNIT CONVERSION: Official sources usually list prices per Quintal (100kg). You MUST divide the value by 100 to return the "Price per 1KG" in INR.
-  3. DATE VERIFICATION: Ensure the data is valid for TODAY: ${new Date().toLocaleDateString()}. If today's specific market data is unavailable, use the most recent trading data (within the last 48 hours).
-  4. ACCURACY: If you find multiple rates, prioritize the "Modal" or "Average" price for the specific district's main market yard.
+  3. DATE VERIFICATION: Ensure the data is valid for TODAY: ${new Date().toLocaleDateString()}. DO NOT return "Rate Unavailable" unless you have exhausted all search attempts. Use the most recent data (within 48 hours) if today's market is closed.
+  4. ACCURACY: Focus on the specific district's main market yard (e.g., Nizamabad Gunj or Guntur Mirchi Yard).
   
-  Return the modal price per kg and the specific official source used.`,
+  Return the modal price per kg and the specific official source used. If you find multiple rates, provide the average.`,
 });
 
 export const fetchSingleCropPrice = ai.defineFlow(
