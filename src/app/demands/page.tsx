@@ -59,9 +59,9 @@ export default function DemandsPage() {
     
     const normalizedName = cropName.toLowerCase().trim();
     
-    const supply = crops?.filter(c => c.cropName?.toLowerCase().trim() === normalizedName)
+    const supply = crops?.filter(c => (c.cropName || "").toLowerCase().trim() === normalizedName)
       .reduce((acc, c) => acc + (c.quantity || 0), 0) || 0
-    const demand = demands?.filter(d => d.crop_name?.toLowerCase().trim() === normalizedName)
+    const demand = demands?.filter(d => (d.crop_name || "").toLowerCase().trim() === normalizedName)
       .reduce((acc, d) => acc + (d.quantity_needed || d.quantity || 0), 0) || 0
     return { supply, demand, gap: demand - supply }
   }

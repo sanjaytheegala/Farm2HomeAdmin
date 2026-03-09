@@ -146,7 +146,6 @@ export default function ComplaintsPage() {
                   <TableRow key={complaint.id} className="hover:bg-slate-50 dark:hover:bg-accent transition-colors border-b dark:border-border last:border-0">
                     <TableCell className="px-6">
                       <div className="font-bold text-slate-900 dark:text-foreground">{complaint.subject}</div>
-                      <div className="text-[10px] text-slate-400 dark:text-muted-foreground font-bold uppercase tracking-widest">UID: {complaint.userId?.slice(0, 8)}</div>
                     </TableCell>
                     <TableCell className="max-w-md">
                       <p className="text-sm text-slate-600 dark:text-muted-foreground line-clamp-1">{complaint.description}</p>
