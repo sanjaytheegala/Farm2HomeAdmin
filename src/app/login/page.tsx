@@ -53,27 +53,27 @@ export default function LoginPage() {
 
   if (isUserLoading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-[#f8fafc]">
+      <div className="flex h-screen w-full items-center justify-center bg-slate-50 dark:bg-background">
         <Loader2 className="h-10 w-10 animate-spin text-[#4fa0ff]" />
       </div>
     )
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] p-4">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-background p-4">
       <div className="w-full max-w-[400px] space-y-8">
         <div className="text-center space-y-2">
           <div className="mx-auto w-16 h-16 bg-gradient-to-br from-[#4fa0ff] to-[#7553f1] rounded-2xl flex items-center justify-center shadow-lg shadow-[#4fa0ff]/20 mb-4 rotate-3">
             <ShieldCheck className="text-white h-8 w-8" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-800">Admin Console</h1>
-          <p className="text-slate-500 text-sm">Authorized personnel only</p>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-800 dark:text-foreground">Admin Console</h1>
+          <p className="text-slate-500 dark:text-muted-foreground text-sm">Authorized personnel only</p>
         </div>
 
-        <Card className="border-none shadow-2xl rounded-3xl overflow-hidden bg-white">
+        <Card className="border-none shadow-2xl rounded-3xl overflow-hidden bg-white dark:bg-card">
           <CardContent className="p-8">
             {error && (
-              <Alert variant="destructive" className="mb-6 rounded-xl border-none bg-red-50 text-red-600">
+              <Alert variant="destructive" className="mb-6 rounded-xl border-none bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400">
                 <AlertCircle className="h-4 w-4" />
                 <AlertDescription className="text-xs font-semibold">{error}</AlertDescription>
               </Alert>
@@ -81,7 +81,7 @@ export default function LoginPage() {
             
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Admin Email</Label>
+                <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-muted-foreground/60 ml-1">Admin Email</Label>
                 <Input 
                   id="email" 
                   type="email" 
@@ -89,12 +89,12 @@ export default function LoginPage() {
                   required 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-12 bg-slate-50 border-slate-100 rounded-xl focus:ring-[#4fa0ff]/20"
+                  className="h-12 bg-slate-50 dark:bg-muted border-slate-100 dark:border-border rounded-xl focus:ring-[#4fa0ff]/20 text-slate-900 dark:text-foreground"
                 />
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 ml-1">Security Key</Label>
+                <Label htmlFor="password" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-muted-foreground/60 ml-1">Security Key</Label>
                 <Input 
                   id="password" 
                   type="password" 
@@ -102,13 +102,13 @@ export default function LoginPage() {
                   required 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-12 bg-slate-50 border-slate-100 rounded-xl focus:ring-[#4fa0ff]/20"
+                  className="h-12 bg-slate-50 dark:bg-muted border-slate-100 dark:border-border rounded-xl focus:ring-[#4fa0ff]/20 text-slate-900 dark:text-foreground"
                 />
               </div>
 
               <Button 
                 type="submit" 
-                className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold shadow-xl transition-all active:scale-[0.98] mt-4" 
+                className="w-full h-12 bg-slate-900 dark:bg-primary dark:text-white hover:bg-slate-800 text-white rounded-xl font-bold shadow-xl transition-all active:scale-[0.98] mt-4" 
                 disabled={isSubmitting}
               >
                 {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Authenticate Access"}
@@ -117,7 +117,7 @@ export default function LoginPage() {
           </CardContent>
         </Card>
         
-        <p className="text-center text-[10px] text-slate-400 font-medium uppercase tracking-widest">
+        <p className="text-center text-[10px] text-slate-400 dark:text-muted-foreground/40 font-medium uppercase tracking-widest">
           Farm2Home Protocol v4.0.2
         </p>
       </div>
