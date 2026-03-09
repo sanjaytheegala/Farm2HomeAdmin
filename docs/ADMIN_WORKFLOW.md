@@ -1,55 +1,53 @@
-# Farm2Home Admin Console: Detailed Workflow & AI Logic
+# Farm2Home Admin Console: Master Operational Reference
 
-This document serves as the master reference for the administrative capabilities, AI flows, and data logic within the Farm2Home platform.
+This document serves as the final master reference for the administrative capabilities, AI flows, and UI logic within the Farm2Home platform.
 
-## 1. Market Intelligence Console (Pricing)
-- **Goal**: Provide high-precision, standardized market rates (Price per KG in INR) to all users.
+## 1. High-Precision Market Intelligence (Pricing)
+- **Goal**: Provide standardized, location-specific market rates (INR per KG) using real-time web intelligence.
 - **Workflow**:
-    1. **Selection**: Admin selects a State and a District (e.g., Telangana -> Nizamabad).
-    2. **AI Trigger**: Clicking "Search" starts a Genkit Flow.
-    3. **Source Aggregation**: Gemini searches 15+ authoritative sources (Agmarknet, e-NAM, MCX, local regional newspapers like Eenadu/Sakshi).
-    4. **Logic - District Isolation**: The AI is strictly instructed to only return data relevant to the selected district and its local markets.
-    5. **Logic - Unit Conversion & Terminology**: Gemini converts all prices (Source / 100) if they are in Quintals to ensure a standard **Price per KG in INR**.
-    6. **Review & Publish**: Admin reviews the rates and clicks "Publish Selected". This updates the `market_rates` collection for that district.
+    1. **Selection**: Admin selects a State and District.
+    2. **AI Trigger**: Clicking "Search" or "Sync All Rates" triggers a Genkit Flow.
+    3. **Source Aggregation**: Gemini searches 15+ authoritative sources (Agmarknet, e-NAM, regional newspapers like Eenadu/Sakshi).
+    4. **Unit Conversion**: Gemini automatically converts all prices from Quintals to KG (Source / 100).
+    5. **Publish**: Admin approves the AI data, syncing it to the public `market_rates` collection.
 
-## 2. Inventory Management & Live AI Lookup
-- **Goal**: Oversee farmer listings and ensure price transparency.
+## 2. User Management & Inventory Audit
+- **Goal**: Oversee participants and verify individual farmer listings.
 - **Workflow**:
-    1. **Comparison**: The system displays the Farmer's asking price alongside the verified Market Price.
-    2. **Live AI Lookup**: If a market rate is missing, the Admin can click **"Ask AI"**. This triggers a targeted Gemini search specifically for that crop name in the current district context to find today's price per KG using real-time web intelligence.
+    1. **Directory**: Admin manages farmers and consumers via the User Directory.
+    2. **Audit Dialog**: Clicking the "Audit" (Leaf) icon opens a specialized view of a farmer's total inventory.
+    3. **High-Precision Toggle**: A single button allows the Admin to switch a crop listing between `Verified` (Check) and `Invalid` (Cross).
+    4. **Navigation**: An orange "Back" arrow ensures seamless return to the main directory.
 
-## 3. AI Vision Audit (Quality Control)
-- **Goal**: Filter out non-agricultural images to maintain a professional marketplace.
+## 3. AI Vision Quality Protocol
+- **Goal**: Automated filtering of non-agricultural images.
 - **Workflow**:
-    1. **Automatic Queueing**: New listings default to "pending" status.
-    2. **AI Vision Protocol**: Gemini Vision analyzes images.
-        - `verified`: Clear agricultural produce.
-        - `invalid`: Irrelevant content (people, blank screens, vehicles, etc.).
-    3. **Audit Queue**: Admin reviews the **Vision Audit** page. Flagged items include a `verificationReason` provided by the AI.
-    4. **Manual Override**: Admins can "Force Approve" or "Reject & Remove" based on the visual evidence.
+    1. **Automatic Scan**: Gemini Vision analyzes all new uploads.
+    2. **Flagging Logic**: Irrelevant images (people, vehicles, blank screens) are automatically marked as `invalid`.
+    3. **Admin Queue**: Admin reviews flagged items in the **Vision Audit** page and decides on "Force Approve" or permanent "Removal".
 
-## 4. Support Operations & Priority Summary
-- **Goal**: Efficiently handle user complaints and feedback.
+## 4. Priority Support & AI Summarization
+- **Goal**: Identify and resolve critical user issues using language intelligence.
 - **Workflow**:
-    1. **Data Pull**: Retrieves all raw complaints from Firestore.
-    2. **AI Analysis**: Gemini identifies recurring themes across all messages.
-    3. **Priority Engine**: Gemini assigns a priority (Critical, High, Medium, Low) based on impact and urgency.
-    4. **Action Recommendation**: For each priority issue, the AI suggests a specific resolution path for the Admin.
+    1. **Data Pull**: Retrieves raw complaints from Firestore.
+    2. **AI Summarization**: Gemini identifies "Recurring Themes" across all tickets.
+    3. **Priority Engine**: Gemini assigns a status (Critical, High, Medium, Low) and suggests an **Action Recommendation** for the Admin.
 
 ## 5. Market Demand & Supply Gap Intelligence
-- **Goal**: Identify marketplace shortages and surpluses.
+- **Goal**: Coordinate marketplace logistics by identifying shortages.
 - **Workflow**:
-    1. **Gap Analysis**: The system compares `market_demands` (consumer needs) against `crops` (farmer supply).
-    2. **Shortage Detection**: Highlights commodities where demand exceeds supply in a specific district.
-    3. **Intelligence Matrix**: Provides a "Supply-Demand Matrix" for the Admin to coordinate better logistics or farmer outreach.
+    1. **Gap Analysis**: The matrix compares `market_demands` (logged buyer needs) against `crops` (active farmer inventory).
+    2. **Shortage Detection**: Highlights commodities where demand exceeds supply in a specific district (e.g., "Rice Shortage: 500KG").
+    3. **Intelligence Gap**: Admin uses this report to guide outreach to farmers in surplus areas.
 
 ## 6. Strategic Business Analytics
-- **Goal**: Convert raw database records into actionable business strategies.
+- **Goal**: Predictive modeling for platform growth.
 - **Workflow**:
-    1. **AI Analysis**: Gemini identifies the **Top Performing Crop** based on sales volume.
-    2. **Trend Prediction**: Gemini provides a **7-day trend prediction** using historical seasonality and current market sentiment.
-    3. **Recommendation**: Admin receives actionable advice for logistics and pricing optimization.
+    1. **Trend Prediction**: Gemini provides a **7-day trend prediction** based on sales volume and historical seasonality.
+    2. **Top Performer**: Automatically identifies the highest-performing commodity.
+    3. **Recommendations**: Admin receives actionable advice for pricing adjustments and logistics optimization.
 
-## 7. Security & Auth Guard
-- **Restricted Access**: Only the email `eagletheegala@gmail.com` is granted entry.
-- **Rules**: Firestore Security Rules ensure that only this authenticated Admin can modify `market_rates`, `roles_admin`, and crop verification statuses.
+## 7. Security & Access Protocol
+- **Hardened Access**: Restricted to authenticated email `eagletheegala@gmail.com`.
+- **Theme-Aware UI**: A smooth reveal animation switches between Light and Dark modes while ensuring high-precision contrast for all input data.
+- **Firestore Rules**: Strict write access for administrative collections ensures data integrity.
