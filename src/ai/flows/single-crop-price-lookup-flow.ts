@@ -1,7 +1,6 @@
-
 'use server';
 /**
- * @fileOverview AI Flow for fetching a high-precision market price for a specific crop using real-time web intelligence.
+ * @fileOverview High-precision AI Flow for fetching today's accurate market prices for a specific crop.
  */
 
 import { ai } from '@/ai/genkit';
@@ -14,10 +13,16 @@ const SingleCropLookupInputSchema = z.object({
 });
 
 const SingleCropLookupOutputSchema = z.object({
-  crop_name: z.string(),
-  modal_price_per_kg: z.number().describe('The modal/average price per 1kg converted from quintal'),
-  source: z.string().describe('The official source or newspaper where the price was found'),
-  date: z.string().describe('The date the price is valid for (ISO format)'),
+  crop: z.string(),
+  district: z.string(), 
+  state: z.string(),
+  minPricePerKg: z.number(),
+  maxPricePerKg: z.number(),
+  modalPricePerKg: z.number(),
+  source: z.string(),
+  dataDate: z.string(),
+  confidence: z.enum(['High', 'Medium', 'Low']),
+  note: z.string(),
 });
 
 export type SingleCropLookupInput = z.infer<typeof SingleCropLookupInputSchema>;
@@ -27,17 +32,27 @@ const prompt = ai.definePrompt({
   name: 'singleCropLookupPrompt',
   input: { schema: SingleCropLookupInputSchema },
   output: { schema: SingleCropLookupOutputSchema },
-  prompt: `You are a high-precision agricultural market analyst with specialized access to real-time search data.
-  
-  TASK: Perform a targeted search to find today's exact market price for "{{{cropName}}}" in the district of {{{district}}}, {{{state}}}.
-  
-  STRICT SEARCH PROTOCOL:
-  1. SEARCH OFFICIAL PORTALS: You must scan official agricultural market websites such as Agmarknet (agmarknet.gov.in), e-NAM (enam.gov.in), and state-specific marketing boards (e.g., TNAU Agritech for Tamil Nadu, Rythu Bajar for Telangana/AP).
-  2. REGIONAL NEWSPAPERS: If official portal data is delayed, cross-reference today's regional newspapers (Eenadu, Sakshi, Dinamalar, Mathrubhumi) for "Rythu Bajar" or local "Gunj" market columns.
-  3. UNIT CONVERSION: Most official sources list prices per Quintal (100kg). You MUST divide the value by 100 to return the "Price per 1KG" in INR.
-  4. DATE VERIFICATION: Ensure the data is valid for TODAY: ${new Date().toLocaleDateString()}. DO NOT return "Rate Unavailable" placeholders. Use the most recent confirmed data (within 48 hours) if today's market is closed.
-  
-  Return the modal price per kg and the specific official source used.`,
+  prompt: `Your job is to find TODAY's accurate crop prices from official Indian government market sources.
+
+When given a crop name, state, and district:
+1. Search Agmarknet (agmarknet.gov.in) for today's modal price
+2. Search e-NAM (enam.gov.in) for live auction prices  
+3. Check state APMC websites for local mandi rates
+4. For Telangana/AP: also check Rythu Bazaar daily rates
+
+STRICT REQUIREMENTS:
+- Target Crop: {{{cropName}}}
+- District: {{{district}}}
+- State: {{{state}}}
+- Current Date: ${new Date().toLocaleDateString('en-IN')}
+
+ALWAYS:
+- Convert Quintal prices to Per KG (divide by 100).
+- Return Min Price, Max Price, and Modal Price separately.
+- Mention which source the price came from (Agmarknet, e-NAM, Rythu Bazaar, etc.).
+- Mention the date of the price data.
+- If today's specific data is not available, provide the latest available data (no older than 48 hours) and state "Latest available: [date]" in the note.
+- DO NOT return "Rate Unavailable" or placeholders. Use real trading data.`,
 });
 
 export const fetchSingleCropPrice = ai.defineFlow(

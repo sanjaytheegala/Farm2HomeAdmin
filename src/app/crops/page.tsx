@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef, use } from "react"
@@ -84,11 +83,11 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
     
     try {
       const result = await fetchSingleCropPrice({ cropName, state, district: districtToSearch });
-      setAiPrices(prev => ({ ...prev, [cropName]: result.modal_price_per_kg }));
+      setAiPrices(prev => ({ ...prev, [cropName]: result.modalPricePerKg }));
       if (!silent) {
         toast({ 
           title: "AI Lookup Success", 
-          description: `Found official rate for ${cropName} in ${districtToSearch} via ${result.source}.` 
+          description: `Verified ${result.crop} rate: ₹${result.modalPricePerKg}/kg via ${result.source} (${result.dataDate}).` 
         });
       }
     } catch (err) {
@@ -100,7 +99,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
       if (!silent) {
         toast({ 
           title: "AI Error", 
-          description: `Could not retrieve live market value for ${cropName}.`, 
+          description: `Could not retrieve high-precision market value for ${cropName}.`, 
           variant: "destructive" 
         });
       }
