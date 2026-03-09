@@ -33,7 +33,7 @@
         "district": { "type": "string", "description": "The district where the crop is located." },
         "imageUrl": { "type": "string", "format": "uri" },
         "category": { "type": "string" },
-        "status": { "type": "string", "enum": ["pending", "verified", "invalid"] },
+        "status": { "type": "string", "enum": ["pending", "available", "invalid"] },
         "farmerId": { "type": "string" },
         "verificationReason": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" },

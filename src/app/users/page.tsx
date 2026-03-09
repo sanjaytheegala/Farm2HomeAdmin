@@ -301,7 +301,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                     <TableCell>
                       <Badge 
                         className={`text-[10px] uppercase font-black px-2.5 py-0.5 border-none ${
-                          crop.status === "verified" ? "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]" : 
+                          crop.status === "available" ? "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]" : 
                           crop.status === "invalid" ? "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400" : 
                           "bg-slate-100 text-slate-500 dark:bg-sidebar-accent dark:text-sidebar-foreground"
                         }`}
@@ -320,7 +320,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                               ? "text-green-500 hover:bg-green-50 dark:hover:bg-green-500/10" 
                               : "text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/10"
                           )}
-                          onClick={() => handleUpdateCropStatus(crop.id, crop.status === 'invalid' ? 'verified' : 'invalid')}
+                          onClick={() => handleUpdateCropStatus(crop.id, crop.status === 'invalid' ? 'available' : 'invalid')}
                         >
                           {crop.status === 'invalid' ? <CheckCircle2 className="h-5 w-5" /> : <XCircle className="h-5 w-5" />}
                         </Button>

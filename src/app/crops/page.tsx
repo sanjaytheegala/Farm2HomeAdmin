@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef, use } from "react"
@@ -317,12 +318,12 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
                     <TableCell>
                       <Badge 
                         className={`text-[10px] uppercase font-black px-2.5 py-0.5 border-none ${
-                          crop.status === "verified" ? "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]" : 
+                          crop.status === "available" ? "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]" : 
                           crop.status === "invalid" ? "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400" : 
                           "bg-slate-100 text-slate-500 dark:bg-sidebar-accent dark:text-sidebar-foreground"
                         }`}
                       >
-                        {crop.status === "verified" ? "AVAILABLE" : (crop.status || "pending")}
+                        {crop.status === "available" ? "AVAILABLE" : (crop.status || "pending")}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right pr-8">

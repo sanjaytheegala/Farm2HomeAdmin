@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -25,7 +26,7 @@ export default function VisionQueuePage() {
   const auditQueue = (crops || []).filter(c => c.status === "pending" || !c.status)
   const flaggedItems = (crops || []).filter(c => c.status === "invalid")
 
-  async function handleAction(cropId: string, status: "verified" | "invalid" | "pending") {
+  async function handleAction(cropId: string, status: "available" | "invalid" | "pending") {
     try {
       await updateDoc(doc(firestore, "crops", cropId), { status });
       toast({ title: "Status Updated", description: `Item marked as ${status}.` });
@@ -79,7 +80,7 @@ export default function VisionQueuePage() {
                         <div className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">District: {item.district || 'Unassigned'}</div>
                       </div>
                       <div className="flex gap-2">
-                        <Button variant="outline" size="sm" onClick={() => handleAction(item.id, "verified")} className="h-9 px-4 rounded-lg gap-2 border-green-200 text-green-600 hover:bg-green-50">
+                        <Button variant="outline" size="sm" onClick={() => handleAction(item.id, "available")} className="h-9 px-4 rounded-lg gap-2 border-green-200 text-green-600 hover:bg-green-50">
                           <CheckCircle2 className="h-4 w-4" /> Approve
                         </Button>
                         <Button variant="outline" size="sm" onClick={() => handleAction(item.id, "invalid")} className="h-9 px-4 rounded-lg gap-2 border-red-200 text-red-600 hover:bg-red-50">
@@ -115,7 +116,7 @@ export default function VisionQueuePage() {
                         <p className="text-sm font-bold text-slate-700">"{item.verificationReason || 'No produce detected in visual scan.'}"</p>
                       </div>
                       <div className="flex gap-3">
-                        <Button className="h-9 bg-slate-900 text-white rounded-lg px-6 font-bold text-xs" onClick={() => handleAction(item.id, "verified")}>Force Approve</Button>
+                        <Button className="h-9 bg-slate-900 text-white rounded-lg px-6 font-bold text-xs" onClick={() => handleAction(item.id, "available")}>Force Approve</Button>
                         <Button variant="ghost" className="h-9 text-red-600 font-bold text-xs" onClick={() => handleAction(item.id, "pending")}>Reject & Remove</Button>
                       </div>
                     </div>
