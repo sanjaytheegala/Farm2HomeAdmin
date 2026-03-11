@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from "react"
@@ -70,7 +71,7 @@ export default function LoginPage() {
         <Card className="border-none rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none overflow-hidden bg-gradient-to-br from-white to-red-600 dark:from-slate-900 dark:to-red-950 shadow-none">
           <CardContent className="p-8">
             {error && (
-              <Alert variant="destructive" className="mb-6 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-none bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400">
+              <Alert variant="destructive" className="mb-6 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-none bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400 shadow-none">
                 <AlertCircle className="h-4 w-4" />
                 <AlertDescription className="text-xs font-semibold">{error}</AlertDescription>
               </Alert>
