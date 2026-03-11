@@ -1,8 +1,9 @@
+
 "use client"
 
 import { useState, use } from "react"
-import { collection, doc } from "firebase/firestore"
-import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/index"
+import { collection, doc, serverTimestamp } from "firebase/firestore"
+import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/index"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
@@ -31,6 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 export default function UsersPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
   use(props.params);
@@ -41,6 +43,8 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
   const [searchTerm, setSearchTerm] = useState("")
   const [editingUser, setEditingUser] = useState<any | null>(null)
   const [viewingCropsForUser, setViewingCropsForUser] = useState<any | null>(null)
+  const [isAddingUser, setIsAddingUser] = useState(false)
+  const [newUser, setNewUser] = useState({ firstName: "", lastName: "", email: "", role: initialRole })
   
   const firestore = useFirestore()
   
@@ -59,6 +63,26 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
   })
 
   const farmerCrops = allCrops?.filter(c => c.farmerId === viewingCropsForUser?.id) || []
+
+  function handleCreateUser() {
+    if (!newUser.firstName || !newUser.email) {
+      toast({ title: "Validation Error", description: "Required fields missing.", variant: "destructive" })
+      return
+    }
+
+    const userId = Math.random().toString(36).substring(7); // Temporary logic for manual entry
+    addDocumentNonBlocking(collection(firestore, "users"), {
+      ...newUser,
+      id: userId,
+      status: "Active",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    })
+
+    setNewUser({ firstName: "", lastName: "", email: "", role: view })
+    setIsAddingUser(false)
+    toast({ title: "User Protocol Initialized", description: "New participant added to database." })
+  }
 
   function handleDelete(userId: string) {
     if (confirm("Permanently delete this user record?")) {
@@ -90,7 +114,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
   };
 
   return (
-    <main className="p-6 lg:p-10 space-y-8">
+    <main className="p-6 lg:p-10 space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-foreground">User Management</h2>
@@ -126,7 +150,10 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
               Consumers
             </Label>
           </div>
-          <Button className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 px-6 shadow-sm dark:bg-primary dark:text-white">
+          <Button 
+            onClick={() => setIsAddingUser(true)}
+            className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 px-6 shadow-sm dark:bg-primary dark:text-white font-bold h-11 active:scale-95 transition-all"
+          >
             <Plus className="h-4 w-4" /> Add User
           </Button>
         </div>
@@ -136,7 +163,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-muted-foreground" />
         <Input 
           placeholder={`Search ${view}s...`} 
-          className="pl-9 bg-white dark:bg-card rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-slate-200 dark:border-border"
+          className="pl-9 bg-white dark:bg-card rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-slate-200 dark:border-border h-11"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
@@ -177,7 +204,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                         <Button 
                           variant="ghost" 
                           size="icon" 
-                          className="h-8 w-8 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none hover:bg-slate-100 dark:hover:bg-sidebar-accent"
+                          className="h-9 w-9 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none hover:bg-slate-100 dark:hover:bg-sidebar-accent transition-all active:scale-90"
                           onClick={() => setEditingUser(user)}
                         >
                           <Leaf className="h-4 w-4 text-green-600" />
@@ -185,7 +212,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                         <Button 
                           variant="ghost" 
                           size="icon" 
-                          className="h-8 w-8 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
+                          className="h-9 w-9 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all active:scale-90"
                           onClick={() => handleDelete(user.id)}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -204,6 +231,46 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
           )}
         </CardContent>
       </Card>
+
+      {/* Add User Dialog */}
+      <Dialog open={isAddingUser} onOpenChange={setIsAddingUser}>
+        <DialogContent className="rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none sm:max-w-[480px] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-card">
+          <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border">
+            <DialogTitle className="text-xl font-black tracking-tight uppercase text-slate-900 dark:text-white">Provision Account</DialogTitle>
+          </DialogHeader>
+          <div className="p-8 space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">First Name</Label>
+                <Input value={newUser.firstName} onChange={e => setNewUser({...newUser, firstName: e.target.value})} className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none h-11" />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Last Name</Label>
+                <Input value={newUser.lastName} onChange={e => setNewUser({...newUser, lastName: e.target.value})} className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none h-11" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Email Address</Label>
+              <Input type="email" value={newUser.email} onChange={e => setNewUser({...newUser, email: e.target.value})} className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none h-11" />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Default Role</Label>
+              <Select value={newUser.role} onValueChange={(val: any) => setNewUser({...newUser, role: val})}>
+                <SelectTrigger className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none h-11">
+                  <SelectValue placeholder="Select Role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="farmer">Farmer</SelectItem>
+                  <SelectItem value="consumer">Consumer</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <Button onClick={handleCreateUser} className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none mt-4 shadow-xl active:scale-95 transition-all">
+              Initialize Protocol
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!editingUser} onOpenChange={(open) => !open && setEditingUser(null)}>
         <DialogContent className="rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none sm:max-w-[480px] p-0 overflow-hidden border-none shadow-2xl">
@@ -242,7 +309,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                 </Button>
                 <Button 
                   variant="outline" 
-                  className="h-12 justify-start px-6 gap-4 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-slate-100 group"
+                  className="h-12 justify-start px-6 gap-4 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-slate-100 group transition-all active:scale-95"
                   onClick={() => {
                     setViewingCropsForUser(editingUser);
                     setEditingUser(null);
@@ -314,22 +381,22 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                           variant="ghost" 
                           size="icon" 
                           className={cn(
-                            "h-9 w-9 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none transition-colors",
+                            "h-10 w-10 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none transition-all active:scale-90",
                             crop.status === 'invalid' 
                               ? "text-green-500 hover:bg-green-50 dark:hover:bg-green-500/10" 
                               : "text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/10"
                           )}
                           onClick={() => handleUpdateCropStatus(crop.id, crop.status === 'invalid' ? 'available' : 'invalid')}
                         >
-                          {crop.status === 'invalid' ? <CheckCircle2 className="h-5 w-5" /> : <XCircle className="h-5 w-5" />}
+                          {crop.status === 'invalid' ? <CheckCircle2 className="h-6 w-6" /> : <XCircle className="h-6 w-6" />}
                         </Button>
                         <Button 
                           variant="ghost" 
                           size="icon" 
-                          className="h-9 w-9 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
+                          className="h-10 w-10 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all active:scale-90"
                           onClick={() => handleDeleteCrop(crop.id)}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-6 w-6" />
                         </Button>
                       </div>
                     </TableCell>

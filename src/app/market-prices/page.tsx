@@ -67,7 +67,7 @@ export default function MarketPricesPage() {
     try {
       const result = await fetchMarketPrices({ state, district })
       setFetchedData(result)
-      setSelectedIndices(new Set(result.prices.map((_: any, i: number) => i)))
+      setSelectedIndices(new Set(result.prices.map((_: any, i: number = 0) => i)))
       toast({ title: "Search Complete", description: `Fetched verified rates for ${district}.` })
     } catch (err) {
       toast({ title: "AI Error", description: "Could not fetch market rates from official sources.", variant: "destructive" })
@@ -113,10 +113,11 @@ export default function MarketPricesPage() {
   }
 
   return (
-    <main className="p-6 lg:p-10 space-y-8">
+    <main className="p-6 lg:p-10 space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-foreground">Select Market Place</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-foreground">Market Intelligence</h2>
+          <p className="text-sm text-slate-500 dark:text-muted-foreground">AI-driven extraction of official government market rates.</p>
         </div>
         
         <div className="flex flex-wrap items-center gap-3">
@@ -155,7 +156,7 @@ export default function MarketPricesPage() {
             className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-primary hover:bg-primary/90 px-8 h-10 font-bold transition-all active:scale-95 shadow-lg"
           >
             {isFetching ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-            Search
+            Extract AI Rates
           </Button>
         </div>
       </div>
@@ -165,16 +166,16 @@ export default function MarketPricesPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-primary" />
-              <CardTitle className="text-lg font-bold text-slate-900 dark:text-foreground">Current Market Values</CardTitle>
+              <CardTitle className="text-lg font-bold text-slate-900 dark:text-foreground">Live Pricing Table</CardTitle>
             </div>
             {fetchedData && (
               <Button 
                 onClick={handleApproveSelected} 
                 disabled={isPublishing || selectedIndices.size === 0}
-                className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-green-600 hover:bg-green-700 px-6 h-9 gap-2 text-xs font-bold shadow-md transition-all active:scale-95"
+                className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-green-600 hover:bg-green-700 px-6 h-10 gap-2 text-xs font-bold shadow-md transition-all active:scale-95"
               >
                 {isPublishing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
-                Publish Selected ({selectedIndices.size})
+                Publish Approved ({selectedIndices.size})
               </Button>
             )}
           </div>
@@ -194,7 +195,7 @@ export default function MarketPricesPage() {
               {!fetchedData ? (
                 <TableRow>
                   <TableCell colSpan={5} className="h-48 text-center text-slate-400 dark:text-muted-foreground italic text-sm">
-                    Select a state and district to fetch verified daily market rates from Agmarknet and e-NAM.
+                    Select a state and district to trigger high-precision market extraction.
                   </TableCell>
                 </TableRow>
               ) : (
