@@ -64,7 +64,7 @@ export default function LoginPage() {
       <div className="w-full max-w-[400px] space-y-8">
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-bold tracking-tight text-slate-800 dark:text-foreground">Admin Console</h1>
-          <p className="text-slate-500 dark:text-muted-foreground text-sm font-medium">Restricted Access Protocol</p>
+          <p className="text-slate-500 dark:text-muted-foreground text-sm font-medium">Authorized personnel only</p>
         </div>
 
         <Card className="border-none rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none overflow-hidden bg-gradient-to-br from-white to-red-600 dark:from-slate-900 dark:to-red-950 shadow-none">
@@ -107,7 +107,7 @@ export default function LoginPage() {
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
