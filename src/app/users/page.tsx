@@ -21,7 +21,8 @@ import {
   MapPin,
   XCircle,
   ArrowLeft,
-  CheckCircle2
+  CheckCircle2,
+  Pencil
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -85,10 +86,11 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
   }
 
   function handleDelete(userId: string) {
-    if (confirm("Permanently delete this user record?")) {
+    if (!userId) return;
+    if (confirm("Permanently delete this user record? This action cannot be undone.")) {
       const userRef = doc(firestore, "users", userId)
       deleteDocumentNonBlocking(userRef)
-      toast({ title: "User Removed", description: "Record has been deleted from Firestore." })
+      toast({ title: "Deletion Initiated", description: "Request sent to Firestore protocol." })
     }
   }
 
@@ -207,7 +209,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                           className="h-9 w-9 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none hover:bg-slate-100 dark:hover:bg-sidebar-accent transition-all active:scale-90"
                           onClick={() => setEditingUser(user)}
                         >
-                          <Leaf className="h-4 w-4 text-green-600" />
+                          <Pencil className="h-4 w-4 text-blue-600" />
                         </Button>
                         <Button 
                           variant="ghost" 
