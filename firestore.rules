@@ -38,9 +38,9 @@ service cloud.firestore {
 
     match /complaints/{complaintId} {
       allow list: if isAdmin();
-      allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow get: if isAdmin() || (isSignedIn() && (resource != null && resource.data.userId == request.auth.uid));
       allow create: if isSignedIn();
-      allow update: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow update: if isAdmin() || (isSignedIn() && (resource != null && resource.data.userId == request.auth.uid));
       allow delete: if isAdmin();
     }
 
@@ -48,8 +48,7 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow get: if isSignedIn() && (isAdmin() || (resource != null && (resource.data.customerId == request.auth.uid || resource.data.farmerId == request.auth.uid)));
       allow create: if isSignedIn();
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow update, delete: if isAdmin();
     }
 
     match /roles_admin/{uid} {
