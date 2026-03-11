@@ -23,7 +23,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
-import { TrendingUp, MapPin, Loader2, Send } from "lucide-center"
+import { TrendingUp, MapPin, Loader2, Send } from "lucide-react"
 import { fetchMarketPrices } from "@/ai/flows/market-prices-flow"
 import { toast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
