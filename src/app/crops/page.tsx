@@ -166,9 +166,11 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
     });
 
   const handleDelete = (crop: any) => {
-    const cropRef = doc(firestore, "crops", crop.id);
-    deleteDocumentNonBlocking(cropRef);
-    toast({ title: "Deleted", description: "Inventory item removed." })
+    if (confirm("Permanently remove this inventory item?")) {
+      const cropRef = doc(firestore, "crops", crop.id);
+      deleteDocumentNonBlocking(cropRef);
+      toast({ title: "Deletion Initiated", description: "Inventory removal protocol sent." })
+    }
   };
 
   const isAnyLoading = Object.values(loadingCrops).some(v => v);
