@@ -1,8 +1,9 @@
+
 "use client"
 
-import { useState, useEffect } from "react"
-import { collection, addDoc, serverTimestamp } from "firebase/firestore"
-import { useFirestore } from "@/firebase/index"
+import { useState } from "react"
+import { collection, serverTimestamp } from "firebase/firestore"
+import { useFirestore, addDocumentNonBlocking } from "@/firebase/index"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { 
   Table, 
@@ -22,7 +23,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
-import { TrendingUp, MapPin, Loader2, Send } from "lucide-react"
+import { TrendingUp, MapPin, Loader2, Send } from "lucide-center"
 import { fetchMarketPrices } from "@/ai/flows/market-prices-flow"
 import { toast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
@@ -75,7 +76,7 @@ export default function MarketPricesPage() {
     }
   }
 
-  async function handleApproveSelected() {
+  function handleApproveSelected() {
     const toPublish = fetchedData?.prices.filter((_: any, idx: number) => selectedIndices.has(idx))
     
     if (!toPublish || toPublish.length === 0) {
@@ -84,25 +85,21 @@ export default function MarketPricesPage() {
     }
 
     setIsPublishing(true)
-    try {
-      const promises = toPublish.map((item: any) => {
-        return addDoc(collection(firestore, "market_rates"), {
-          ...item,
-          state,
-          district,
-          date: new Date().toISOString().split('T')[0],
-          last_updated: serverTimestamp()
-        })
+    
+    toPublish.forEach((item: any) => {
+      addDocumentNonBlocking(collection(firestore, "market_rates"), {
+        ...item,
+        state,
+        district,
+        date: new Date().toISOString().split('T')[0],
+        last_updated: serverTimestamp()
       })
-      await Promise.all(promises)
-      toast({ title: "Batch Published", description: `${toPublish.length} items successfully updated.` })
-      setFetchedData(null)
-      setSelectedIndices(new Set())
-    } catch (e) {
-      toast({ title: "Error", description: "Failed to publish market rates.", variant: "destructive" })
-    } finally {
-      setIsPublishing(false)
-    }
+    })
+
+    toast({ title: "Batch Published", description: `${toPublish.length} items successfully queued for publication.` })
+    setFetchedData(null)
+    setSelectedIndices(new Set())
+    setIsPublishing(false)
   }
 
   const toggleSelect = (idx: number) => {
@@ -129,7 +126,7 @@ export default function MarketPricesPage() {
               <SelectTrigger className="w-[160px] border-none shadow-none focus:ring-0 text-xs font-bold bg-transparent">
                 <SelectValue placeholder="Select State" />
               </SelectTrigger>
-              <SelectContent className="bg-card dark:border-border">
+              <SelectContent className="bg-card dark:border-border rounded-tr-xl rounded-bl-xl">
                 <SelectItem value="telangana">Telangana</SelectItem>
                 <SelectItem value="andhra_pradesh">Andhra Pradesh</SelectItem>
                 <SelectItem value="karnataka">Karnataka</SelectItem>
@@ -144,7 +141,7 @@ export default function MarketPricesPage() {
               <SelectTrigger className="w-[180px] border-none shadow-none focus:ring-0 text-xs font-bold bg-transparent">
                 <SelectValue placeholder="Select District" />
               </SelectTrigger>
-              <SelectContent className="bg-card dark:border-border">
+              <SelectContent className="bg-card dark:border-border rounded-tr-xl rounded-bl-xl">
                 {DISTRICTS_BY_STATE[state]?.map((d) => (
                   <SelectItem key={d} value={d.toLowerCase()}>{d}</SelectItem>
                 ))}
@@ -155,7 +152,7 @@ export default function MarketPricesPage() {
           <Button 
             onClick={handleSync} 
             disabled={isFetching || isPublishing}
-            className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-primary hover:bg-primary/90 px-8 h-10 font-bold"
+            className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-primary hover:bg-primary/90 px-8 h-10 font-bold transition-all active:scale-95 shadow-lg"
           >
             {isFetching ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
             Search
@@ -174,7 +171,7 @@ export default function MarketPricesPage() {
               <Button 
                 onClick={handleApproveSelected} 
                 disabled={isPublishing || selectedIndices.size === 0}
-                className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-green-600 hover:bg-green-700 px-6 h-9 gap-2 text-xs font-bold shadow-md"
+                className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-green-600 hover:bg-green-700 px-6 h-9 gap-2 text-xs font-bold shadow-md transition-all active:scale-95"
               >
                 {isPublishing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
                 Publish Selected ({selectedIndices.size})
@@ -215,7 +212,7 @@ export default function MarketPricesPage() {
                       <div className="text-[10px] text-slate-400 dark:text-muted-foreground font-bold uppercase tracking-widest">{item.sourceMarket}</div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-[10px] uppercase font-bold px-2 py-0 dark:border-border dark:text-sidebar-foreground rounded-tr-md rounded-bl-md rounded-tl-none rounded-br-none">
+                      <Badge variant="outline" className="text-[10px] uppercase font-bold px-2 py-0 dark:border-border dark:text-sidebar-foreground rounded-tr-md rounded-bl-md rounded-tl-none rounded-br-none shadow-sm">
                         {item.category}
                       </Badge>
                     </TableCell>
@@ -223,7 +220,7 @@ export default function MarketPricesPage() {
                       ₹{item.min_price_per_kg} - ₹{item.max_price_per_kg}
                     </TableCell>
                     <TableCell>
-                      <Badge className="bg-primary/10 text-primary border-none font-bold rounded-tr-md rounded-bl-md rounded-tl-none rounded-br-none">
+                      <Badge className="bg-primary/10 text-primary border-none font-bold rounded-tr-md rounded-bl-md rounded-tl-none rounded-br-none shadow-sm">
                         ₹{item.modal_price_per_kg}/KG
                       </Badge>
                     </TableCell>

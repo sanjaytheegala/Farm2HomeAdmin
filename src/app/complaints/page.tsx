@@ -1,8 +1,9 @@
+
 "use client"
 
 import React, { useState } from "react"
-import { collection } from "firebase/firestore"
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
+import { collection, doc } from "firebase/firestore"
+import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking } from "@/firebase/index"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -20,7 +21,8 @@ import {
   Loader2, 
   Sparkles,
   ChevronRight,
-  ShieldAlert
+  ShieldAlert,
+  CheckCircle2
 } from "lucide-react"
 import { summarizeComplaints } from "@/ai/flows/summarize-complaints-flow"
 import { toast } from "@/hooks/use-toast"
@@ -55,6 +57,12 @@ export default function ComplaintsPage() {
     }
   }
 
+  function handleResolve(complaintId: string) {
+    const complaintRef = doc(firestore, "complaints", complaintId)
+    updateDocumentNonBlocking(complaintRef, { status: "Resolved" })
+    toast({ title: "Resolved", description: "Complaint marked as resolved in protocol." })
+  }
+
   const getPriorityColor = (priority: string) => {
     switch (priority?.toLowerCase()) {
       case 'critical': return 'bg-red-500 text-white'
@@ -74,7 +82,7 @@ export default function ComplaintsPage() {
         <Button 
           onClick={handleSummarize} 
           disabled={isSummarizing || !complaints?.length}
-          className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 bg-slate-900 hover:bg-slate-800 text-white px-6 h-12 shadow-xl shadow-slate-200 dark:shadow-none font-bold"
+          className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 bg-slate-900 hover:bg-slate-800 text-white px-6 h-12 shadow-xl shadow-slate-200 dark:shadow-none font-bold transition-all active:scale-95"
         >
           {isSummarizing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
           AI Priority Summary
@@ -156,9 +164,18 @@ export default function ComplaintsPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="px-6 text-right">
-                      <Button variant="ghost" size="sm" className="h-8 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 text-primary font-bold text-[10px] uppercase">
-                        Resolve <ChevronRight className="h-3 w-3" />
-                      </Button>
+                      {complaint.status !== 'Resolved' ? (
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => handleResolve(complaint.id)}
+                          className="h-8 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 text-primary font-bold text-[10px] uppercase hover:bg-primary/10"
+                        >
+                          Resolve <CheckCircle2 className="h-3 w-3" />
+                        </Button>
+                      ) : (
+                        <span className="text-[10px] font-black text-green-600 uppercase tracking-widest pr-4">Resolved</span>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}

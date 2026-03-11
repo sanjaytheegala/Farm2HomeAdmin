@@ -1,8 +1,9 @@
+
 "use client"
 
 import React, { useState } from "react"
-import { collection, addDoc, serverTimestamp } from "firebase/firestore"
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index"
+import { collection, serverTimestamp } from "firebase/firestore"
+import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking } from "@/firebase/index"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -33,23 +34,20 @@ export default function DemandsPage() {
   const cropsQuery = useMemoFirebase(() => collection(firestore, "crops"), [firestore])
   const { data: crops } = useCollection(cropsQuery)
 
-  async function handleAddDemand() {
+  function handleAddDemand() {
     if (!newDemand.crop_name || !newDemand.quantity) return
     setIsAdding(true)
-    try {
-      await addDoc(collection(firestore, "market_demands"), {
-        ...newDemand,
-        quantity_needed: newDemand.quantity,
-        status: "Active",
-        createdAt: serverTimestamp()
-      })
-      setNewDemand({ crop_name: "", quantity: 0, district: "", target_price: 0 })
-      toast({ title: "Demand Logged", description: "Market demand has been updated." })
-    } catch (e) {
-      toast({ title: "Error", description: "Failed to log demand.", variant: "destructive" })
-    } finally {
-      setIsAdding(false)
-    }
+    
+    addDocumentNonBlocking(collection(firestore, "market_demands"), {
+      ...newDemand,
+      quantity_needed: newDemand.quantity,
+      status: "Active",
+      createdAt: serverTimestamp()
+    })
+
+    setNewDemand({ crop_name: "", quantity: 0, district: "", target_price: 0 })
+    toast({ title: "Demand Logged", description: "Market demand protocol updated." })
+    setIsAdding(false)
   }
 
   const analyzeGap = (cropName: string | undefined | null) => {
@@ -83,7 +81,7 @@ export default function DemandsPage() {
             <Input type="number" placeholder="Quantity Needed (KG)" value={newDemand.quantity} onChange={e => setNewDemand({...newDemand, quantity: Number(e.target.value)})} className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none" />
             <Input placeholder="District" value={newDemand.district} onChange={e => setNewDemand({...newDemand, district: e.target.value})} className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none" />
             <Input type="number" placeholder="Target Price (per KG)" value={newDemand.target_price} onChange={e => setNewDemand({...newDemand, target_price: Number(e.target.value)})} className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none" />
-            <Button onClick={handleAddDemand} disabled={isAdding} className="w-full h-12 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-slate-900 text-white font-bold">
+            <Button onClick={handleAddDemand} disabled={isAdding} className="w-full h-12 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-slate-900 text-white font-bold transition-all active:scale-95 shadow-lg">
               {isAdding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Update Demand Log
             </Button>
@@ -116,12 +114,12 @@ export default function DemandsPage() {
                   {uniqueCropNames.map((cropName) => {
                     const { supply, demand, gap } = analyzeGap(cropName)
                     return (
-                      <TableRow key={cropName} className="hover:bg-slate-50 dark:hover:bg-accent border-b dark:border-border">
+                      <TableRow key={cropName} className="hover:bg-slate-50 dark:hover:bg-accent border-b dark:border-border transition-colors">
                         <TableCell className="px-6 font-bold text-slate-900 dark:text-foreground">{cropName}</TableCell>
                         <TableCell className="text-sm font-mono font-bold text-blue-600">{demand.toLocaleString()}</TableCell>
                         <TableCell className="text-sm font-mono font-bold text-green-600">{supply.toLocaleString()}</TableCell>
                         <TableCell className="px-6 text-right">
-                          <Badge className={cn("text-[10px] font-black uppercase rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none px-2.5", gap > 0 ? "bg-red-100 text-red-600" : "bg-green-100 text-green-600")}>
+                          <Badge className={cn("text-[10px] font-black uppercase rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none px-2.5 shadow-sm border-none", gap > 0 ? "bg-red-100 text-red-600" : "bg-green-100 text-green-600")}>
                             {gap > 0 ? `Shortage: ${gap}KG` : "Surplus Available"}
                           </Badge>
                         </TableCell>

@@ -95,7 +95,7 @@
         "farmerId": { "type": "string" },
         "orderDate": { "type": "string", "format": "date-time" },
         "totalAmount": { "type": "number" },
-        "status": { "type": "string" }
+        "status": { "type": "string", "enum": ["Processing", "Shipped", "Delivered"] }
       },
       "required": ["id", "customerId", "farmerId", "totalAmount", "status"]
     }
