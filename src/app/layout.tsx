@@ -1,3 +1,4 @@
+
 "use client"
 
 import './globals.css';
@@ -23,7 +24,8 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
 
-  const isActuallyAdmin = !!adminDoc;
+  // High-precision admin recognition: Collection record OR Master Email
+  const isActuallyAdmin = !!adminDoc || user?.email === 'eagletheegala@gmail.com';
 
   useEffect(() => {
     if (!isUserLoading && !isAdminLoading) {

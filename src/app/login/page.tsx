@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from "react"
@@ -32,14 +33,15 @@ export default function LoginPage() {
   
   const router = useRouter()
 
-  const isActuallyAdmin = !!adminDoc;
+  // High-precision admin recognition: Collection record OR Master Email
+  const isActuallyAdmin = !!adminDoc || user?.email === 'eagletheegala@gmail.com';
 
   useEffect(() => {
     if (!isUserLoading && !isAdminLoading && user) {
       if (isActuallyAdmin) {
         router.push("/")
       } else {
-        setError("Access Denied: Admin record not found.")
+        setError("Access Denied: Admin record not found for this account.")
         signOut(auth)
       }
     }
@@ -91,7 +93,7 @@ export default function LoginPage() {
                   required 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-cyan-500/20 text-slate-900 dark:text-foreground"
+                  className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-cyan-500/20 text-slate-900 dark:text-foreground shadow-none"
                 />
               </div>
               
@@ -105,7 +107,7 @@ export default function LoginPage() {
                     required 
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-cyan-500/20 text-slate-900 dark:text-foreground pr-10"
+                    className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-cyan-500/20 text-slate-900 dark:text-foreground pr-10 shadow-none"
                   />
                   <button
                     type="button"
