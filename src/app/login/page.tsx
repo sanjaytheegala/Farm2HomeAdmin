@@ -1,8 +1,7 @@
-
 'use client';
 
 import { useState, useEffect } from "react"
-import { useAuth, useUser } from "@/firebase/index"
+import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase/index"
 import { initiateEmailSignIn } from "@/firebase/non-blocking-login"
 import { signOut } from "firebase/auth"
 import { useRouter } from "next/navigation"
@@ -12,8 +11,7 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent } from "@/components/ui/card"
 import { Loader2, AlertCircle, Eye, EyeOff } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-
-const ADMIN_EMAIL = "eagletheegala@gmail.com"
+import { doc } from "firebase/firestore"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
@@ -21,38 +19,44 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  
   const auth = useAuth()
+  const firestore = useFirestore()
   const { user, isUserLoading } = useUser()
+  
+  const adminDocRef = useMemoFirebase(() => 
+    user ? doc(firestore, "roles_admin", user.uid) : null, 
+    [firestore, user]
+  )
+  const { data: adminDoc, isLoading: isAdminLoading } = useDoc(adminDocRef)
+  
   const router = useRouter()
 
+  const isActuallyAdmin = !!adminDoc;
+
   useEffect(() => {
-    if (!isUserLoading && user) {
-      if (user.email === ADMIN_EMAIL) {
+    if (!isUserLoading && !isAdminLoading && user) {
+      if (isActuallyAdmin) {
         router.push("/")
       } else {
-        setError("Access Denied: Admin privileges required.")
+        setError("Access Denied: Admin record not found.")
         signOut(auth)
       }
     }
-  }, [user, isUserLoading, router, auth])
+  }, [user, isUserLoading, isAdminLoading, isActuallyAdmin, router, auth])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
-
-    if (email !== ADMIN_EMAIL) {
-      setError("Unauthorized administrative access.")
-      return
-    }
-
     setIsSubmitting(true)
+    
     initiateEmailSignIn(auth, email, password, (err) => {
       setIsSubmitting(false)
       setError("Authentication failed. Please check credentials.")
     })
   }
 
-  if (isUserLoading) {
+  if (isUserLoading || isAdminLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-slate-50 dark:bg-background">
         <Loader2 className="h-10 w-10 animate-spin text-[#4fa0ff]" />

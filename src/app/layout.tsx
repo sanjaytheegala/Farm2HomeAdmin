@@ -1,33 +1,41 @@
-
 "use client"
 
 import './globals.css';
 import { AdminHeader } from "@/components/layout/admin-header"
 import { AdminSidebar } from "@/components/layout/admin-sidebar"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
-import { FirebaseClientProvider, useUser } from "@/firebase/index"
+import { FirebaseClientProvider, useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase/index"
 import { usePathname, useRouter } from "next/navigation"
 import React, { useEffect, use } from "react"
 import { Loader2, ShieldAlert } from "lucide-react"
-
-const AUTHORIZED_ADMIN = "eagletheegala@gmail.com";
+import { doc } from "firebase/firestore"
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser()
+  const firestore = useFirestore()
+  
+  const adminDocRef = useMemoFirebase(() => 
+    user ? doc(firestore, "roles_admin", user.uid) : null, 
+    [firestore, user]
+  )
+  const { data: adminDoc, isLoading: isAdminLoading } = useDoc(adminDocRef)
+  
   const router = useRouter()
   const pathname = usePathname()
 
+  const isActuallyAdmin = !!adminDoc;
+
   useEffect(() => {
-    if (!isUserLoading) {
+    if (!isUserLoading && !isAdminLoading) {
       if (!user && pathname !== "/login") {
         router.push("/login")
-      } else if (user && user.email !== AUTHORIZED_ADMIN && pathname !== "/login") {
+      } else if (user && !isActuallyAdmin && pathname !== "/login") {
         router.push("/login")
       }
     }
-  }, [user, isUserLoading, router, pathname])
+  }, [user, isUserLoading, isAdminLoading, isActuallyAdmin, router, pathname])
 
-  if (isUserLoading) {
+  if (isUserLoading || isAdminLoading) {
     return (
       <div className="flex h-screen w-full flex-col items-center justify-center bg-slate-50 dark:bg-background gap-4">
         <Loader2 className="h-8 w-8 animate-spin text-[#4fa0ff]" />
@@ -36,7 +44,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     )
   }
 
-  if (user && user.email !== AUTHORIZED_ADMIN && pathname !== "/login") {
+  if (user && !isActuallyAdmin && pathname !== "/login") {
     return (
       <div className="flex h-screen w-full flex-col items-center justify-center bg-white dark:bg-background p-6 text-center">
         <div className="mb-6 p-4 rounded-full bg-red-50 dark:bg-red-900/10">
@@ -76,7 +84,6 @@ export default function RootLayout(props: {
   children: React.ReactNode;
   params: Promise<any>;
 }) {
-  // Access dynamic props directly without enumeration to avoid Next.js 15 warnings
   use(props.params);
   const children = props.children;
 
