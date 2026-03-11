@@ -127,7 +127,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
               Consumers
             </Label>
           </div>
-          <Button className="rounded-full gap-2 px-6 shadow-sm dark:bg-primary dark:text-white">
+          <Button className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 px-6 shadow-sm dark:bg-primary dark:text-white">
             <Plus className="h-4 w-4" /> Add User
           </Button>
         </div>
@@ -137,7 +137,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-muted-foreground" />
         <Input 
           placeholder={`Search ${view}s...`} 
-          className="pl-9 bg-white dark:bg-card rounded-full border-slate-200 dark:border-border"
+          className="pl-9 bg-white dark:bg-card rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-slate-200 dark:border-border"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
@@ -178,7 +178,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                         <Button 
                           variant="ghost" 
                           size="icon" 
-                          className="h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-sidebar-accent"
+                          className="h-8 w-8 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none hover:bg-slate-100 dark:hover:bg-sidebar-accent"
                           onClick={() => setEditingUser(user)}
                         >
                           <Leaf className="h-4 w-4" />
@@ -186,7 +186,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                         <Button 
                           variant="ghost" 
                           size="icon" 
-                          className="h-8 w-8 rounded-full text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
+                          className="h-8 w-8 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
                           onClick={() => handleDelete(user.id)}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -227,7 +227,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
               <div className="flex flex-col gap-3">
                 <Button 
                   variant="outline" 
-                  className="h-12 justify-start px-6 gap-4 rounded-xl border-slate-100 hover:border-primary/30 hover:bg-primary/5 transition-all group"
+                  className="h-12 justify-start px-6 gap-4 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-slate-100 hover:border-primary/30 hover:bg-primary/5 transition-all group"
                   onClick={() => handleUpdateStatus(editingUser.id, 'Active')}
                 >
                   <ShieldCheck className="h-5 w-5 text-green-500 group-hover:scale-110 transition-transform" />
@@ -235,7 +235,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                 </Button>
                 <Button 
                   variant="outline" 
-                  className="h-12 justify-start px-6 gap-4 rounded-xl border-slate-100 hover:border-red-100 hover:bg-red-50/50 transition-all group"
+                  className="h-12 justify-start px-6 gap-4 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-slate-100 hover:border-red-100 hover:bg-red-50/50 transition-all group"
                   onClick={() => handleUpdateStatus(editingUser.id, 'Inactive')}
                 >
                   <ShieldAlert className="h-5 w-5 text-red-500 group-hover:scale-110 transition-transform" />
@@ -243,7 +243,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                 </Button>
                 <Button 
                   variant="outline" 
-                  className="h-12 justify-start px-6 gap-4 rounded-xl border-slate-100 group"
+                  className="h-12 justify-start px-6 gap-4 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-slate-100 group"
                   onClick={() => {
                     setViewingCropsForUser(editingUser);
                     setEditingUser(null);
@@ -315,7 +315,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                           variant="ghost" 
                           size="icon" 
                           className={cn(
-                            "h-9 w-9 rounded-xl transition-colors",
+                            "h-9 w-9 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none transition-colors",
                             crop.status === 'invalid' 
                               ? "text-green-500 hover:bg-green-50 dark:hover:bg-green-500/10" 
                               : "text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/10"
@@ -327,7 +327,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                         <Button 
                           variant="ghost" 
                           size="icon" 
-                          className="h-9 w-9 rounded-xl text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
+                          className="h-9 w-9 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
                           onClick={() => handleDeleteCrop(crop.id)}
                         >
                           <Trash2 className="h-4 w-4" />
