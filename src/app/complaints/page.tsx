@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from "react"
@@ -25,6 +24,7 @@ import {
 } from "lucide-react"
 import { summarizeComplaints } from "@/ai/flows/summarize-complaints-flow"
 import { toast } from "@/hooks/use-toast"
+import { cn } from "@/lib/utils"
 
 export default function ComplaintsPage() {
   const [isSummarizing, setIsSummarizing] = useState(false)
@@ -74,7 +74,7 @@ export default function ComplaintsPage() {
         <Button 
           onClick={handleSummarize} 
           disabled={isSummarizing || !complaints?.length}
-          className="rounded-xl gap-2 bg-slate-900 hover:bg-slate-800 text-white px-6 h-12 shadow-xl shadow-slate-200 dark:shadow-none"
+          className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 bg-slate-900 hover:bg-slate-800 text-white px-6 h-12 shadow-xl shadow-slate-200 dark:shadow-none font-bold"
         >
           {isSummarizing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
           AI Priority Summary
@@ -83,7 +83,7 @@ export default function ComplaintsPage() {
 
       {summary && (
         <div className="grid gap-6 md:grid-cols-3">
-          <Card className="md:col-span-1 border-none bg-[#7553f1]/5 dark:bg-[#7553f1]/10">
+          <Card className="md:col-span-1 border-none bg-[#7553f1]/5 dark:bg-[#7553f1]/10 rounded-tr-2xl rounded-bl-2xl rounded-tl-none rounded-br-none">
             <CardHeader>
               <CardTitle className="text-sm font-black uppercase tracking-widest text-[#7553f1]">Recurring Themes</CardTitle>
             </CardHeader>
@@ -94,20 +94,20 @@ export default function ComplaintsPage() {
 
           <div className="md:col-span-2 grid gap-4">
             {summary.priority_issues.map((issue: any, idx: number) => (
-              <Card key={idx} className="border-none shadow-sm overflow-hidden group hover:shadow-md transition-all">
+              <Card key={idx} className="border-none shadow-sm overflow-hidden group hover:shadow-md transition-all rounded-tr-2xl rounded-bl-2xl rounded-tl-none rounded-br-none">
                 <div className="flex h-full">
-                  <div className={`w-2 ${getPriorityColor(issue.priority)} shrink-0`} />
+                  <div className={cn("w-2 shrink-0", getPriorityColor(issue.priority))} />
                   <CardContent className="p-5 flex-1 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <Badge className={`${getPriorityColor(issue.priority)} border-none text-[8px] font-black tracking-widest`}>
+                        <Badge className={cn("border-none text-[8px] font-black tracking-widest rounded-tr-md rounded-bl-md rounded-tl-none rounded-br-none", getPriorityColor(issue.priority))}>
                           {issue.priority}
                         </Badge>
                         <span className="font-bold text-slate-900 dark:text-white">{issue.subject}</span>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-muted-foreground line-clamp-2">{issue.summary}</p>
                     </div>
-                    <div className="flex items-center gap-2 bg-slate-50 dark:bg-muted p-2 rounded-lg border dark:border-border shrink-0">
+                    <div className="flex items-center gap-2 bg-slate-50 dark:bg-muted p-2 rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none border dark:border-border shrink-0">
                       <ShieldAlert className="h-3.5 w-3.5 text-primary" />
                       <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400">Action: {issue.action_recommended}</span>
                     </div>
@@ -119,7 +119,7 @@ export default function ComplaintsPage() {
         </div>
       )}
 
-      <Card className="border-none shadow-sm overflow-hidden bg-white dark:bg-card">
+      <Card className="border-none shadow-sm overflow-hidden bg-white dark:bg-card rounded-tr-2xl rounded-bl-2xl rounded-tl-none rounded-br-none">
         <CardHeader className="bg-slate-50/50 dark:bg-muted border-b dark:border-border">
           <div className="flex items-center gap-2">
             <MessageSquare className="h-5 w-5 text-primary" />
@@ -135,7 +135,7 @@ export default function ComplaintsPage() {
             <Table>
               <TableHeader className="bg-slate-50 dark:bg-muted">
                 <TableRow className="dark:border-border">
-                  <TableHead className="px-6 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">User / Subject</TableHead>
+                  <TableHead className="px-6 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Subject</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Description</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Status</TableHead>
                   <TableHead className="px-6 text-right font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Action</TableHead>
@@ -151,22 +151,17 @@ export default function ComplaintsPage() {
                       <p className="text-sm text-slate-600 dark:text-muted-foreground line-clamp-1">{complaint.description}</p>
                     </TableCell>
                     <TableCell>
-                      <Badge className={complaint.status === 'Resolved' ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'} variant="outline">
+                      <Badge className={cn("text-[10px] font-black uppercase rounded-tr-md rounded-bl-md rounded-tl-none rounded-br-none", complaint.status === 'Resolved' ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500')} variant="outline">
                         {complaint.status || 'Pending'}
                       </Badge>
                     </TableCell>
                     <TableCell className="px-6 text-right">
-                      <Button variant="ghost" size="sm" className="h-8 rounded-lg gap-2 text-primary font-bold text-[10px] uppercase">
+                      <Button variant="ghost" size="sm" className="h-8 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 text-primary font-bold text-[10px] uppercase">
                         Resolve <ChevronRight className="h-3 w-3" />
                       </Button>
                     </TableCell>
                   </TableRow>
                 ))}
-                {(!complaints || complaints.length === 0) && (
-                  <TableRow>
-                    <TableCell colSpan={4} className="h-48 text-center text-slate-400 italic">No complaints currently logged.</TableCell>
-                  </TableRow>
-                )}
               </TableBody>
             </Table>
           )}

@@ -38,6 +38,7 @@ import {
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
+import { cn } from "@/lib/utils"
 
 export default function CropsPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
   use(props.params);
@@ -181,7 +182,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
         </div>
         <div className="flex items-center gap-3">
           {initialFarmerId && (
-            <Badge variant="secondary" className="gap-2 px-3 py-1.5 h-10 rounded-xl bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400 border-green-100 dark:border-green-900/30">
+            <Badge variant="secondary" className="gap-2 px-3 py-1.5 h-10 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400 border-green-100 dark:border-green-900/30">
               <Leaf className="h-3.5 w-3.5" /> 
               Filtering by Farmer 
               <button onClick={() => window.history.replaceState(null, '', '/crops')} className="hover:text-green-900 dark:hover:text-green-200 ml-1">
@@ -191,12 +192,12 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="rounded-xl border-slate-200 dark:border-border text-slate-600 dark:text-sidebar-foreground hover:bg-slate-50 dark:hover:bg-accent h-10 w-10 p-0 transition-all active:scale-95">
+              <Button variant="outline" className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-slate-200 dark:border-border text-slate-600 dark:text-sidebar-foreground hover:bg-slate-50 dark:hover:bg-accent h-10 w-10 p-0 transition-all active:scale-95">
                 <SlidersHorizontal className="h-4 w-4" /> 
                 <span className="sr-only">Filters</span>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 rounded-xl border-slate-200 dark:border-border bg-card">
+            <DropdownMenuContent align="end" className="w-56 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-slate-200 dark:border-border bg-card">
               <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-muted-foreground p-3">Sort By Column</DropdownMenuLabel>
               <DropdownMenuSeparator className="dark:bg-border" />
               <DropdownMenuRadioGroup value={sortConfig.field} onValueChange={(val) => setSortConfig(prev => ({ ...prev, field: val }))}>
@@ -221,14 +222,14 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-muted-foreground" />
           <Input 
             placeholder="Search inventory..." 
-            className="pl-9 bg-white dark:bg-card rounded-full border-slate-200 dark:border-border h-10"
+            className="pl-9 bg-white dark:bg-card rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-slate-200 dark:border-border h-10"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
         <Button 
           variant="outline" 
-          className="rounded-full gap-2 border-slate-200 dark:border-border bg-white dark:bg-card px-6 h-10 font-bold text-[10px] uppercase tracking-widest shadow-sm active:scale-95 transition-all"
+          className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 border-slate-200 dark:border-border bg-white dark:bg-card px-6 h-10 font-bold text-[10px] uppercase tracking-widest shadow-sm active:scale-95 transition-all"
           onClick={handleSyncAll}
           disabled={isAnyLoading}
         >
@@ -241,7 +242,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
         </Button>
       </div>
 
-      <Card className="rounded-2xl border dark:border-border shadow-sm overflow-hidden bg-white dark:bg-card">
+      <Card className="rounded-tr-2xl rounded-bl-2xl rounded-tl-none rounded-br-none border dark:border-border shadow-sm overflow-hidden bg-white dark:bg-card">
         {isCropsLoading ? (
           <div className="flex h-64 items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -250,24 +251,12 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
           <Table>
             <TableHeader className="bg-slate-50/50 dark:bg-muted">
               <TableRow className="hover:bg-transparent border-b dark:border-border">
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground py-5 pl-8">
-                  Item Name
-                </TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
-                  Farmer Price
-                </TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
-                  Market Price
-                </TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
-                  Qty
-                </TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
-                  Location
-                </TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
-                  Status
-                </TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground py-5 pl-8">Item Name</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Farmer Price</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Market Price</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Qty</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Location</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Status</TableHead>
                 <TableHead className="text-right font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground pr-8">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -285,10 +274,10 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
                     </TableCell>
                     <TableCell>
                       {officialRate ? (
-                        <div className="flex items-center gap-2 text-green-600 dark:text-[#4ade80] font-bold bg-green-50 dark:bg-green-500/10 px-3 py-1 rounded-full w-fit border border-green-100 dark:border-green-500/20 shadow-sm animate-in fade-in zoom-in-95 duration-300">
+                        <div className="flex items-center gap-2 text-green-600 dark:text-[#4ade80] font-bold bg-green-50 dark:bg-green-500/10 px-3 py-1 rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none w-fit border border-green-100 dark:border-green-500/20 shadow-sm">
                           <TrendingUp className="h-3 w-3" />
                           ₹{officialRate}/kg
-                          <Badge variant="outline" className="ml-1 text-[8px] h-3 px-1 border-green-200 dark:border-green-500/30 text-green-600/70 dark:text-green-400/70">LIVE AI</Badge>
+                          <Badge variant="outline" className="ml-1 text-[8px] h-3 px-1 border-green-200 dark:border-green-500/30 text-green-600/70 dark:text-green-400/70 rounded-tr-sm rounded-bl-sm rounded-tl-none rounded-br-none">LIVE AI</Badge>
                         </div>
                       ) : isSearching ? (
                         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-primary/60 animate-pulse">
@@ -296,18 +285,12 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
                           Searching...
                         </div>
                       ) : hasFailed ? (
-                        <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                          Rate Unavailable
-                        </div>
+                        <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Rate Unavailable</div>
                       ) : (
-                        <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                          Fetching AI Rate...
-                        </div>
+                        <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Fetching AI Rate...</div>
                       )}
                     </TableCell>
-                    <TableCell className="text-sm font-mono font-bold text-slate-600 dark:text-muted-foreground">
-                      {crop.quantity}
-                    </TableCell>
+                    <TableCell className="text-sm font-mono font-bold text-slate-600 dark:text-muted-foreground">{crop.quantity}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-muted-foreground uppercase tracking-tight">
                         <MapPin className="h-3 w-3 opacity-40" />
@@ -316,11 +299,11 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
                     </TableCell>
                     <TableCell>
                       <Badge 
-                        className={`text-[10px] uppercase font-black px-2.5 py-0.5 border-none ${
+                        className={cn("text-[10px] uppercase font-black px-2.5 py-0.5 border-none rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none", 
                           crop.status === "available" ? "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]" : 
                           crop.status === "invalid" ? "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400" : 
                           "bg-slate-100 text-slate-500 dark:bg-sidebar-accent dark:text-sidebar-foreground"
-                        }`}
+                        )}
                       >
                         {crop.status === "available" ? "AVAILABLE" : (crop.status || "pending")}
                       </Badge>
@@ -329,7 +312,7 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
                       <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="h-9 w-9 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-xl"
+                        className="h-9 w-9 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none"
                         onClick={() => handleDelete(crop)}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -338,13 +321,6 @@ export default function CropsPage(props: { params: Promise<any>; searchParams: P
                   </TableRow>
                 )
               })}
-              {sortedAndFilteredCrops.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={7} className="h-48 text-center text-slate-400 dark:text-muted-foreground italic font-medium">
-                    No matching records found in inventory.
-                  </TableCell>
-                </TableRow>
-              )}
             </TableBody>
           </Table>
         )}

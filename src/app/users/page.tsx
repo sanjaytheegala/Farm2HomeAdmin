@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, use } from "react"
@@ -99,7 +98,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
         </div>
 
         <div className="flex items-center gap-6">
-          <div className="flex items-center gap-4 bg-slate-50 dark:bg-muted/50 p-2 rounded-2xl border dark:border-border shadow-inner">
+          <div className="flex items-center gap-4 bg-slate-50 dark:bg-muted/50 p-2 rounded-tr-xl rounded-bl-xl border dark:border-border shadow-inner">
             <Label 
               htmlFor="view-toggle" 
               className={cn(
@@ -143,7 +142,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
         />
       </div>
 
-      <Card className="border-none shadow-sm overflow-hidden bg-white dark:bg-card">
+      <Card className="border-none shadow-sm overflow-hidden bg-white dark:bg-card rounded-tr-2xl rounded-bl-2xl rounded-tl-none rounded-br-none">
         <CardHeader className="bg-slate-50/50 dark:bg-muted border-b dark:border-border">
           <CardTitle className="text-lg font-bold capitalize text-slate-900 dark:text-foreground">{view} Directory</CardTitle>
         </CardHeader>
@@ -169,7 +168,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                       <div className="text-[10px] text-slate-400 dark:text-muted-foreground font-medium">{user.email}</div>
                     </TableCell>
                     <TableCell>
-                      <Badge className={user.status === 'Active' ? 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]' : 'bg-slate-100 text-slate-500 dark:bg-muted dark:text-muted-foreground'} variant="outline">
+                      <Badge className={cn("text-[10px] font-black uppercase tracking-widest rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none", user.status === 'Active' ? 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]' : 'bg-slate-100 text-slate-500 dark:bg-muted dark:text-muted-foreground')} variant="outline">
                         {user.status || 'Active'}
                       </Badge>
                     </TableCell>
@@ -181,7 +180,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                           className="h-8 w-8 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none hover:bg-slate-100 dark:hover:bg-sidebar-accent"
                           onClick={() => setEditingUser(user)}
                         >
-                          <Leaf className="h-4 w-4" />
+                          <Leaf className="h-4 w-4 text-green-600" />
                         </Button>
                         <Button 
                           variant="ghost" 
@@ -207,21 +206,21 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
       </Card>
 
       <Dialog open={!!editingUser} onOpenChange={(open) => !open && setEditingUser(null)}>
-        <DialogContent className="rounded-3xl sm:max-w-[480px] p-0 overflow-hidden border-none shadow-2xl">
+        <DialogContent className="rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none sm:max-w-[480px] p-0 overflow-hidden border-none shadow-2xl">
           <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border">
             <DialogTitle className="text-xl font-black tracking-tight uppercase text-slate-400">Admin Control Center</DialogTitle>
           </DialogHeader>
           {editingUser && (
             <div className="p-8 space-y-4">
               <div className="flex items-center gap-4 mb-4">
-                <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-black text-lg">
+                <div className="h-12 w-12 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-primary/10 flex items-center justify-center text-primary font-black text-lg">
                   {editingUser.firstName?.[0]}{editingUser.lastName?.[0]}
                 </div>
                 <div className="space-y-0.5">
                   <p className="font-bold text-slate-900 dark:text-foreground leading-none">{editingUser.firstName} {editingUser.lastName}</p>
                   <p className="text-xs text-slate-500 font-medium">{editingUser.email}</p>
                 </div>
-                <Badge className="ml-auto bg-green-500/10 text-green-600 border-none font-bold uppercase text-[9px] tracking-widest">{editingUser.status || 'Active'}</Badge>
+                <Badge className="ml-auto bg-green-500/10 text-green-600 border-none font-bold uppercase text-[9px] tracking-widest rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none">{editingUser.status || 'Active'}</Badge>
               </div>
 
               <div className="flex flex-col gap-3">
@@ -259,7 +258,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
       </Dialog>
 
       <Dialog open={!!viewingCropsForUser} onOpenChange={(open) => !open && setViewingCropsForUser(null)}>
-        <DialogContent className="rounded-3xl sm:max-w-[900px] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-card">
+        <DialogContent className="rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none sm:max-w-[900px] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-card">
           <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border flex-row items-center gap-4 space-y-0">
             <Button 
               variant="ghost" 
@@ -300,11 +299,11 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                     </TableCell>
                     <TableCell>
                       <Badge 
-                        className={`text-[10px] uppercase font-black px-2.5 py-0.5 border-none ${
+                        className={cn("text-[10px] uppercase font-black px-2.5 py-0.5 border-none rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none", 
                           crop.status === "available" ? "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]" : 
                           crop.status === "invalid" ? "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400" : 
                           "bg-slate-100 text-slate-500 dark:bg-sidebar-accent dark:text-sidebar-foreground"
-                        }`}
+                        )}
                       >
                         {crop.status || "pending"}
                       </Badge>

@@ -52,7 +52,7 @@ ALWAYS:
 - Mention which source the price came from (Agmarknet, e-NAM, Rythu Bazaar, etc.).
 - Mention the date of the price data.
 - If today's specific data is not available, provide the latest available data (no older than 48 hours) and state "Latest available: [date]" in the note.
-- DO NOT return "Rate Unavailable" or placeholders. Use real trading data.`,
+- Return ONLY the structured JSON response.`,
 });
 
 export const fetchSingleCropPrice = ai.defineFlow(

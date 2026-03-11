@@ -25,6 +25,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { TrendingUp, MapPin, Loader2, Send } from "lucide-react"
 import { fetchMarketPrices } from "@/ai/flows/market-prices-flow"
 import { toast } from "@/hooks/use-toast"
+import { cn } from "@/lib/utils"
 
 const DISTRICTS_BY_STATE: Record<string, string[]> = {
   telangana: [
@@ -65,7 +66,6 @@ export default function MarketPricesPage() {
     try {
       const result = await fetchMarketPrices({ state, district })
       setFetchedData(result)
-      // Initialize all items as selected by default
       setSelectedIndices(new Set(result.prices.map((_: any, i: number) => i)))
       toast({ title: "Search Complete", description: `Fetched verified rates for ${district}.` })
     } catch (err) {
@@ -96,8 +96,6 @@ export default function MarketPricesPage() {
       })
       await Promise.all(promises)
       toast({ title: "Batch Published", description: `${toPublish.length} items successfully updated.` })
-      
-      // Clear published items from local view or reset
       setFetchedData(null)
       setSelectedIndices(new Set())
     } catch (e) {
@@ -125,7 +123,7 @@ export default function MarketPricesPage() {
         </div>
         
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 bg-white dark:bg-card px-3 py-1.5 rounded-lg border dark:border-border shadow-sm">
+          <div className="flex items-center gap-2 bg-white dark:bg-card px-3 py-1.5 rounded-tr-xl rounded-bl-xl border dark:border-border shadow-sm">
             <MapPin className="h-4 w-4 text-primary" />
             <Select value={state} onValueChange={(val) => { setState(val); setDistrict(""); }}>
               <SelectTrigger className="w-[160px] border-none shadow-none focus:ring-0 text-xs font-bold bg-transparent">
@@ -140,7 +138,7 @@ export default function MarketPricesPage() {
             </Select>
           </div>
 
-          <div className="flex items-center gap-2 bg-white dark:bg-card px-3 py-1.5 rounded-lg border dark:border-border shadow-sm">
+          <div className="flex items-center gap-2 bg-white dark:bg-card px-3 py-1.5 rounded-tr-xl rounded-bl-xl border dark:border-border shadow-sm">
             <MapPin className="h-4 w-4 text-slate-400 dark:text-muted-foreground" />
             <Select value={district} onValueChange={setDistrict}>
               <SelectTrigger className="w-[180px] border-none shadow-none focus:ring-0 text-xs font-bold bg-transparent">
@@ -157,7 +155,7 @@ export default function MarketPricesPage() {
           <Button 
             onClick={handleSync} 
             disabled={isFetching || isPublishing}
-            className="rounded-lg bg-primary hover:bg-primary/90 px-8 h-10"
+            className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-primary hover:bg-primary/90 px-8 h-10 font-bold"
           >
             {isFetching ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
             Search
@@ -165,7 +163,7 @@ export default function MarketPricesPage() {
         </div>
       </div>
 
-      <Card className="border-none dark:border dark:border-border shadow-sm overflow-hidden bg-white dark:bg-card">
+      <Card className="border-none dark:border dark:border-border shadow-sm overflow-hidden bg-white dark:bg-card rounded-tr-2xl rounded-bl-2xl rounded-tl-none rounded-br-none">
         <CardHeader className="bg-slate-50/50 dark:bg-muted px-6 py-4 border-b dark:border-border">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -176,7 +174,7 @@ export default function MarketPricesPage() {
               <Button 
                 onClick={handleApproveSelected} 
                 disabled={isPublishing || selectedIndices.size === 0}
-                className="rounded-lg bg-green-600 hover:bg-green-700 px-6 h-9 gap-2 text-xs font-bold shadow-md shadow-green-600/20"
+                className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-green-600 hover:bg-green-700 px-6 h-9 gap-2 text-xs font-bold shadow-md"
               >
                 {isPublishing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
                 Publish Selected ({selectedIndices.size})
@@ -188,9 +186,7 @@ export default function MarketPricesPage() {
           <Table>
             <TableHeader className="bg-slate-50 dark:bg-muted">
               <TableRow className="dark:border-border">
-                <TableHead className="w-[50px] px-6">
-                  {/* Checkbox removed from header */}
-                </TableHead>
+                <TableHead className="w-[50px] px-6"></TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Crop Analysis</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Market Category</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Min/Max (Per KG)</TableHead>
@@ -219,7 +215,7 @@ export default function MarketPricesPage() {
                       <div className="text-[10px] text-slate-400 dark:text-muted-foreground font-bold uppercase tracking-widest">{item.sourceMarket}</div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-[10px] uppercase font-bold px-2 py-0 dark:border-border dark:text-sidebar-foreground">
+                      <Badge variant="outline" className="text-[10px] uppercase font-bold px-2 py-0 dark:border-border dark:text-sidebar-foreground rounded-tr-md rounded-bl-md rounded-tl-none rounded-br-none">
                         {item.category}
                       </Badge>
                     </TableCell>
@@ -227,7 +223,7 @@ export default function MarketPricesPage() {
                       ₹{item.min_price_per_kg} - ₹{item.max_price_per_kg}
                     </TableCell>
                     <TableCell>
-                      <Badge className="bg-primary/10 text-primary border-none font-bold">
+                      <Badge className="bg-primary/10 text-primary border-none font-bold rounded-tr-md rounded-bl-md rounded-tl-none rounded-br-none">
                         ₹{item.modal_price_per_kg}/KG
                       </Badge>
                     </TableCell>

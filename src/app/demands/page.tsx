@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from "react"
@@ -53,15 +52,14 @@ export default function DemandsPage() {
     }
   }
 
-  // Simple supply-demand gap analysis
-  const analyzeGap = (cropName: string | undefined) => {
+  const analyzeGap = (cropName: string | undefined | null) => {
     if (!cropName) return { supply: 0, demand: 0, gap: 0 };
     
-    const normalizedName = cropName.toLowerCase().trim();
+    const normalizedName = cropName.toString().toLowerCase().trim();
     
-    const supply = crops?.filter(c => (c.cropName || "").toLowerCase().trim() === normalizedName)
+    const supply = crops?.filter(c => (c.cropName || "").toString().toLowerCase().trim() === normalizedName)
       .reduce((acc, c) => acc + (c.quantity || 0), 0) || 0
-    const demand = demands?.filter(d => (d.crop_name || "").toLowerCase().trim() === normalizedName)
+    const demand = demands?.filter(d => (d.crop_name || "").toString().toLowerCase().trim() === normalizedName)
       .reduce((acc, d) => acc + (d.quantity_needed || d.quantity || 0), 0) || 0
     return { supply, demand, gap: demand - supply }
   }
@@ -76,23 +74,23 @@ export default function DemandsPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
-        <Card className="md:col-span-1 border-none shadow-sm bg-white dark:bg-card">
+        <Card className="md:col-span-1 border-none shadow-sm bg-white dark:bg-card rounded-tr-2xl rounded-bl-2xl rounded-tl-none rounded-br-none overflow-hidden">
           <CardHeader>
             <CardTitle className="text-sm font-black uppercase tracking-widest text-slate-400">Log Consumer Demand</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input placeholder="Crop Name (e.g. Rice)" value={newDemand.crop_name} onChange={e => setNewDemand({...newDemand, crop_name: e.target.value})} />
-            <Input type="number" placeholder="Quantity Needed (KG)" value={newDemand.quantity} onChange={e => setNewDemand({...newDemand, quantity: Number(e.target.value)})} />
-            <Input placeholder="District" value={newDemand.district} onChange={e => setNewDemand({...newDemand, district: e.target.value})} />
-            <Input type="number" placeholder="Target Price (per KG)" value={newDemand.target_price} onChange={e => setNewDemand({...newDemand, target_price: Number(e.target.value)})} />
-            <Button onClick={handleAddDemand} disabled={isAdding} className="w-full h-12 rounded-xl bg-slate-900 text-white font-bold">
+            <Input placeholder="Crop Name (e.g. Rice)" value={newDemand.crop_name} onChange={e => setNewDemand({...newDemand, crop_name: e.target.value})} className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none" />
+            <Input type="number" placeholder="Quantity Needed (KG)" value={newDemand.quantity} onChange={e => setNewDemand({...newDemand, quantity: Number(e.target.value)})} className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none" />
+            <Input placeholder="District" value={newDemand.district} onChange={e => setNewDemand({...newDemand, district: e.target.value})} className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none" />
+            <Input type="number" placeholder="Target Price (per KG)" value={newDemand.target_price} onChange={e => setNewDemand({...newDemand, target_price: Number(e.target.value)})} className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none" />
+            <Button onClick={handleAddDemand} disabled={isAdding} className="w-full h-12 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-slate-900 text-white font-bold">
               {isAdding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Update Demand Log
             </Button>
           </CardContent>
         </Card>
 
-        <Card className="md:col-span-2 border-none shadow-sm overflow-hidden bg-white dark:bg-card">
+        <Card className="md:col-span-2 border-none shadow-sm overflow-hidden bg-white dark:bg-card rounded-tr-2xl rounded-bl-2xl rounded-tl-none rounded-br-none">
           <CardHeader className="bg-slate-50/50 dark:bg-muted border-b dark:border-border">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-primary" />
@@ -123,7 +121,7 @@ export default function DemandsPage() {
                         <TableCell className="text-sm font-mono font-bold text-blue-600">{demand.toLocaleString()}</TableCell>
                         <TableCell className="text-sm font-mono font-bold text-green-600">{supply.toLocaleString()}</TableCell>
                         <TableCell className="px-6 text-right">
-                          <Badge className={gap > 0 ? "bg-red-100 text-red-600" : "bg-green-100 text-green-600"}>
+                          <Badge className={cn("text-[10px] font-black uppercase rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none px-2.5", gap > 0 ? "bg-red-100 text-red-600" : "bg-green-100 text-green-600")}>
                             {gap > 0 ? `Shortage: ${gap}KG` : "Surplus Available"}
                           </Badge>
                         </TableCell>
