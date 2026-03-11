@@ -5,5 +5,6 @@ export const firebaseConfig = {
   projectId: "farm2home-4a7a2",
   storageBucket: "farm2home-4a7a2.firebasestorage.app",
   messagingSenderId: "343445973692",
-  appId: "1:343445973692:web:c1a5b3000f32b50268feb9"
+  appId: "1:343445973692:web:c1a5b3000f32b50268feb9",
+  measurementId: "G-LGYM47DNDY"
 };

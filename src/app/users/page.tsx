@@ -71,10 +71,8 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
       return
     }
 
-    const userId = Math.random().toString(36).substring(7); // Temporary logic for manual entry
     addDocumentNonBlocking(collection(firestore, "users"), {
       ...newUser,
-      id: userId,
       status: "Active",
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
@@ -275,7 +273,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
       </Dialog>
 
       <Dialog open={!!editingUser} onOpenChange={(open) => !open && setEditingUser(null)}>
-        <DialogContent className="rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none sm:max-w-[480px] p-0 overflow-hidden border-none shadow-2xl">
+        <DialogContent className="rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none sm:max-w-[480px] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-card">
           <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border">
             <DialogTitle className="text-xl font-black tracking-tight uppercase text-slate-400">Admin Control Center</DialogTitle>
           </DialogHeader>
