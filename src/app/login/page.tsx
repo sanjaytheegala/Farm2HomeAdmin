@@ -115,10 +115,6 @@ export default function LoginPage() {
             </form>
           </CardContent>
         </Card>
-        
-        <p className="text-center text-[10px] text-slate-400 dark:text-muted-foreground/40 font-medium uppercase tracking-widest">
-          Farm2Home Protocol v4.0.2
-        </p>
       </div>
     </div>
   )
