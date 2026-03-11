@@ -88,7 +88,7 @@ export default function LoginPage() {
                   required 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-xl focus:ring-cyan-500/20 text-slate-900 dark:text-foreground"
+                  className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-cyan-500/20 text-slate-900 dark:text-foreground"
                 />
               </div>
               
@@ -101,13 +101,13 @@ export default function LoginPage() {
                   required 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-xl focus:ring-cyan-500/20 text-slate-900 dark:text-foreground"
+                  className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-cyan-500/20 text-slate-900 dark:text-foreground"
                 />
               </div>
 
               <Button 
                 type="submit" 
-                className="w-full h-12 bg-cyan-500 hover:bg-cyan-600 text-slate-900 dark:text-slate-900 rounded-xl font-bold shadow-xl transition-all active:scale-[0.98] mt-4 border-none" 
+                className="w-full h-12 bg-cyan-500 hover:bg-cyan-600 text-slate-900 dark:text-slate-900 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none font-bold shadow-xl transition-all active:scale-[0.98] mt-4 border-none" 
                 disabled={isSubmitting}
               >
                 {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Authenticate Access"}
