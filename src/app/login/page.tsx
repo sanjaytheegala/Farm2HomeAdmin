@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from "react"
@@ -70,7 +69,7 @@ export default function LoginPage() {
           <p className="text-slate-500 dark:text-muted-foreground text-sm">Authorized personnel only</p>
         </div>
 
-        <Card className="border-none shadow-2xl rounded-3xl overflow-hidden bg-white dark:bg-card">
+        <Card className="border-none shadow-2xl rounded-tl-none rounded-br-none rounded-tr-[3rem] rounded-bl-[3rem] overflow-hidden bg-gradient-to-br from-white to-red-600 dark:from-slate-900 dark:to-red-950">
           <CardContent className="p-8">
             {error && (
               <Alert variant="destructive" className="mb-6 rounded-xl border-none bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400">
@@ -81,7 +80,7 @@ export default function LoginPage() {
             
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-muted-foreground/60 ml-1">Admin Email</Label>
+                <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest text-slate-900 dark:text-slate-300 ml-1">Admin Email</Label>
                 <Input 
                   id="email" 
                   type="email" 
@@ -89,12 +88,12 @@ export default function LoginPage() {
                   required 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-12 bg-slate-50 dark:bg-muted border-slate-100 dark:border-border rounded-xl focus:ring-[#4fa0ff]/20 text-slate-900 dark:text-foreground"
+                  className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-xl focus:ring-cyan-500/20 text-slate-900 dark:text-foreground"
                 />
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-muted-foreground/60 ml-1">Security Key</Label>
+                <Label htmlFor="password" className="text-[10px] font-bold uppercase tracking-widest text-slate-900 dark:text-slate-300 ml-1">Security Key</Label>
                 <Input 
                   id="password" 
                   type="password" 
@@ -102,13 +101,13 @@ export default function LoginPage() {
                   required 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-12 bg-slate-50 dark:bg-muted border-slate-100 dark:border-border rounded-xl focus:ring-[#4fa0ff]/20 text-slate-900 dark:text-foreground"
+                  className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-xl focus:ring-cyan-500/20 text-slate-900 dark:text-foreground"
                 />
               </div>
 
               <Button 
                 type="submit" 
-                className="w-full h-12 bg-slate-900 dark:bg-primary dark:text-white hover:bg-slate-800 text-white rounded-xl font-bold shadow-xl transition-all active:scale-[0.98] mt-4" 
+                className="w-full h-12 bg-cyan-500 hover:bg-cyan-600 text-slate-900 dark:text-slate-900 rounded-xl font-bold shadow-xl transition-all active:scale-[0.98] mt-4 border-none" 
                 disabled={isSubmitting}
               >
                 {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Authenticate Access"}
