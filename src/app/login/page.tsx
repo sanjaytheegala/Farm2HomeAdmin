@@ -63,10 +63,10 @@ export default function LoginPage() {
       <div className="w-full max-w-[400px] space-y-8">
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-bold tracking-tight text-slate-800 dark:text-foreground">Admin Console</h1>
-          <p className="text-slate-500 dark:text-muted-foreground text-sm font-medium">Authorized personnel only</p>
+          <p className="text-slate-500 dark:text-muted-foreground text-sm font-medium">Restricted Access Protocol</p>
         </div>
 
-        <Card className="border-none shadow-2xl rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none overflow-hidden bg-gradient-to-br from-white to-red-600 dark:from-slate-900 dark:to-red-950">
+        <Card className="border-none rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none overflow-hidden bg-gradient-to-br from-white to-red-600 dark:from-slate-900 dark:to-red-950">
           <CardContent className="p-8">
             {error && (
               <Alert variant="destructive" className="mb-6 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-none bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400">
@@ -104,7 +104,7 @@ export default function LoginPage() {
 
               <Button 
                 type="submit" 
-                className="w-full h-12 bg-cyan-500 hover:bg-cyan-600 text-slate-900 dark:text-slate-900 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none font-bold shadow-xl transition-all active:scale-[0.98] mt-4 border-none" 
+                className="w-full h-12 bg-cyan-500 hover:bg-cyan-600 text-slate-900 dark:text-slate-900 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none font-bold transition-all active:scale-[0.98] mt-4 border-none" 
                 disabled={isSubmitting}
               >
                 {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Authenticate Access"}

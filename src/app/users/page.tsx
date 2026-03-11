@@ -16,7 +16,6 @@ import {
   Loader2,
   ShieldCheck,
   ShieldAlert,
-  Leaf,
   MapPin,
   XCircle,
   ArrowLeft,
@@ -151,7 +150,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
           </div>
           <Button 
             onClick={() => setIsAddingUser(true)}
-            className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 px-6 shadow-sm dark:bg-primary dark:text-white font-bold h-11 active:scale-95 transition-all"
+            className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 px-6 shadow-none dark:bg-primary dark:text-white font-bold h-11 active:scale-95 transition-all"
           >
             <Plus className="h-4 w-4" /> Add User
           </Button>
@@ -168,7 +167,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
         />
       </div>
 
-      <Card className="border-none shadow-sm overflow-hidden bg-white dark:bg-card rounded-tr-2xl rounded-bl-2xl rounded-tl-none rounded-br-none">
+      <Card className="border-none shadow-none overflow-hidden bg-white dark:bg-card rounded-tr-2xl rounded-bl-2xl rounded-tl-none rounded-br-none">
         <CardHeader className="bg-slate-50/50 dark:bg-muted border-b dark:border-border">
           <CardTitle className="text-lg font-bold capitalize text-slate-900 dark:text-foreground">{view} Directory</CardTitle>
         </CardHeader>
@@ -233,7 +232,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
 
       {/* Add User Dialog */}
       <Dialog open={isAddingUser} onOpenChange={setIsAddingUser}>
-        <DialogContent className="rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none sm:max-w-[480px] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-card">
+        <DialogContent className="rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none sm:max-w-[480px] p-0 overflow-hidden border-none shadow-none bg-white dark:bg-card">
           <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border">
             <DialogTitle className="text-xl font-black tracking-tight uppercase text-slate-900 dark:text-white">Provision Account</DialogTitle>
           </DialogHeader>
@@ -264,7 +263,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                 </SelectContent>
               </Select>
             </div>
-            <Button onClick={handleCreateUser} className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none mt-4 shadow-xl active:scale-95 transition-all">
+            <Button onClick={handleCreateUser} className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none mt-4 shadow-none active:scale-95 transition-all">
               Initialize Protocol
             </Button>
           </div>
@@ -272,7 +271,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
       </Dialog>
 
       <Dialog open={!!editingUser} onOpenChange={(open) => !open && setEditingUser(null)}>
-        <DialogContent className="rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none sm:max-w-[480px] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-card">
+        <DialogContent className="rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none sm:max-w-[480px] p-0 overflow-hidden border-none shadow-none bg-white dark:bg-card">
           <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border">
             <DialogTitle className="text-xl font-black tracking-tight uppercase text-slate-400">Admin Control Center</DialogTitle>
           </DialogHeader>
@@ -314,7 +313,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                     setEditingUser(null);
                   }}
                 >
-                  <Leaf className="h-5 w-5 text-green-600 group-hover:scale-110 transition-transform" />
+                  <Pencil className="h-5 w-5 text-blue-600 group-hover:scale-110 transition-transform" />
                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-muted-foreground">View Listings</span>
                 </Button>
               </div>
@@ -324,7 +323,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
       </Dialog>
 
       <Dialog open={!!viewingCropsForUser} onOpenChange={(open) => !open && setViewingCropsForUser(null)}>
-        <DialogContent className="rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none sm:max-w-[900px] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-card">
+        <DialogContent className="rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none sm:max-w-[900px] p-0 overflow-hidden border-none shadow-none bg-white dark:bg-card">
           <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border flex-row items-center gap-4 space-y-0">
             <Button 
               variant="ghost" 
