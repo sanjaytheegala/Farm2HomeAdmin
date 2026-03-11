@@ -88,7 +88,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
     if (confirm("Permanently delete this user record? This action cannot be undone.")) {
       const userRef = doc(firestore, "users", userId)
       deleteDocumentNonBlocking(userRef)
-      toast({ title: "Deletion Initiated", description: "Request sent to Firestore protocol." })
+      toast({ title: "Deletion Initiated", description: "Record removal command sent." })
     }
   }
 
