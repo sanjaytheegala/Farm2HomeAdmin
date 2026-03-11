@@ -62,11 +62,11 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-background p-4">
       <div className="w-full max-w-[400px] space-y-8">
         <div className="text-center space-y-2">
-          <div className="mx-auto w-16 h-16 bg-gradient-to-br from-[#4fa0ff] to-[#7553f1] rounded-2xl flex items-center justify-center shadow-lg shadow-[#4fa0ff]/20 mb-4 rotate-3 animate-pulse">
+          <div className="mx-auto w-16 h-16 bg-gradient-to-br from-[#4fa0ff] to-[#7553f1] rounded-2xl flex items-center justify-center shadow-lg shadow-[#4fa0ff]/20 mb-4 animate-pulse">
             <ShieldCheck className="text-white h-8 w-8" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-slate-800 dark:text-foreground">Admin Console</h1>
-          <p className="text-slate-500 dark:text-muted-foreground text-sm">Authorized personnel only</p>
+          <p className="text-slate-500 dark:text-muted-foreground text-sm font-medium">Restricted Access: Administrative Protocol Required</p>
         </div>
 
         <Card className="border-none shadow-2xl rounded-tl-none rounded-br-none rounded-tr-[3rem] rounded-bl-[3rem] overflow-hidden bg-gradient-to-br from-white to-red-600 dark:from-slate-900 dark:to-red-950">
