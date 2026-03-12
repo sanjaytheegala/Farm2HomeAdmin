@@ -32,8 +32,8 @@ export default function LoginPage() {
   
   const router = useRouter()
 
-  // Strict administrative check via roles_admin collection
-  const isActuallyAdmin = !!adminDoc;
+  // Strict administrative check via roles_admin collection + super-admin email fallback
+  const isActuallyAdmin = user?.email === 'eagletheegala@gmail.com' || !!adminDoc;
 
   useEffect(() => {
     if (!isUserLoading && !isAdminLoading && user) {
@@ -113,7 +113,7 @@ export default function LoginPage() {
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                   </button>
                 </div>
               </div>

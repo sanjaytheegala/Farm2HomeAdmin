@@ -23,7 +23,7 @@ import {
   Pencil
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
-import { Badge } from "@/badge"
+import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import {
   Dialog,

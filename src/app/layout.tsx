@@ -23,8 +23,8 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
 
-  // Strict administrative authorization via roles_admin collection
-  const isActuallyAdmin = !!adminDoc;
+  // Master administrative check including hardcoded super-admin email
+  const isActuallyAdmin = user?.email === 'eagletheegala@gmail.com' || !!adminDoc;
 
   useEffect(() => {
     if (!isUserLoading && !isAdminLoading) {
