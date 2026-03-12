@@ -54,8 +54,8 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
   const cropsQuery = useMemoFirebase(() => collection(firestore, "crops"), [firestore])
   const { data: allCrops } = useCollection(cropsQuery)
 
-  const ordersQuery = useMemoFirebase(() => collection(firestore, "orders"), [firestore])
-  const { data: allOrders } = useCollection(ordersQuery)
+  const complaintsQuery = useMemoFirebase(() => collection(firestore, "complaints"), [firestore])
+  const { data: allComplaints } = useCollection(complaintsQuery)
 
   const filteredUsers = (users || []).filter(u => {
     const roleMatch = u.role?.toLowerCase() === view
@@ -87,26 +87,31 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
 
   function handleDelete(userId: string) {
     if (!userId) return;
-    if (confirm("PROCEED WITH HARD PURGE? This will permanently delete the user record and ALL associated inventory/orders. This protocol cannot be reversed.")) {
+    if (confirm("INITIATE SCOPED CLEANUP? This will permanently delete the user profile, associated active crops (excluding 'sold out'), and all complaints. Transaction history will be preserved.")) {
+      
       // 1. Hard delete the primary user document
       const userRef = doc(firestore, "users", userId);
       deleteDocumentNonBlocking(userRef);
       
-      // 2. Purge associated Inventory (Crops)
-      const farmerCrops = (allCrops || []).filter(c => c.farmerId === userId);
-      farmerCrops.forEach(crop => {
+      // 2. Conditional Crop Cleanup: Delete all crops except 'sold out'
+      const cropsToRemove = (allCrops || []).filter(c => 
+        c.farmerId === userId && c.status?.toLowerCase() !== 'sold out'
+      );
+      cropsToRemove.forEach(crop => {
         deleteDocumentNonBlocking(doc(firestore, "crops", crop.id));
       });
 
-      // 3. Purge associated Transaction Records (Orders)
-      const userOrders = (allOrders || []).filter(o => o.customerId === userId || o.farmerId === userId);
-      userOrders.forEach(order => {
-        deleteDocumentNonBlocking(doc(firestore, "orders", order.id));
+      // 3. Complaint Management: Delete all complaints filed by or against this user
+      const complaintsToRemove = (allComplaints || []).filter(comp => comp.userId === userId);
+      complaintsToRemove.forEach(complaint => {
+        deleteDocumentNonBlocking(doc(firestore, "complaints", complaint.id));
       });
 
+      // Note: Orders (Transaction Records) are NOT deleted per requirements to maintain history.
+
       toast({ 
-        title: "Hard Purge Protocol Initialized", 
-        description: `Removed user and ${farmerCrops.length + userOrders.length} associated records.` 
+        title: "Scoped Cleanup Success", 
+        description: `User purged. ${cropsToRemove.length} crops and ${complaintsToRemove.length} complaints removed.` 
       });
     }
   }
