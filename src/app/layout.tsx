@@ -23,8 +23,8 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
 
-  // Master administrative check including hardcoded super-admin email fallback
-  const isActuallyAdmin = user?.email === 'eagletheegala@gmail.com' || !!adminDoc;
+  // Strict administrative check relying exclusively on the roles_admin collection
+  const isActuallyAdmin = !!adminDoc;
 
   useEffect(() => {
     if (!isUserLoading && !isAdminLoading) {

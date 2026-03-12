@@ -6,14 +6,7 @@ service cloud.firestore {
     }
     
     function isAdmin() {
-      return isSignedIn() && (
-        request.auth.token.email == 'eagletheegala@gmail.com' ||
-        exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid))
-      );
-    }
-    
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
 
     // Absolute administrative power for all collections
@@ -22,10 +15,10 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow get: if isOwner(userId) || isAdmin();
+      allow get: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
       allow list: if isAdmin();
       allow create: if true; 
-      allow update: if isOwner(userId) || isAdmin();
+      allow update: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
       allow delete: if isAdmin();
     }
 
@@ -37,26 +30,22 @@ service cloud.firestore {
 
     match /market_rates/{rateId} {
       allow read: if true;
-      allow write, delete: if isAdmin();
+      allow write: if isAdmin();
     }
 
     match /market_demands/{demandId} {
       allow read: if true;
-      allow write, delete: if isAdmin();
+      allow write: if isAdmin();
     }
 
     match /complaints/{complaintId} {
-      allow list: if isAdmin();
-      allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isSignedIn();
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow read, update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
     }
 
     match /orders/{orderId} {
-      allow list: if isAdmin();
-      allow get: if isSignedIn() && (isAdmin() || (resource != null && (resource.data.customerId == request.auth.uid || resource.data.farmerId == request.auth.uid)));
       allow create: if isSignedIn();
-      allow update, delete: if isAdmin();
+      allow read, update, delete: if isAdmin() || (isSignedIn() && (resource.data.customerId == request.auth.uid || resource.data.farmerId == request.auth.uid));
     }
 
     match /roles_admin/{uid} {
