@@ -23,7 +23,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
 
-  // Master administrative check including hardcoded super-admin email
+  // Master administrative check including hardcoded super-admin email fallback
   const isActuallyAdmin = user?.email === 'eagletheegala@gmail.com' || !!adminDoc;
 
   useEffect(() => {
@@ -39,7 +39,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   if (isUserLoading || isAdminLoading) {
     return (
       <div className="flex h-screen w-full flex-col items-center justify-center bg-slate-50 dark:bg-background gap-4">
-        <Loader2 className="h-8 w-8 animate-spin text-[#4fa0ff]" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-muted-foreground">Initializing Protocol...</p>
       </div>
     )
