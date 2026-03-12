@@ -87,11 +87,13 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
 
   function handleDelete(userId: string) {
     if (!userId) return;
-    if (confirm("INITIATE SCOPED CLEANUP? This will permanently delete the user profile, associated active crops (excluding 'sold out'), and all complaints. Transaction history will be preserved.")) {
+    if (confirm("Confirm SCOPED CLEANUP for this user? This will permanently delete the user profile, associated active crops (excluding 'sold out'), and all complaints. Transaction history is preserved.")) {
       
+      // 1. Hard-delete the primary user document
       const userRef = doc(firestore, "users", userId);
       deleteDocumentNonBlocking(userRef);
       
+      // 2. Conditional Crop Cleanup: Delete all EXCEPT status == 'Sold out'
       const cropsToRemove = (allCrops || []).filter(c => 
         c.farmerId === userId && c.status?.toLowerCase() !== 'sold out'
       );
@@ -99,13 +101,14 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
         deleteDocumentNonBlocking(doc(firestore, "crops", crop.id));
       });
 
+      // 3. Complaint Management: Delete all active complaints filed by or against this user
       const complaintsToRemove = (allComplaints || []).filter(comp => comp.userId === userId);
       complaintsToRemove.forEach(complaint => {
         deleteDocumentNonBlocking(doc(firestore, "complaints", complaint.id));
       });
 
       toast({ 
-        title: "Scoped Cleanup Success", 
+        title: "Deletion Protocol Executed", 
         description: `User purged. ${cropsToRemove.length} crops and ${complaintsToRemove.length} complaints removed.` 
       });
     }
@@ -207,15 +210,15 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredUsers.map((user) => (
-                  <TableRow key={user.id} className="hover:bg-slate-50 dark:hover:bg-accent transition-colors border-b dark:border-border last:border-0">
+                {filteredUsers.map((participant) => (
+                  <TableRow key={participant.id} className="hover:bg-slate-50 dark:hover:bg-accent transition-colors border-b dark:border-border last:border-0">
                     <TableCell className="px-6">
-                      <div className="font-bold text-slate-900 dark:text-foreground">{user.firstName} {user.lastName}</div>
-                      <div className="text-[10px] text-slate-400 dark:text-muted-foreground font-medium">{user.email}</div>
+                      <div className="font-bold text-slate-900 dark:text-foreground">{participant.firstName} {participant.lastName}</div>
+                      <div className="text-[10px] text-slate-400 dark:text-muted-foreground font-medium">{participant.email}</div>
                     </TableCell>
                     <TableCell>
-                      <Badge className={cn("text-[10px] font-black uppercase tracking-widest rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none", user.status === 'Active' ? 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]' : 'bg-slate-100 text-slate-500 dark:bg-muted dark:text-muted-foreground')} variant="outline">
-                        {user.status || 'Active'}
+                      <Badge className={cn("text-[10px] font-black uppercase tracking-widest rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none", participant.status === 'Active' ? 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]' : 'bg-slate-100 text-slate-500 dark:bg-muted dark:text-muted-foreground')} variant="outline">
+                        {participant.status || 'Active'}
                       </Badge>
                     </TableCell>
                     <TableCell className="px-6 text-right">
@@ -224,7 +227,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                           variant="ghost" 
                           size="icon" 
                           className="h-9 w-9 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none hover:bg-slate-100 dark:hover:bg-sidebar-accent transition-all active:scale-90"
-                          onClick={() => setEditingUser(user)}
+                          onClick={() => setEditingUser(participant)}
                         >
                           <Pencil className="h-4 w-4 text-slate-600 dark:text-sidebar-foreground" />
                         </Button>
@@ -232,7 +235,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                           variant="ghost" 
                           size="icon" 
                           className="h-9 w-9 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all active:scale-90"
-                          onClick={() => handleDelete(user.id)}
+                          onClick={() => handleDelete(participant.id)}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>

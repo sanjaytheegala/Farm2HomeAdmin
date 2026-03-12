@@ -25,7 +25,10 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
   // Recognize master email or roles_admin existence for authorization
-  const isActuallyAdmin = !!adminDoc || user?.email === 'eagletheegala@gmail.com';
+  // UID 9D6tcHS3AYRyez91BjcQHu0Bw5h2 is the master admin UID for eagletheegala@gmail.com
+  const isActuallyAdmin = !!adminDoc || 
+                          user?.email === 'eagletheegala@gmail.com' || 
+                          user?.uid === '9D6tcHS3AYRyez91BjcQHu0Bw5h2';
 
   useEffect(() => {
     if (!isUserLoading && !isAdminLoading) {

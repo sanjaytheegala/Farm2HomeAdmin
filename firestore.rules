@@ -7,13 +7,15 @@ service cloud.firestore {
     }
     
     function isAdmin() {
-      // Strictly rely on the roles_admin collection for absolute power
+      // Strictly rely on the roles_admin collection, with absolute master fallback
       return isSignedIn() && (
         exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid)) ||
-        request.auth.token.email == 'eagletheegala@gmail.com'
+        request.auth.token.email == 'eagletheegala@gmail.com' ||
+        request.auth.uid == '9D6tcHS3AYRyez91BjcQHu0Bw5h2'
       );
     }
 
+    // Grant absolute power to administrators across the entire document tree
     match /{document=**} {
       allow read, write: if isAdmin();
     }

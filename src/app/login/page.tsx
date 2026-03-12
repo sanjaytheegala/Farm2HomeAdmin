@@ -33,8 +33,10 @@ export default function LoginPage() {
   
   const router = useRouter()
 
-  // Authorized if present in roles_admin or matching master super-admin email
-  const isActuallyAdmin = !!adminDoc || user?.email === 'eagletheegala@gmail.com';
+  // Authorized if present in roles_admin, matching master email, or master UID
+  const isActuallyAdmin = !!adminDoc || 
+                          user?.email === 'eagletheegala@gmail.com' || 
+                          user?.uid === '9D6tcHS3AYRyez91BjcQHu0Bw5h2';
 
   useEffect(() => {
     if (!isUserLoading && !isAdminLoading && user) {
