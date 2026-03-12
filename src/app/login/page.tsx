@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from "react"
@@ -32,7 +33,7 @@ export default function LoginPage() {
   
   const router = useRouter()
 
-  // High-precision administrative check: recognize master email as super-admin
+  // Authorized if present in roles_admin or matching master super-admin email
   const isActuallyAdmin = !!adminDoc || user?.email === 'eagletheegala@gmail.com';
 
   useEffect(() => {

@@ -89,11 +89,9 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
     if (!userId) return;
     if (confirm("INITIATE SCOPED CLEANUP? This will permanently delete the user profile, associated active crops (excluding 'sold out'), and all complaints. Transaction history will be preserved.")) {
       
-      // 1. Hard delete the primary user document
       const userRef = doc(firestore, "users", userId);
       deleteDocumentNonBlocking(userRef);
       
-      // 2. Conditional Crop Cleanup: Delete all crops except 'sold out'
       const cropsToRemove = (allCrops || []).filter(c => 
         c.farmerId === userId && c.status?.toLowerCase() !== 'sold out'
       );
@@ -101,13 +99,10 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
         deleteDocumentNonBlocking(doc(firestore, "crops", crop.id));
       });
 
-      // 3. Complaint Management: Delete all complaints filed by or against this user
       const complaintsToRemove = (allComplaints || []).filter(comp => comp.userId === userId);
       complaintsToRemove.forEach(complaint => {
         deleteDocumentNonBlocking(doc(firestore, "complaints", complaint.id));
       });
-
-      // Note: Orders (Transaction Records) are NOT deleted per requirements to maintain history.
 
       toast({ 
         title: "Scoped Cleanup Success", 
@@ -225,22 +220,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                     </TableCell>
                     <TableCell className="px-6 text-right">
                       <div className="flex justify-end gap-2">
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-9 w-9 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none hover:bg-slate-100 dark:hover:bg-sidebar-accent transition-all active:scale-90"
-                          onClick={() => setEditingUser(user)}
-                        >
-                          <Pencil className="h-4 w-4 text-blue-600" />
-                        </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-9 w-9 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all active:scale-90"
-                          onClick={() => handleDelete(user.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        {/* Action buttons removed as requested */}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -256,7 +236,6 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
         </CardContent>
       </Card>
 
-      {/* Add User Dialog */}
       <Dialog open={isAddingUser} onOpenChange={setIsAddingUser}>
         <DialogContent className="rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none sm:max-w-[480px] p-0 overflow-hidden border-none shadow-none bg-white dark:bg-card">
           <DialogHeader className="p-8 bg-slate-50/50 dark:bg-muted/50 border-b dark:border-border">

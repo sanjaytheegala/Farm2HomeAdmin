@@ -1,3 +1,4 @@
+
 "use client"
 
 import './globals.css';
@@ -23,7 +24,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
 
-  // High-precision administrative check: fallback to master email if record not yet provisioned
+  // Recognize master email or roles_admin existence for authorization
   const isActuallyAdmin = !!adminDoc || user?.email === 'eagletheegala@gmail.com';
 
   useEffect(() => {
