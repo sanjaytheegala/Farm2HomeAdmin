@@ -32,7 +32,6 @@ export default function LoginPage() {
   
   const router = useRouter()
 
-  // High-precision admin recognition: Collection record OR Master Email
   const isActuallyAdmin = !!adminDoc || user?.email === 'eagletheegala@gmail.com';
 
   useEffect(() => {
@@ -73,10 +72,10 @@ export default function LoginPage() {
           <p className="text-slate-500 dark:text-muted-foreground text-sm font-medium">Authorized personnel only</p>
         </div>
 
-        <Card className="border-none rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none overflow-hidden bg-gradient-to-br from-white to-red-600 dark:from-slate-900 dark:to-red-950 shadow-none">
+        <Card className="border-none rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none overflow-hidden bg-gradient-to-br from-white to-red-600 dark:from-slate-900 dark:to-red-950 !shadow-none">
           <CardContent className="p-8">
             {error && (
-              <Alert variant="destructive" className="mb-6 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-none bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400 shadow-none">
+              <Alert variant="destructive" className="mb-6 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-none bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400 !shadow-none">
                 <AlertCircle className="h-4 w-4" />
                 <AlertDescription className="text-xs font-semibold">{error}</AlertDescription>
               </Alert>
@@ -92,7 +91,7 @@ export default function LoginPage() {
                   required 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-cyan-500/20 text-slate-900 dark:text-foreground shadow-none"
+                  className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-cyan-500/20 text-slate-900 dark:text-foreground !shadow-none"
                 />
               </div>
               
@@ -106,21 +105,21 @@ export default function LoginPage() {
                     required 
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-cyan-500/20 text-slate-900 dark:text-foreground pr-10 shadow-none"
+                    className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-cyan-500/20 text-slate-900 dark:text-foreground pr-10 !shadow-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
               <Button 
                 type="submit" 
-                className="w-full h-12 bg-cyan-500 hover:bg-cyan-600 text-slate-900 dark:text-slate-900 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none font-bold transition-all active:scale-[0.98] mt-4 border-none shadow-none" 
+                className="w-full h-12 bg-cyan-500 hover:bg-cyan-600 text-slate-900 dark:text-slate-900 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none font-bold transition-all active:scale-[0.98] mt-4 border-none !shadow-none" 
                 disabled={isSubmitting}
               >
                 {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Authenticate Access"}
