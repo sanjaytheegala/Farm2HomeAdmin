@@ -23,8 +23,8 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
 
-  // High-precision admin recognition: Collection record OR Master Email
-  const isActuallyAdmin = !!adminDoc || user?.email === 'eagletheegala@gmail.com';
+  // Strict administrative authorization via roles_admin collection
+  const isActuallyAdmin = !!adminDoc;
 
   useEffect(() => {
     if (!isUserLoading && !isAdminLoading) {
