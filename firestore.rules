@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -6,13 +7,14 @@ service cloud.firestore {
     }
     
     function isAdmin() {
+      // Primary administrative check via roles_admin collection or master email
       return isSignedIn() && (
         exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid)) ||
         request.auth.token.email == 'eagletheegala@gmail.com'
       );
     }
 
-    // Absolute administrative power for all collections
+    // Absolute administrative power for all core data paths
     match /{document=**} {
       allow read, write: if isAdmin();
     }

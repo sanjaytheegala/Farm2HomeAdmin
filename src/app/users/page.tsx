@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, use } from "react"
@@ -53,6 +54,9 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
   const cropsQuery = useMemoFirebase(() => collection(firestore, "crops"), [firestore])
   const { data: allCrops } = useCollection(cropsQuery)
 
+  const ordersQuery = useMemoFirebase(() => collection(firestore, "orders"), [firestore])
+  const { data: allOrders } = useCollection(ordersQuery)
+
   const filteredUsers = (users || []).filter(u => {
     const roleMatch = u.role?.toLowerCase() === view
     const searchMatch = (u.firstName?.toLowerCase() || "").includes(searchTerm.toLowerCase()) || 
@@ -83,10 +87,27 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
 
   function handleDelete(userId: string) {
     if (!userId) return;
-    if (confirm("Permanently delete this user record? This action cannot be undone.")) {
-      const userRef = doc(firestore, "users", userId)
-      deleteDocumentNonBlocking(userRef)
-      toast({ title: "Deletion Initiated", description: "Record removal command sent." })
+    if (confirm("PROCEED WITH HARD PURGE? This will permanently delete the user record and ALL associated inventory/orders. This protocol cannot be reversed.")) {
+      // 1. Hard delete the primary user document
+      const userRef = doc(firestore, "users", userId);
+      deleteDocumentNonBlocking(userRef);
+      
+      // 2. Purge associated Inventory (Crops)
+      const farmerCrops = (allCrops || []).filter(c => c.farmerId === userId);
+      farmerCrops.forEach(crop => {
+        deleteDocumentNonBlocking(doc(firestore, "crops", crop.id));
+      });
+
+      // 3. Purge associated Transaction Records (Orders)
+      const userOrders = (allOrders || []).filter(o => o.customerId === userId || o.farmerId === userId);
+      userOrders.forEach(order => {
+        deleteDocumentNonBlocking(doc(firestore, "orders", order.id));
+      });
+
+      toast({ 
+        title: "Hard Purge Protocol Initialized", 
+        description: `Removed user and ${farmerCrops.length + userOrders.length} associated records.` 
+      });
     }
   }
 
