@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useMemo } from "react"
 import { collection, doc } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking } from "@/firebase/index"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -22,7 +22,8 @@ import {
   Sparkles,
   ChevronRight,
   ShieldAlert,
-  CheckCircle2
+  CheckCircle2,
+  Info
 } from "lucide-react"
 import { summarizeComplaints } from "@/ai/flows/summarize-complaints-flow"
 import { toast } from "@/hooks/use-toast"
@@ -34,7 +35,12 @@ export default function ComplaintsPage() {
   
   const firestore = useFirestore()
   const complaintsQuery = useMemoFirebase(() => collection(firestore, "complaints"), [firestore])
-  const { data: complaints, isLoading } = useCollection(complaintsQuery)
+  const { data: complaints, isLoading: isLoadingComplaints } = useCollection(complaintsQuery)
+
+  const usersQuery = useMemoFirebase(() => collection(firestore, "users"), [firestore])
+  const { data: users, isLoading: isLoadingUsers } = useCollection(usersQuery)
+
+  const isLoading = isLoadingComplaints || isLoadingUsers;
 
   async function handleSummarize() {
     if (!complaints || complaints.length === 0) {
@@ -131,7 +137,7 @@ export default function ComplaintsPage() {
         <CardHeader className="bg-slate-50/50 dark:bg-muted border-b dark:border-border">
           <div className="flex items-center gap-2">
             <MessageSquare className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg font-bold">Raw Complaint Log</CardTitle>
+            <CardTitle className="text-lg font-bold">Complaint Resolution Center</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="p-0">
@@ -142,43 +148,74 @@ export default function ComplaintsPage() {
           ) : (
             <Table>
               <TableHeader className="bg-slate-50 dark:bg-muted">
-                <TableRow className="dark:border-border">
-                  <TableHead className="px-6 font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Subject</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Description</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Status</TableHead>
-                  <TableHead className="px-6 text-right font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Action</TableHead>
+                <TableRow className="dark:border-border text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">
+                  <TableHead className="px-6 font-bold">Filed By</TableHead>
+                  <TableHead className="font-bold">Regarding</TableHead>
+                  <TableHead className="font-bold">Details</TableHead>
+                  <TableHead className="font-bold">Date</TableHead>
+                  <TableHead className="font-bold">Status</TableHead>
+                  <TableHead className="px-6 text-right font-bold">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {complaints?.map((complaint) => (
-                  <TableRow key={complaint.id} className="hover:bg-slate-50 dark:hover:bg-accent transition-colors border-b dark:border-border last:border-0">
-                    <TableCell className="px-6">
-                      <div className="font-bold text-slate-900 dark:text-foreground">{complaint.subject}</div>
-                    </TableCell>
-                    <TableCell className="max-w-md">
-                      <p className="text-sm text-slate-600 dark:text-muted-foreground line-clamp-1">{complaint.description}</p>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className={cn("text-[10px] font-black uppercase rounded-tr-md rounded-bl-md rounded-tl-none rounded-br-none", complaint.status === 'Resolved' ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500')} variant="outline">
-                        {complaint.status || 'Pending'}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="px-6 text-right">
-                      {complaint.status !== 'Resolved' ? (
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          onClick={() => handleResolve(complaint.id)}
-                          className="h-8 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 text-primary font-bold text-[10px] uppercase hover:bg-primary/10"
-                        >
-                          Resolve <CheckCircle2 className="h-3 w-3" />
-                        </Button>
-                      ) : (
-                        <span className="text-[10px] font-black text-green-600 uppercase tracking-widest pr-4">Resolved</span>
-                      )}
+                {complaints && complaints.length > 0 ? (
+                  complaints.map((complaint) => {
+                    const reporter = users?.find(u => u.id === complaint.reporterId);
+                    const accused = users?.find(u => u.id === complaint.reportedId);
+                    const createdAt = complaint.createdAt?.toDate ? complaint.createdAt.toDate().toLocaleDateString() : 'N/A';
+                    return (
+                      <TableRow key={complaint.id} className="hover:bg-slate-50 dark:hover:bg-accent transition-colors border-b dark:border-border last:border-0">
+                        <TableCell className="px-6 py-4 align-top">
+                          <div className="font-bold text-slate-900 dark:text-foreground">{reporter ? `${reporter.firstName} ${reporter.lastName}` : complaint.reporterId}</div>
+                          <div className="text-[10px] text-slate-400 dark:text-muted-foreground font-medium">{reporter?.email}</div>
+                        </TableCell>
+                        <TableCell className="py-4 align-top">
+                          {accused ? (
+                            <>
+                              <div className="font-bold text-slate-900 dark:text-foreground">{`${accused.firstName} ${accused.lastName}`}</div>
+                              <div className="text-[10px] text-slate-400 dark:text-muted-foreground font-medium">{accused?.email}</div>
+                            </>
+                          ) : (
+                            <span className="text-xs text-slate-400 italic">N/A</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="py-4 align-top max-w-md">
+                          <p className="font-bold text-sm text-slate-800 dark:text-slate-200 mb-1">{complaint.subject || "No Subject"}</p>
+                          <p className="text-xs text-slate-600 dark:text-muted-foreground line-clamp-2">{complaint.description || "No description provided."}</p>
+                        </TableCell>
+                        <TableCell className="py-4 align-top text-xs font-medium text-slate-500">{createdAt}</TableCell>
+                        <TableCell className="py-4 align-top">
+                          <Badge className={cn("text-[10px] font-black uppercase rounded-tr-md rounded-bl-md rounded-tl-none rounded-br-none", complaint.status === 'Resolved' ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500')} variant="outline">
+                            {complaint.status || 'Pending'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="px-6 py-4 align-top text-right">
+                          {complaint.status !== 'Resolved' ? (
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              onClick={() => handleResolve(complaint.id)}
+                              className="h-8 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 text-primary font-bold text-[10px] uppercase hover:bg-primary/10"
+                            >
+                              Resolve <CheckCircle2 className="h-3 w-3" />
+                            </Button>
+                          ) : (
+                            <span className="text-[10px] font-black text-green-600 uppercase tracking-widest pr-4">Resolved</span>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={6} className="h-48 text-center">
+                      <div className="flex flex-col items-center gap-3">
+                        <Info className="h-8 w-8 text-slate-300 dark:text-slate-700" />
+                        <span className="text-sm font-medium text-slate-400 dark:text-slate-600">No complaints have been filed.</span>
+                      </div>
                     </TableCell>
                   </TableRow>
-                ))}
+                )}
               </TableBody>
             </Table>
           )}

@@ -36,7 +36,7 @@ const navItems = [
   { title: "Market Demands", icon: PackageSearch, url: "/demands" },
   { title: "Available Crops", icon: Leaf, url: "/crops" },
   { title: "Orders", icon: ShoppingCart, url: "/orders" },
-  { title: "Complaints & AI", icon: MessageSquareWarning, url: "/complaints" },
+  { title: "Complaints", icon: MessageSquareWarning, url: "/complaints" },
   { title: "Analytics", icon: BarChart3, url: "/analytics" },
 ]
 
