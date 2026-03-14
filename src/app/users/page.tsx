@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState, use } from "react"
+import React, { useState, use } from "react"
 import { collection, doc, serverTimestamp } from "firebase/firestore"
 import { useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/index"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -36,9 +36,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 
 
-export default function UsersPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
-  use(props.params);
-  const searchParams = use(props.searchParams);
+export default function UsersPage({ 
+  params: paramsPromise, 
+  searchParams: searchParamsPromise 
+}: { 
+  params: Promise<any>; 
+  searchParams: Promise<any> 
+}) {
+  const params = use(paramsPromise);
+  const searchParams = use(searchParamsPromise);
   const initialRole = searchParams.role === "consumer" ? "consumer" : "farmer";
 
   const [view, setView] = useState<"farmer" | "consumer">(initialRole)

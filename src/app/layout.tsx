@@ -85,12 +85,14 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   )
 }
 
-export default function RootLayout(props: {
+export default function RootLayout({
+  children,
+  params: paramsPromise,
+}: {
   children: React.ReactNode;
   params: Promise<any>;
 }) {
-  use(props.params);
-  const children = props.children;
+  const params = use(paramsPromise);
 
   return (
     <html lang="en" suppressHydrationWarning>

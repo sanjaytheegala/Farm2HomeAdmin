@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef, use } from "react"
@@ -40,9 +41,15 @@ import { toast } from "@/hooks/use-toast"
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
 import { cn } from "@/lib/utils"
 
-export default function CropsPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
-  use(props.params);
-  const searchParams = use(props.searchParams);
+export default function CropsPage({ 
+  params: paramsPromise, 
+  searchParams: searchParamsPromise 
+}: { 
+  params: Promise<any>; 
+  searchParams: Promise<any> 
+}) {
+  const params = use(paramsPromise);
+  const searchParams = use(searchParamsPromise);
   const initialFarmerId = searchParams.farmerId;
 
   const [searchTerm, setSearchTerm] = useState("")
