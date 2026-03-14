@@ -32,7 +32,7 @@ const navItems = [
   { title: "Dashboard", icon: LayoutDashboard, url: "/" },
   { title: "User Management", icon: Users, url: "/users" },
   { title: "Market Rates", icon: TrendingUp, url: "/market-prices" },
-  { title: "Available Crops", icon: Leaf, url: "/crops" },
+  { title: "Crops", icon: Leaf, url: "/crops" },
   { title: "Orders", icon: ShoppingCart, url: "/orders" },
   { title: "Complaints", icon: MessageSquareWarning, url: "/complaints" },
   { title: "Analytics", icon: BarChart3, url: "/analytics" },
