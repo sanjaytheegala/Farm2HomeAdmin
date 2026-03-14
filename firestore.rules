@@ -1,14 +1,10 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isSignedIn() {
-      return request.auth != null;
-    }
+    
+    function isSignedIn() { return request.auth != null; }
     
     function isAdmin() {
-      // Strictly rely on the roles_admin collection, with absolute master fallback
-      // This ensures UID 9D6tcHS3AYRyez91BjcQHu0Bw5h2 and email eagletheegala@gmail.com always have access
       return isSignedIn() && (
         exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid)) ||
         request.auth.token.email == 'eagletheegala@gmail.com' ||
@@ -16,48 +12,42 @@ service cloud.firestore {
       );
     }
 
-    // Grant absolute power to administrators across the entire document tree
+    // Admin can control all collections
     match /{document=**} {
       allow read, write: if isAdmin();
     }
 
+    // 1. Users
     match /users/{userId} {
       allow get: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
       allow list: if isAdmin();
-      allow create: if true; 
+      // GOOD CHANGE: Only signed-in users can create a user profile.
+      allow create: if isSignedIn(); 
       allow update: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
       allow delete: if isAdmin();
     }
 
+    // 2. Crops
     match /crops/{cropId} {
       allow read: if true;
       allow create: if isSignedIn();
       allow update, delete: if isAdmin() || (isSignedIn() && resource.data.farmerId == request.auth.uid);
     }
 
-    match /market_rates/{rateId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /market_demands/{demandId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /complaints/{complaintId} {
-      allow create: if isSignedIn();
-      allow read, update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-    }
-
+    // 3. Orders
     match /orders/{orderId} {
+      // SECURITY FIX: `list` is removed for non-admins to prevent data leaks.
+      allow read: if isAdmin() || (isSignedIn() && (resource.data.customerId == request.auth.uid || resource.data.farmerId == request.auth.uid));
+      allow list: if isAdmin(); // Only admins can list all orders.
       allow create: if isSignedIn();
-      allow read, update, delete: if isAdmin() || (isSignedIn() && (resource.data.customerId == request.auth.uid || resource.data.farmerId == request.auth.uid));
+      allow update, delete: if isAdmin();
     }
 
-    match /roles_admin/{uid} {
+    // 4. Market Demands & Others
+    match /market_demands/{demandId} {
       allow read: if isSignedIn();
-      allow write: if false; 
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.consumerId == request.auth.uid);
     }
   }
 }

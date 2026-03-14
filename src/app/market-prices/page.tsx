@@ -36,12 +36,14 @@ const DISTRICTS_BY_STATE: Record<string, string[]> = {
     "Medak", "Medchal–Malkajgiri", "Mulugu", "Nagarkurnool", "Nalgonda", 
     "Narayanpet", "Nirmal", "Nizamabad", "Peddapalli", "Rajanna Sircilla", 
     "Rangareddy", "Sangareddy", "Siddipet", "Suryapet", "Vikarabad", 
-    "Wanaparthy", "Warangal Rural", "Warangal Urban", "Yadadri Bhuvanagiri"
+    "Wanaparthy", "Warangal", "Hanamkonda", "Yadadri Bhuvanagiri"
   ],
   andhra_pradesh: [
-    "Anantapur", "Chittoor", "East Godavari", "Guntur", "Kadapa", "Krishna", 
-    "Kurnool", "Nellore", "Prakasam", "Srikakulam", "Visakhapatnam", 
-    "Vizianagaram", "West Godavari"
+    "Alluri Sitharama Raju", "Anakapalli", "Anantapur", "Annamayya", "Bapatla", "Chittoor",
+    "East Godavari", "Eluru", "Guntur", "Kakinada", "Konaseema", "Krishna", "Kurnool",
+    "Nandyal", "Nellore", "NTR", "Palnadu", "Parvathipuram Manyam", "Prakasam",
+    "Srikakulam", "Sri Sathya Sai", "Tirupati", "Visakhapatnam", "Vizianagaram",
+    "West Godavari", "YSR"
   ],
   karnataka: ["Bangalore Urban", "Bangalore Rural", "Belgaum", "Bellary", "Bidar", "Dharwad", "Gulbarga", "Mysore"],
   tamil_nadu: ["Chennai", "Coimbatore", "Madurai", "Salem", "Trichy", "Erode"],

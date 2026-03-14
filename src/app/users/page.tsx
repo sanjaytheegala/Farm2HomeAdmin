@@ -33,6 +33,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
+
 
 export default function UsersPage(props: { params: Promise<any>; searchParams: Promise<any> }) {
   use(props.params);
@@ -87,31 +89,29 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
 
   function handleDelete(userId: string) {
     if (!userId) return;
-    if (confirm("Confirm SCOPED CLEANUP for this user? This will permanently delete the user profile, associated active crops (excluding 'sold out'), and all complaints. Transaction history is preserved.")) {
-      
-      // 1. User Deletion: Hard-delete the primary user document
-      const userRef = doc(firestore, "users", userId);
-      deleteDocumentNonBlocking(userRef);
-      
-      // 2. Conditional Crop Cleanup: Delete all crops EXCEPT those where status == 'Sold out'
-      const cropsToRemove = (allCrops || []).filter(c => 
-        c.farmerId === userId && c.status?.toLowerCase() !== 'sold out'
-      );
-      cropsToRemove.forEach(crop => {
-        deleteDocumentNonBlocking(doc(firestore, "crops", crop.id));
-      });
+    
+    // 1. User Deletion: Hard-delete the primary user document
+    const userRef = doc(firestore, "users", userId);
+    deleteDocumentNonBlocking(userRef);
+    
+    // 2. Conditional Crop Cleanup: Delete all crops EXCEPT those where status == 'Sold out'
+    const cropsToRemove = (allCrops || []).filter(c => 
+      c.farmerId === userId && c.status?.toLowerCase() !== 'sold out'
+    );
+    cropsToRemove.forEach(crop => {
+      deleteDocumentNonBlocking(doc(firestore, "crops", crop.id));
+    });
 
-      // 3. Complaint Management: Delete all active complaints filed by or against this user
-      const complaintsToRemove = (allComplaints || []).filter(comp => comp.userId === userId);
-      complaintsToRemove.forEach(complaint => {
-        deleteDocumentNonBlocking(doc(firestore, "complaints", complaint.id));
-      });
+    // 3. Complaint Management: Delete all active complaints filed by or against this user
+    const complaintsToRemove = (allComplaints || []).filter(comp => comp.userId === userId);
+    complaintsToRemove.forEach(complaint => {
+      deleteDocumentNonBlocking(doc(firestore, "complaints", complaint.id));
+    });
 
-      toast({ 
-        title: "Deletion Protocol Executed", 
-        description: `User purged. ${cropsToRemove.length} crops and ${complaintsToRemove.length} complaints processed.` 
-      });
-    }
+    toast({ 
+      title: "Deletion Protocol Executed", 
+      description: `User purged. ${cropsToRemove.length} crops and ${complaintsToRemove.length} complaints processed.` 
+    });
   }
 
   function handleUpdateStatus(userId: string, newStatus: string) {
@@ -231,14 +231,29 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
                         >
                           <Pencil className="h-4 w-4 text-slate-600 dark:text-sidebar-foreground" />
                         </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-9 w-9 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all active:scale-90"
-                          onClick={() => handleDelete(participant.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-9 w-9 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all active:scale-90"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete the user profile, associated active crops (excluding 'sold out'), and all complaints. Transaction history is preserved.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleDelete(participant.id)}>Confirm Cleanup</AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       </div>
                     </TableCell>
                   </TableRow>
