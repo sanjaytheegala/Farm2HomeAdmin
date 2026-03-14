@@ -67,7 +67,7 @@ export default function ComplaintsPage() {
                     view === "farmer" ? "text-slate-900 dark:text-white font-black" : "text-slate-400 dark:text-muted-foreground/30 font-medium"
                   )}
                 >
-                  Farmers
+                  Farmers Complaint
                 </Label>
                 
                 <Switch 
@@ -84,7 +84,7 @@ export default function ComplaintsPage() {
                     view === "consumer" ? "text-slate-900 dark:text-white font-black" : "text-slate-400 dark:text-muted-foreground/30 font-medium"
                   )}
                 >
-                  Consumers
+                  Consumers Complaint
                 </Label>
               </div>
             </div>
