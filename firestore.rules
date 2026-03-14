@@ -52,21 +52,7 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // 5. Market Demands
-    match /market_demands/{demandId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.consumerId == request.auth.uid;
-      allow update: 
-        // Admin has full control
-        if isAdmin()
-        // Consumer can update their own demand (e.g., accept an offer)
-        || (isSignedIn() && resource.data.consumerId == request.auth.uid && request.resource.data.consumerId == resource.data.consumerId)
-        // SECURITY FIX: Farmer can submit a quote, but cannot hijack the request.
-        || (isSignedIn() && resource.data.status == 'open' && request.resource.data.status == 'quoted' && request.resource.data.farmerId == request.auth.uid && request.resource.data.consumerId == resource.data.consumerId);
-      allow delete: if isAdmin() || (isSignedIn() && resource.data.consumerId == request.auth.uid);
-    }
-
-    // 6. Complaints
+    // 5. Complaints
     match /complaints/{complaintId} {
       allow create: if isSignedIn() && request.resource.data.reporterId == request.auth.uid;
       allow read: if isAdmin() || (isSignedIn() && resource.data.reporterId == request.auth.uid);
@@ -74,52 +60,10 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // 7. Reviews
-    match /reviews/{reviewId} {
-      allow create: if isSignedIn() && request.resource.data.consumerId == request.auth.uid;
-      allow read: if isSignedIn();
-      allow update, delete: if isAdmin();
-    }
-
+    // 6. Roles Admin
     match /roles_admin/{uid} {
       allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
       allow write: if false;
-    }
-
-    match /profile_photos/{userId} {
-      allow read: if true;
-      allow write: if isOwner(userId);
-    }
-
-    // 8. Resource Tools
-    match /resource_tools/{toolId} {
-      allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
-      allow update: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId);
-      allow delete: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
-    }
-
-    // 9. Resource Requests
-    match /resource_requests/{requestId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.requesterId == request.auth.uid;
-      allow update: if isAdmin() || (isSignedIn() && resource.data.requesterId == request.auth.uid && request.resource.data.requesterId == resource.data.requesterId) || (isSignedIn() && resource.data.status == 'Pending' && request.resource.data.requesterId == resource.data.requesterId);
-      allow delete: if isAdmin() || (isSignedIn() && resource.data.requesterId == request.auth.uid);
-    }
-
-    // 10. Rental Requests
-    match /rental_requests/{requestId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.requesterId == request.auth.uid;
-      allow update: if isAdmin() || (isSignedIn() && resource.data.requesterId == request.auth.uid) || (isSignedIn() && resource.data.toolOwnerId == request.auth.uid);
-      allow delete: if isAdmin() || (isSignedIn() && resource.data.requesterId == request.auth.uid);
-    }
-
-    // 11. Resource Reports
-    match /resource_reports/{reportId} {
-      allow create: if isSignedIn() && request.resource.data.reporterId == request.auth.uid;
-      allow read: if isAdmin() || (isSignedIn() && resource.data.reporterId == request.auth.uid);
-      allow update, delete: if isAdmin();
     }
   }
 }

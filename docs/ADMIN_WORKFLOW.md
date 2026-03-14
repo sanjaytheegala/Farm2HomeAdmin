@@ -26,28 +26,21 @@ This document serves as the final master reference for the administrative capabi
     2. **Flagging Logic**: Irrelevant images (people, vehicles, blank screens) are automatically marked as `invalid`.
     3. **Admin Queue**: Admin reviews flagged items in the **Vision Audit** page and decides on "Force Approve" or permanent "Removal".
 
-## 4. Priority Support & AI Summarization
-- **Goal**: Identify and resolve critical user issues using language intelligence.
+## 4. Support Resolution Protocol
+- **Goal**: Resolve participant issues and manage reported accounts.
 - **Workflow**:
     1. **Data Pull**: Retrieves raw complaints from Firestore.
-    2. **AI Summarization**: Gemini identifies "Recurring Themes" across all tickets.
-    3. **Priority Engine**: Gemini assigns a status (Critical, High, Medium, Low) and suggests an **Action Recommendation** for the Admin.
+    2. **Resolution**: Admin marks tickets as "Resolved" once handled.
+    3. **Account Protocol**: Admin can deactivate or purge accounts directly from the complaint view.
 
-## 5. Market Demand & Supply Gap Intelligence
-- **Goal**: Coordinate marketplace logistics by identifying shortages.
-- **Workflow**:
-    1. **Gap Analysis**: The matrix compares `market_demands` (logged buyer needs) against `crops` (active farmer inventory).
-    2. **Shortage Detection**: Highlights commodities where demand exceeds supply in a specific district (e.g., "Rice Shortage: 500KG").
-    3. **Intelligence Gap**: Admin uses this report to guide outreach to farmers in surplus areas.
-
-## 6. Strategic Business Analytics
+## 5. Strategic Business Analytics
 - **Goal**: Predictive modeling for platform growth.
 - **Workflow**:
     1. **Trend Prediction**: Gemini provides a **7-day trend prediction** based on sales volume and historical seasonality.
     2. **Top Performer**: Automatically identifies the highest-performing commodity.
     3. **Recommendations**: Admin receives actionable advice for pricing adjustments and logistics optimization.
 
-## 7. Security & Access Protocol
+## 6. Security & Access Protocol
 - **Hardened Access**: Restricted to authenticated email `eagletheegala@gmail.com`.
 - **Theme-Aware UI**: A smooth reveal animation switches between Light and Dark modes while ensuring high-precision contrast for all input data.
 - **Firestore Rules**: Strict write access for administrative collections ensures data integrity.
