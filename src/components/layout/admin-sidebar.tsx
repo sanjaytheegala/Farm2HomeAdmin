@@ -11,8 +11,7 @@ import {
   Leaf,
   ShoppingCart,
   BarChart3,
-  MessageSquareWarning,
-  PackageSearch
+  MessageSquareWarning
 } from "lucide-react"
 
 import {
@@ -33,7 +32,6 @@ const navItems = [
   { title: "Dashboard", icon: LayoutDashboard, url: "/" },
   { title: "User Management", icon: Users, url: "/users" },
   { title: "Market Rates", icon: TrendingUp, url: "/market-prices" },
-  { title: "Market Demands", icon: PackageSearch, url: "/demands" },
   { title: "Available Crops", icon: Leaf, url: "/crops" },
   { title: "Orders", icon: ShoppingCart, url: "/orders" },
   { title: "Complaints", icon: MessageSquareWarning, url: "/complaints" },
