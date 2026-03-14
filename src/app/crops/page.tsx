@@ -9,6 +9,8 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
+import { Label } from "@/components/ui/label"
 import { 
   Table, 
   TableBody, 
@@ -32,10 +34,10 @@ import {
   Loader2,
   TrendingUp,
   SlidersHorizontal,
-  RefreshCw,
   MapPin,
   X,
-  Leaf
+  Leaf,
+  Info
 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow"
@@ -52,6 +54,7 @@ export default function CropsPage({
   const searchParams = use(searchParamsPromise);
   const initialFarmerId = searchParams.farmerId;
 
+  const [view, setView] = useState<"farmer" | "consumer">("farmer")
   const [searchTerm, setSearchTerm] = useState("")
   const [state] = useState("telangana")
   const [defaultDistrict] = useState("nizamabad")
@@ -116,20 +119,8 @@ export default function CropsPage({
     }
   }, [state, defaultDistrict, aiPrices, loadingCrops])
 
-  const handleSyncAll = useCallback(() => {
-    if (!crops) return;
-    toast({ title: "Syncing All Rates", description: "Triggering high-precision AI market lookup." });
-    triggeredSearches.current.clear();
-    setFailedLookups(new Set());
-    crops.forEach(crop => {
-      if (crop.cropName) {
-        handleAISearch(crop.cropName, crop.district, true);
-      }
-    });
-  }, [crops, handleAISearch]);
-
   useEffect(() => {
-    if (!crops || isCropsLoading || !marketRates) return;
+    if (!crops || isCropsLoading || !marketRates || view !== 'farmer') return;
     
     crops.forEach(crop => {
       const name = crop.cropName;
@@ -146,13 +137,15 @@ export default function CropsPage({
         handleAISearch(name, crop.district, true);
       }
     });
-  }, [crops, isCropsLoading, marketRates, getMarketValue, handleAISearch, loadingCrops, aiPrices, failedLookups]);
+  }, [crops, isCropsLoading, marketRates, getMarketValue, handleAISearch, loadingCrops, aiPrices, failedLookups, view]);
 
   const sortedAndFilteredCrops = [...(crops || [])]
     .filter(crop => {
       const searchMatch = (crop.cropName?.toLowerCase() || "").includes(searchTerm.toLowerCase());
       const farmerMatch = initialFarmerId ? crop.farmerId === initialFarmerId : true;
-      return searchMatch && farmerMatch;
+      // In this protocol, crops are exclusively listed by farmers.
+      const viewMatch = view === "farmer";
+      return searchMatch && farmerMatch && viewMatch;
     })
     .sort((a, b) => {
       const { field, direction } = sortConfig;
@@ -180,13 +173,11 @@ export default function CropsPage({
     }
   };
 
-  const isAnyLoading = Object.values(loadingCrops).some(v => v);
-
   return (
     <main className="flex-1 space-y-6 p-6 lg:p-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-foreground">Inventory Management</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-foreground">Crops Management</h2>
           <p className="text-sm text-slate-500 dark:text-muted-foreground">Manage agricultural assets and compare against live market prices.</p>
         </div>
         <div className="flex items-center gap-3">
@@ -236,19 +227,35 @@ export default function CropsPage({
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <Button 
-          variant="outline" 
-          className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none gap-2 border-slate-200 dark:border-border bg-white dark:bg-card px-6 h-10 font-bold text-[10px] uppercase tracking-widest shadow-sm active:scale-95 transition-all"
-          onClick={handleSyncAll}
-          disabled={isAnyLoading}
-        >
-          {isAnyLoading ? (
-            <Loader2 className="h-3 w-3 animate-spin" />
-          ) : (
-            <RefreshCw className="h-3 w-3 text-primary" />
-          )}
-          Sync All Rates
-        </Button>
+        
+        <div className="flex items-center gap-4 bg-slate-50 dark:bg-muted/50 p-2 rounded-tr-xl rounded-bl-xl border dark:border-border shadow-inner">
+          <Label 
+            htmlFor="view-toggle" 
+            className={cn(
+              "text-[10px] uppercase tracking-widest cursor-pointer transition-colors",
+              view === "farmer" ? "text-slate-900 dark:text-white font-black" : "text-slate-400 dark:text-muted-foreground/30 font-medium"
+            )}
+          >
+            Farmers
+          </Label>
+          
+          <Switch 
+            id="view-toggle" 
+            checked={view === "consumer"}
+            onCheckedChange={(checked) => setView(checked ? "consumer" : "farmer")}
+            className="bg-slate-200/50 dark:bg-slate-800/50 data-[state=checked]:bg-slate-200/50 data-[state=unchecked]:bg-slate-200/50 dark:data-[state=checked]:bg-slate-800/50 dark:data-[state=unchecked]:bg-slate-800/50 [&_span]:bg-slate-900 dark:[&_span]:bg-white border-none shadow-sm"
+          />
+
+          <Label 
+            htmlFor="view-toggle" 
+            className={cn(
+              "text-[10px] uppercase tracking-widest cursor-pointer transition-colors",
+              view === "consumer" ? "text-slate-900 dark:text-white font-black" : "text-slate-400 dark:text-muted-foreground/30 font-medium"
+            )}
+          >
+            Consumers
+          </Label>
+        </div>
       </div>
 
       <Card className="rounded-tr-2xl rounded-bl-2xl rounded-tl-none rounded-br-none border dark:border-border shadow-sm overflow-hidden bg-white dark:bg-card">
@@ -256,7 +263,7 @@ export default function CropsPage({
           <div className="flex h-64 items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
-        ) : (
+        ) : view === "farmer" ? (
           <Table>
             <TableHeader className="bg-slate-50/50 dark:bg-muted">
               <TableRow className="hover:bg-transparent border-b dark:border-border">
@@ -330,8 +337,26 @@ export default function CropsPage({
                   </TableRow>
                 )
               })}
+              {(!sortedAndFilteredCrops || sortedAndFilteredCrops.length === 0) && (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-48 text-center">
+                    <div className="flex flex-col items-center gap-3">
+                      <Info className="h-8 w-8 text-slate-300 dark:text-slate-700" />
+                      <span className="text-sm font-medium text-slate-400 dark:text-slate-600">No active inventory recorded in this view.</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
+        ) : (
+          <div className="h-64 flex flex-col items-center justify-center text-center p-8 space-y-3">
+            <Info className="h-10 w-10 text-slate-300 dark:text-slate-700" />
+            <div className="space-y-1">
+              <h4 className="text-lg font-bold text-slate-900 dark:text-foreground">Consumer Inventory Hub</h4>
+              <p className="text-sm text-slate-400 dark:text-muted-foreground max-w-sm">Consumers do not list crops. Use this view to monitor potential demand fulfillment records in future protocols.</p>
+            </div>
+          </div>
         )}
       </Card>
     </main>
