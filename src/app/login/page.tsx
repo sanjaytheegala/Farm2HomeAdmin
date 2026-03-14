@@ -76,7 +76,7 @@ export default function LoginPage() {
           <p className="text-slate-500 dark:text-muted-foreground text-sm font-medium">Authorized administrative workstation</p>
         </div>
 
-        <Card className="border-none rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none overflow-hidden bg-gradient-to-br from-white to-red-600 dark:from-slate-900 dark:to-red-950 shadow-none">
+        <Card className="border-none rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none overflow-hidden bg-white dark:bg-slate-900 shadow-none">
           <CardContent className="p-8">
             {error && (
               <Alert variant="destructive" className="mb-6 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-none bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400 shadow-none">
@@ -95,7 +95,7 @@ export default function LoginPage() {
                   required 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-primary/20 text-slate-900 dark:text-foreground shadow-none"
+                  className="h-12 bg-white dark:bg-muted/50 border-slate-200 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-primary/20 text-slate-900 dark:text-foreground shadow-none"
                 />
               </div>
               
@@ -109,7 +109,7 @@ export default function LoginPage() {
                     required 
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="h-12 bg-white/50 dark:bg-muted/50 border-white/20 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-primary/20 text-slate-900 dark:text-foreground pr-10 shadow-none"
+                    className="h-12 bg-white dark:bg-muted/50 border-slate-200 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-primary/20 text-slate-900 dark:text-foreground pr-10 shadow-none"
                   />
                   <button
                     type="button"

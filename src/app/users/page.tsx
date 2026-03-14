@@ -89,11 +89,11 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
     if (!userId) return;
     if (confirm("Confirm SCOPED CLEANUP for this user? This will permanently delete the user profile, associated active crops (excluding 'sold out'), and all complaints. Transaction history is preserved.")) {
       
-      // 1. Hard-delete the primary user document
+      // 1. User Deletion: Hard-delete the primary user document
       const userRef = doc(firestore, "users", userId);
       deleteDocumentNonBlocking(userRef);
       
-      // 2. Conditional Crop Cleanup: Delete all EXCEPT status == 'Sold out'
+      // 2. Conditional Crop Cleanup: Delete all crops EXCEPT those where status == 'Sold out'
       const cropsToRemove = (allCrops || []).filter(c => 
         c.farmerId === userId && c.status?.toLowerCase() !== 'sold out'
       );
@@ -109,7 +109,7 @@ export default function UsersPage(props: { params: Promise<any>; searchParams: P
 
       toast({ 
         title: "Deletion Protocol Executed", 
-        description: `User purged. ${cropsToRemove.length} crops and ${complaintsToRemove.length} complaints removed.` 
+        description: `User purged. ${cropsToRemove.length} crops and ${complaintsToRemove.length} complaints processed.` 
       });
     }
   }
