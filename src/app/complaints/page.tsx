@@ -18,7 +18,6 @@ import {
   TableRow 
 } from "@/components/ui/table"
 import { 
-  MessageSquare, 
   Loader2, 
   CheckCircle2, 
   Info
@@ -55,10 +54,6 @@ export default function ComplaintsPage() {
         <CardHeader className="bg-slate-50/50 dark:bg-muted border-b dark:border-border px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <MessageSquare className="h-5 w-5 text-primary" />
-              </div>
-
               <div className="flex items-center gap-4 bg-slate-50 dark:bg-muted/50 p-2 rounded-tr-xl rounded-bl-xl border dark:border-border shadow-inner">
                 <Label 
                   htmlFor="view-toggle" 
