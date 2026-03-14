@@ -51,12 +51,7 @@ export default function ComplaintsPage() {
 
   return (
     <main className="p-6 lg:p-10 space-y-10 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-foreground">Support Tickets</h2>
-          <p className="text-slate-500 dark:text-muted-foreground text-sm">Manage and resolve marketplace participant issues.</p>
-        </div>
-
+      <div className="flex flex-col md:flex-row md:items-center justify-end gap-6">
         <div className="flex items-center gap-4 bg-slate-50 dark:bg-muted/50 p-2 rounded-tr-xl rounded-bl-xl border dark:border-border shadow-inner">
           <Label 
             htmlFor="view-toggle" 
