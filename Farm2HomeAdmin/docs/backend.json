@@ -1,0 +1,145 @@
+
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user within the Farm2Home platform.",
+      "properties": {
+        "id": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "firstName", "lastName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "Crop": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Crop",
+      "type": "object",
+      "description": "Represents a crop available on the platform.",
+      "properties": {
+        "id": { "type": "string" },
+        "cropName": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "unit": { "type": "string" },
+        "quantity": { "type": "number" },
+        "district": { "type": "string", "description": "The district where the crop is located." },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "category": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "available", "invalid"] },
+        "farmerId": { "type": "string" },
+        "verificationReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "cropName", "price", "quantity", "category", "status", "farmerId", "createdAt", "updatedAt"]
+    },
+    "MarketRate": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MarketRate",
+      "type": "object",
+      "description": "Daily market rates approved by the Admin.",
+      "properties": {
+        "id": { "type": "string" },
+        "crop_name": { "type": "string" },
+        "category": { "type": "string" },
+        "state": { "type": "string" },
+        "district": { "type": "string" },
+        "min_price_per_kg": { "type": "number" },
+        "max_price_per_kg": { "type": "number" },
+        "modal_price_per_kg": { "type": "number" },
+        "sourceMarket": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "last_updated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["crop_name", "state", "min_price_per_kg", "max_price_per_kg", "modal_price_per_kg", "date"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "description": { "type": "string" },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "status": { "type": "string", "enum": ["Pending", "Resolved"] },
+        "ai_summary": { "type": "string" }
+      }
+    },
+    "Order": {
+      "title": "Order",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customerId": { "type": "string" },
+        "farmerId": { "type": "string" },
+        "orderDate": { "type": "string", "format": "date-time" },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Processing", "Shipped", "Delivered"] }
+      },
+      "required": ["id", "customerId", "farmerId", "totalAmount", "status"]
+    }
+  },
+  "auth": {
+    "providers": ["password"]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": { "$ref": "#/backend/entities/User" },
+          "description": "User profiles."
+        }
+      },
+      {
+        "path": "/crops/{cropId}",
+        "definition": {
+          "entityName": "Crop",
+          "schema": { "$ref": "#/backend/entities/Crop" },
+          "description": "Crops listed by farmers."
+        }
+      },
+      {
+        "path": "/market_rates/{rateId}",
+        "definition": {
+          "entityName": "MarketRate",
+          "schema": { "$ref": "#/backend/entities/MarketRate" },
+          "description": "Daily approved market rates."
+        }
+      },
+      {
+        "path": "/complaints/{complaintId}",
+        "definition": {
+          "entityName": "Complaint",
+          "schema": { "$ref": "#/backend/entities/Complaint" },
+          "description": "User complaints and feedback."
+        }
+      },
+      {
+        "path": "/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": { "$ref": "#/backend/entities/Order" },
+          "description": "Sales orders."
+        }
+      },
+      {
+        "path": "/roles_admin/{uid}",
+        "definition": {
+          "schema": { "type": "object", "properties": { "id": { "type": "string" } } },
+          "description": "Admin UIDs."
+        }
+      }
+    ]
+  }
+}
