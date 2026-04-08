@@ -33,7 +33,6 @@ export default function LoginPage() {
 
   const router = useRouter();
 
-  // Authorized if present in roles_admin, matching master email, or master UID
   const isActuallyAdmin = !!adminDoc ||
   user?.email === 'eagletheegala@gmail.com' ||
   user?.uid === '9D6tcHS3AYRyez91BjcQHu0Bw5h2';
@@ -65,7 +64,6 @@ export default function LoginPage() {
       <div className="flex h-screen w-full items-center justify-center bg-slate-50 dark:bg-background">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
       </div>);
-
   }
 
   return (
@@ -96,7 +94,6 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="h-12 bg-white dark:bg-muted/50 border-slate-200 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-primary/20 text-slate-900 dark:text-foreground shadow-none" />
-                
               </div>
               
               <div className="space-y-2">
@@ -110,12 +107,10 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="h-12 bg-white dark:bg-muted/50 border-slate-200 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-primary/20 text-slate-900 dark:text-foreground pr-10 shadow-none" />
-                  
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
-                    
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
@@ -125,7 +120,6 @@ export default function LoginPage() {
                 type="submit"
                 className="w-full h-12 bg-slate-900 dark:bg-white dark:text-slate-900 hover:bg-slate-800 text-white rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none font-bold transition-all active:scale-[0.98] mt-4 border-none shadow-none"
                 disabled={isSubmitting}>
-                
                 {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Authenticate Access"}
               </Button>
             </form>
@@ -133,5 +127,4 @@ export default function LoginPage() {
         </Card>
       </div>
     </div>);
-
 }

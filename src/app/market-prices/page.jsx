@@ -113,7 +113,6 @@ export default function MarketPricesPage() {
     }
     setSelectedIndices(next);
   };
-
   return (
     <main className="p-6 lg:p-10 space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -158,7 +157,7 @@ export default function MarketPricesPage() {
             className="rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none bg-primary hover:bg-primary/90 px-8 h-10 font-bold transition-all active:scale-95 shadow-lg">
             
             {isFetching ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-            Extract AI Rates
+            Extract Rates
           </Button>
         </div>
       </div>

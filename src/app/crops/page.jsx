@@ -37,18 +37,25 @@ import {
   MapPin,
   X,
   Leaf,
-  Info } from
+  Info,
+  ShoppingCart } from
 "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { fetchSingleCropPrice } from "@/ai/flows/single-crop-price-lookup-flow";
 import { cn } from "@/lib/utils";
 
+const STATE_ABBR = {
+  telangana: "TG",
+  andhra_pradesh: "AP",
+  tamil_nadu: "TN",
+  kerala: "KL",
+  karnataka: "KA",
+  goa: "GOA",
+};
+
 export default function CropsPage({
   params: paramsPromise,
   searchParams: searchParamsPromise
-
-
-
 }) {
   const params = use(paramsPromise);
   const searchParams = use(searchParamsPromise);
@@ -72,18 +79,32 @@ export default function CropsPage({
   const cropsQuery = useMemoFirebase(() => collection(firestore, "crops"), [firestore]);
   const { data: crops, isLoading: isCropsLoading } = useCollection(cropsQuery);
 
+  // Fetch orders to show consumer crop requests
+  const ordersQuery = useMemoFirebase(() => collection(firestore, "orders"), [firestore]);
+  const { data: orders, isLoading: isOrdersLoading } = useCollection(ordersQuery);
+
   const ratesQuery = useMemoFirebase(() => collection(firestore, "market_rates"), [firestore]);
   const { data: marketRates } = useCollection(ratesQuery);
 
   const getMarketValue = useCallback((cropName, cropDistrict) => {
+    if (!cropName) return null;
+    // Check AI prices first (keyed by cropName)
     if (aiPrices[cropName]) return aiPrices[cropName];
-    if (!marketRates || !cropName) return null;
-    const districtToMatch = cropDistrict || defaultDistrict;
+    if (!marketRates) return null;
+    const districtToMatch = (cropDistrict || defaultDistrict).toLowerCase().trim();
+    const nameToMatch = cropName.toLowerCase().trim();
     const match = marketRates.find((rate) =>
-    rate.crop_name?.toLowerCase().trim() === cropName.toLowerCase().trim() &&
-    rate.district?.toLowerCase() === districtToMatch.toLowerCase()
+      rate.crop_name?.toLowerCase().trim() === nameToMatch &&
+      rate.district?.toLowerCase().trim() === districtToMatch
     );
-    return match ? match.modal_price_per_kg : null;
+    // If no district match, try name-only match as fallback
+    if (!match) {
+      const nameOnly = marketRates.find((rate) =>
+        rate.crop_name?.toLowerCase().trim() === nameToMatch
+      );
+      return nameOnly ? nameOnly.modal_price_per_kg : null;
+    }
+    return match.modal_price_per_kg;
   }, [aiPrices, marketRates, defaultDistrict]);
 
   const handleAISearch = useCallback(async (cropName, cropDistrict, silent = false) => {
@@ -139,13 +160,12 @@ export default function CropsPage({
     });
   }, [crops, isCropsLoading, marketRates, getMarketValue, handleAISearch, loadingCrops, aiPrices, failedLookups, view]);
 
+  // Farmer crops: filter by farmerId if provided
   const sortedAndFilteredCrops = [...(crops || [])].
   filter((crop) => {
     const searchMatch = (crop.cropName?.toLowerCase() || "").includes(searchTerm.toLowerCase());
     const farmerMatch = initialFarmerId ? crop.farmerId === initialFarmerId : true;
-    // In this protocol, crops are exclusively listed by farmers.
-    const viewMatch = view === "farmer";
-    return searchMatch && farmerMatch && viewMatch;
+    return searchMatch && farmerMatch;
   }).
   sort((a, b) => {
     const { field, direction } = sortConfig;
@@ -165,6 +185,20 @@ export default function CropsPage({
     return 0;
   });
 
+  // Consumer requests: derive from orders collection
+  const filteredConsumerOrders = [...(orders || [])].
+  filter((order) => {
+    const name = order.cropName || order.itemName || "";
+    return name.toLowerCase().includes(searchTerm.toLowerCase());
+  }).
+  sort((a, b) => {
+    const nameA = (a.cropName || a.itemName || "").toLowerCase();
+    const nameB = (b.cropName || b.itemName || "").toLowerCase();
+    if (nameA < nameB) return sortConfig.direction === 'asc' ? -1 : 1;
+    if (nameA > nameB) return sortConfig.direction === 'asc' ? 1 : -1;
+    return 0;
+  });
+
   const handleDelete = (crop) => {
     if (confirm("Permanently remove this inventory item?")) {
       const cropRef = doc(firestore, "crops", crop.id);
@@ -172,6 +206,8 @@ export default function CropsPage({
       toast({ title: "Deletion Initiated", description: "Inventory removal protocol sent." });
     }
   };
+
+  const isLoading = view === "farmer" ? isCropsLoading : isOrdersLoading;
 
   return (
     <main className="flex-1 space-y-6 p-6 lg:p-10">
@@ -202,10 +238,12 @@ export default function CropsPage({
               <DropdownMenuSeparator className="dark:bg-border" />
               <DropdownMenuRadioGroup value={sortConfig.field} onValueChange={(val) => setSortConfig((prev) => ({ ...prev, field: val }))}>
                 <DropdownMenuRadioItem value="cropName" className="text-sm font-medium py-2.5 cursor-pointer">Item Name</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="price" className="text-sm font-medium py-2.5 cursor-pointer">Farmer Price</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="marketPrice" className="text-sm font-medium py-2.5 cursor-pointer">Market Price</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="quantity" className="text-sm font-medium py-2.5 cursor-pointer">Quantity</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="status" className="text-sm font-medium py-2.5 cursor-pointer">Status</DropdownMenuRadioItem>
+                {view === "farmer" && <>
+                  <DropdownMenuRadioItem value="price" className="text-sm font-medium py-2.5 cursor-pointer">Farmer Price</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="marketPrice" className="text-sm font-medium py-2.5 cursor-pointer">Market Price</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="quantity" className="text-sm font-medium py-2.5 cursor-pointer">Quantity</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="status" className="text-sm font-medium py-2.5 cursor-pointer">Status</DropdownMenuRadioItem>
+                </>}
               </DropdownMenuRadioGroup>
               <DropdownMenuSeparator className="dark:bg-border" />
               <DropdownMenuRadioGroup value={sortConfig.direction} onValueChange={(val) => setSortConfig((prev) => ({ ...prev, direction: val }))}>
@@ -259,7 +297,7 @@ export default function CropsPage({
       </div>
 
       <Card className="rounded-tr-2xl rounded-bl-2xl rounded-tl-none rounded-br-none border dark:border-border shadow-sm overflow-hidden bg-white dark:bg-card">
-        {isCropsLoading ?
+        {isLoading ?
         <div className="flex h-64 items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div> :
@@ -290,7 +328,9 @@ export default function CropsPage({
                     </TableCell>
                     <TableCell>
                       {officialRate ?
-                    <div className="flex items-center gap-2 text-green-600 dark:text-[#4ade80] font-bold bg-green-50 dark:bg-green-500/10 px-3 py-1 rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none w-fit border border-green-100 dark:border-green-500/20 shadow-sm">
+                    <div
+                        className="flex items-center gap-2 text-green-600 dark:text-[#4ade80] font-bold bg-green-50 dark:bg-green-500/10 px-3 py-1 rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none w-fit border border-green-100 dark:border-green-500/20 shadow-sm cursor-pointer"
+                        onClick={() => handleAISearch(crop.cropName, crop.district)}>
                           <TrendingUp className="h-3 w-3" />
                           ₹{officialRate}/kg
                           <Badge variant="outline" className="ml-1 text-[8px] h-3 px-1 border-green-200 dark:border-green-500/30 text-green-600/70 dark:text-green-400/70 rounded-tr-sm rounded-bl-sm rounded-tl-none rounded-br-none">LIVE AI</Badge>
@@ -301,7 +341,11 @@ export default function CropsPage({
                           Searching...
                         </div> :
                     hasFailed ?
-                    <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Rate Unavailable</div> :
+                    <button
+                        onClick={() => handleAISearch(crop.cropName, crop.district)}
+                        className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-primary transition-colors">
+                        Retry Lookup
+                      </button> :
 
                     <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Fetching AI Rate...</div>
                     }
@@ -310,7 +354,9 @@ export default function CropsPage({
                     <TableCell>
                       <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-muted-foreground uppercase tracking-tight">
                         <MapPin className="h-3 w-3 opacity-40" />
-                        {crop.district || 'Nizamabad'}
+                        {crop.district
+                          ? `${crop.district}${crop.state ? ', ' + (STATE_ABBR[crop.state.toLowerCase().replace(/ /g, '_')] || crop.state.toUpperCase()) : ''}`
+                          : 'Nizamabad, TG'}
                       </div>
                     </TableCell>
                     <TableCell>
@@ -350,13 +396,62 @@ export default function CropsPage({
             </TableBody>
           </Table> :
 
-        <div className="h-64 flex flex-col items-center justify-center text-center p-8 space-y-3">
-            <Info className="h-10 w-10 text-slate-300 dark:text-slate-700" />
-            <div className="space-y-1">
-              <h4 className="text-lg font-bold text-slate-900 dark:text-foreground">Consumer Inventory Hub</h4>
-              <p className="text-sm text-slate-400 dark:text-muted-foreground max-w-sm">Consumers do not list crops. Use this view to monitor potential demand fulfillment records in future protocols.</p>
-            </div>
-          </div>
+        /* Consumer view — show crop requests derived from orders */
+        <Table>
+            <TableHeader className="bg-slate-50/50 dark:bg-muted">
+              <TableRow className="hover:bg-transparent border-b dark:border-border">
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground py-5 pl-8">Crop Requested</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Customer ID</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Order Value</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Order Date</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredConsumerOrders.map((order) =>
+              <TableRow key={order.id} className="hover:bg-slate-50/50 dark:hover:bg-accent transition-colors border-b dark:border-border last:border-0">
+                  <TableCell className="font-bold text-slate-900 dark:text-foreground py-5 pl-8">
+                    <div className="flex items-center gap-2">
+                      <ShoppingCart className="h-4 w-4 text-primary/50" />
+                      {order.cropName || order.itemName || 'Batch Order'}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-xs font-mono text-slate-500 dark:text-muted-foreground">
+                    {order.customerId ? order.customerId.slice(0, 12) + '...' : 'N/A'}
+                  </TableCell>
+                  <TableCell className="text-sm font-bold text-slate-800 dark:text-sidebar-foreground">
+                    ₹{order.totalAmount?.toLocaleString() || '—'}
+                  </TableCell>
+                  <TableCell className="text-sm text-slate-500 dark:text-muted-foreground">
+                    {order.orderDate ? new Date(order.orderDate).toLocaleDateString() : 'N/A'}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      className={cn(
+                        "text-[10px] uppercase font-black px-2.5 py-0.5 border-none rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none",
+                        order.status?.toLowerCase() === "delivered"
+                          ? "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-[#4ade80]"
+                          : order.status?.toLowerCase() === "shipped"
+                          ? "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400"
+                          : "bg-orange-100 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400"
+                      )}>
+                      {order.status || "Pending"}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              )}
+              {(!filteredConsumerOrders || filteredConsumerOrders.length === 0) &&
+              <TableRow>
+                  <TableCell colSpan={5} className="h-48 text-center">
+                    <div className="flex flex-col items-center gap-3">
+                      <ShoppingCart className="h-8 w-8 text-slate-300 dark:text-slate-700" />
+                      <span className="text-sm font-medium text-slate-400 dark:text-slate-600">No consumer crop requests found.</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              }
+            </TableBody>
+          </Table>
         }
       </Card>
     </main>);

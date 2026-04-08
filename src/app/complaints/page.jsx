@@ -54,8 +54,15 @@ export default function ComplaintsPage() {
   const isLoading = isLoadingComplaints || isLoadingUsers;
 
   const filteredComplaints = (complaints || []).filter((complaint) => {
-    const reporter = users?.find((u) => u.id === complaint.reporterId);
-    return reporter?.role?.toLowerCase() === view;
+    // Support both reporterId and userId field names
+    const reporterUserId = complaint.reporterId || complaint.userId;
+    if (!reporterUserId) return true; // show complaints with no reporter ID attached
+    const reporter = users?.find(
+      (u) => u.id === reporterUserId || u.uid === reporterUserId
+    );
+    // If reporter not found yet (users still loading), show all; otherwise filter by role
+    if (!reporter) return true;
+    return reporter.role?.toLowerCase() === view.toLowerCase();
   });
 
   function handleResolve(complaintId) {
@@ -155,8 +162,10 @@ export default function ComplaintsPage() {
               <TableBody>
                 {filteredComplaints.length > 0 ?
               filteredComplaints.map((complaint) => {
-                const reporter = users?.find((u) => u.id === complaint.reporterId);
-                const accused = users?.find((u) => u.id === complaint.reportedId);
+                const reporterUserId = complaint.reporterId || complaint.userId;
+                const reporter = users?.find((u) => u.id === reporterUserId || u.uid === reporterUserId);
+                const accusedUserId = complaint.reportedId || complaint.accusedId;
+                const accused = users?.find((u) => u.id === accusedUserId || u.uid === accusedUserId);
                 const createdAt = complaint.createdAt?.toDate ? complaint.createdAt.toDate().toLocaleDateString() : 'N/A';
                 return (
                   <TableRow key={complaint.id} className="hover:bg-slate-50 dark:hover:bg-accent transition-colors border-b dark:border-border last:border-0">
