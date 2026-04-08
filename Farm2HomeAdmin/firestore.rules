@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid)) ||
+        request.auth.token.email == 'eagletheegala@gmail.com' ||
+        request.auth.uid == '9D6tcHS3AYRyez91BjcQHu0Bw5h2'
+      );
+    }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+
+    // Grant absolute power to administrators
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+
+    // 1. Users Collection
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && request.auth.uid == userId && request.resource.data.uid == request.auth.uid;
+      allow update: if (isOwner(userId) || isAdmin()) && request.resource.data.uid == resource.data.uid;
+      allow delete: if isAdmin();
+
+      match /cart/{itemId} { allow read, write: if isOwner(userId); }
+      match /favorites/{productId} { allow read, write: if isOwner(userId); }
+    }
+
+    // 2. Crops Collection
+    match /crops/{cropId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.farmerId == request.auth.uid;
+      allow update: if isAdmin() || (isSignedIn() && resource.data.farmerId == request.auth.uid && request.resource.data.farmerId == resource.data.farmerId);
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.farmerId == request.auth.uid);
+    }
+
+    // 3. Orders Collection
+    match /orders/{orderId} {
+      allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
+      allow read: if isSignedIn() && (isAdmin() || (resource != null && (resource.data.customerId == request.auth.uid || resource.data.farmerId == request.auth.uid)));
+      allow update: if isAdmin() || (isSignedIn() && resource.data.farmerId == request.auth.uid && request.resource.data.customerId == resource.data.customerId && request.resource.data.farmerId == resource.data.farmerId);
+      allow delete: if isAdmin();
+    }
+
+    // 4. Admin & Market Data
+    match /market_rates/{rateId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 5. Market Demands
+    match /market_demands/{demandId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.consumerId == request.auth.uid;
+      allow update: 
+        if isAdmin()
+        || (isSignedIn() && resource.data.consumerId == request.auth.uid && request.resource.data.consumerId == resource.data.consumerId)
+        || (isSignedIn() && resource.data.status == 'open' && request.resource.data.status == 'quoted' && request.resource.data.farmerId == request.auth.uid && request.resource.data.consumerId == resource.data.consumerId);
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.consumerId == request.auth.uid);
+    }
+
+    // 6. Complaints
+    match /complaints/{complaintId} {
+      allow create: if isSignedIn() && request.resource.data.reporterId == request.auth.uid;
+      allow get: if isAdmin() || (isSignedIn() && resource.data.reporterId == request.auth.uid);
+      allow list: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // 7. Reviews
+    match /reviews/{reviewId} {
+      allow create: if isSignedIn() && request.resource.data.consumerId == request.auth.uid;
+      allow read: if isSignedIn();
+      allow update, delete: if isAdmin();
+    }
+
+    // 8. Roles Admin
+    match /roles_admin/{uid} {
+      allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // 9. Profile Photos
+    match /profile_photos/{userId} {
+      allow read: if true;
+      allow write: if isOwner(userId);
+    }
+
+    // 10. Resource Tools
+    match /resource_tools/{toolId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId);
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+    }
+
+    // 11. Resource Requests
+    match /resource_requests/{requestId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.requesterId == request.auth.uid;
+      allow update: if isAdmin() || (isSignedIn() && resource.data.requesterId == request.auth.uid) || (isSignedIn() && resource.data.status == 'Pending' && request.resource.data.requesterId == resource.data.requesterId);
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.requesterId == request.auth.uid);
+    }
+
+    // 12. Rental Requests
+    match /rental_requests/{requestId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.requesterId == request.auth.uid;
+      allow update: if isAdmin() || (isSignedIn() && resource.data.requesterId == request.auth.uid) || (isSignedIn() && resource.data.toolOwnerId == request.auth.uid);
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.requesterId == request.auth.uid);
+    }
+
+    // 13. Resource Reports
+    match /resource_reports/{reportId} {
+      allow create: if isSignedIn() && request.resource.data.reporterId == request.auth.uid;
+      allow read: if isAdmin() || (isSignedIn() && resource.data.reporterId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+  }
+}
