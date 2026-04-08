@@ -12,6 +12,8 @@ import {
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
+const AUTH_DISABLED = process.env.NEXT_PUBLIC_DISABLE_AUTH === "true";
+
 /** Utility type to add an 'id' field to a given type T. */
 
 
@@ -85,6 +87,13 @@ memoizedTargetRefOrQuery)
         setIsLoading(false);
       },
       (error) => {
+        if (AUTH_DISABLED) {
+          console.warn('Firestore subscription error (ignored because auth is disabled):', error);
+          setData([]);
+          setError(null);
+          setIsLoading(false);
+          return;
+        }
         // This logic extracts the path from either a ref or a query
         const path =
         memoizedTargetRefOrQuery.type === 'collection' ?

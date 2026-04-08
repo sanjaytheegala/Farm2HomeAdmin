@@ -11,6 +11,8 @@ import {
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
+const AUTH_DISABLED = process.env.NEXT_PUBLIC_DISABLE_AUTH === "true";
+
 /** Utility type to add an 'id' field to a given type T. */
 
 
@@ -72,6 +74,13 @@ memoizedDocRef)
         setIsLoading(false);
       },
       (error) => {
+        if (AUTH_DISABLED) {
+          console.warn('Firestore subscription error (ignored because auth is disabled):', error);
+          setData(null);
+          setError(null);
+          setIsLoading(false);
+          return;
+        }
         const contextualError = new FirestorePermissionError({
           operation: 'get',
           path: memoizedDocRef.path

@@ -11,7 +11,8 @@ import {
   Leaf,
   ShoppingCart,
   BarChart3,
-  MessageSquareWarning } from
+  MessageSquareWarning,
+  Star } from
 "lucide-react";
 
 import {
@@ -35,6 +36,7 @@ const navItems = [
 { title: "Crops", icon: Leaf, url: "/crops" },
 { title: "Orders", icon: ShoppingCart, url: "/orders" },
 { title: "Complaints", icon: MessageSquareWarning, url: "/complaints" },
+{ title: "Reviews", icon: Star, url: "/reviews" },
 { title: "Analytics", icon: BarChart3, url: "/analytics" }];
 
 

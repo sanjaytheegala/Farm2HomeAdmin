@@ -1,130 +1,138 @@
+"use client";
 
-'use client';
-
-import { useState, useEffect } from "react";
-import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase/index";
-import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
-import { signOut } from "firebase/auth";
+import { useState } from "react";
+import { useAuth } from "@/firebase/index";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
-import { Loader2, AlertCircle, Eye, EyeOff } from "lucide-react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { doc } from "firebase/firestore";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Loader2, Lock, Mail, ShieldAlert } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+
+const ALLOWED_ADMIN = "eagletheegala@gmail.com";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
+  const [isLoading, setIsLoading] = useState(false);
   const auth = useAuth();
-  const firestore = useFirestore();
-  const { user, isUserLoading } = useUser();
-
-  const adminDocRef = useMemoFirebase(() =>
-  user ? doc(firestore, "roles_admin", user.uid) : null,
-  [firestore, user]
-  );
-  const { data: adminDoc, isLoading: isAdminLoading } = useDoc(adminDocRef);
-
   const router = useRouter();
 
-  const isActuallyAdmin = !!adminDoc ||
-  user?.email === 'eagletheegala@gmail.com' ||
-  user?.uid === '9D6tcHS3AYRyez91BjcQHu0Bw5h2';
-
-  useEffect(() => {
-    if (!isUserLoading && !isAdminLoading && user) {
-      if (isActuallyAdmin) {
-        router.push("/");
-      } else {
-        setError("Access Denied: Administrative authorization record not found.");
-        signOut(auth);
-      }
-    }
-  }, [user, isUserLoading, isAdminLoading, isActuallyAdmin, router, auth]);
-
-  const handleSubmit = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    setError(null);
-    setIsSubmitting(true);
+    if (!email || !password) return;
 
-    initiateEmailSignIn(auth, email, password, (err) => {
-      setIsSubmitting(false);
-      setError("Authentication failed. Verify protocol credentials.");
-    });
+    if (email !== ALLOWED_ADMIN) {
+      toast({
+        title: "Unauthorized Access",
+        description: "This dashboard is restricted to authorized admins.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast({
+        title: "Access Granted",
+        description: "Welcome back, Admin.",
+      });
+      router.push("/");
+    } catch (error) {
+      console.error("Login failed:", error);
+      toast({
+        title: "Authentication Failed",
+        description: error.message || "Invalid credentials. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  if (isUserLoading || isAdminLoading) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-slate-50 dark:bg-background">
-        <Loader2 className="h-10 w-10 animate-spin text-primary" />
-      </div>);
-  }
-
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-background p-4">
-      <div className="w-full max-w-[400px] space-y-8">
-        <div className="text-center space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-800 dark:text-foreground">Admin Console</h1>
-          <p className="text-slate-500 dark:text-muted-foreground text-sm font-medium">Authorized administrative workstation</p>
+    <div className="flex min-h-screen w-full items-center justify-center bg-slate-50 dark:bg-[#0f1117] p-4 font-sans border-none">
+      <div className="absolute inset-0 bg-grid-slate-200/50 [mask-image:linear-gradient(0deg,#fff,rgba(255,255,255,0.6))] dark:bg-grid-white/[0.02] dark:[mask-image:linear-gradient(0deg,rgba(15,17,23,0.8),rgba(15,17,23,0.2))]" />
+      
+      <Card className="relative w-full max-w-md border-none shadow-2xl bg-white dark:bg-[#161b27] overflow-hidden rounded-[2rem] animate-in fade-in zoom-in duration-500">
+        <div className="absolute top-0 right-0 p-8 opacity-5">
+           <ShieldAlert size={120} className="text-primary" />
         </div>
-
-        <Card className="border-none rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none overflow-hidden bg-white dark:bg-slate-900 shadow-none">
-          <CardContent className="p-8">
-            {error &&
-            <Alert variant="destructive" className="mb-6 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none border-none bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400 shadow-none">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription className="text-xs font-semibold">{error}</AlertDescription>
-              </Alert>
-            }
-            
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest text-slate-900 dark:text-slate-300 ml-1">Admin Email</Label>
-                <Input
-                  id="email"
-                  type="email"
+        
+        <CardHeader className="space-y-2 pb-8 pt-10 px-8">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/20 mb-4 transition-transform hover:rotate-12">
+            <Lock className="h-6 w-6" />
+          </div>
+          <CardTitle className="text-3xl font-black text-center tracking-tight text-slate-900 dark:text-white uppercase italic">
+            Farm2Home <span className="text-primary not-italic">Admin</span>
+          </CardTitle>
+          <CardDescription className="text-center font-bold text-[10px] uppercase tracking-[0.3em] text-slate-400 dark:text-muted-foreground/40">
+            Admin Access Protocol
+          </CardDescription>
+        </CardHeader>
+        
+        <form onSubmit={handleLogin}>
+          <CardContent className="space-y-6 px-10">
+            <div className="space-y-2 group">
+              <Label htmlFor="email" className="text-[10px] uppercase font-black tracking-widest text-slate-500 dark:text-muted-foreground transition-colors group-focus-within:text-primary pl-1">Email Terminal</Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 dark:text-muted-foreground/30 transition-colors group-focus-within:text-primary" />
+                <Input 
+                  id="email" 
+                  type="email" 
                   placeholder="admin@farm2home.com"
-                  required
+                  className="pl-10 h-14 rounded-2xl bg-slate-50 dark:bg-[#202635] border-none focus-visible:ring-2 focus-visible:ring-primary/30 transition-all font-medium"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-12 bg-white dark:bg-muted/50 border-slate-200 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-primary/20 text-slate-900 dark:text-foreground shadow-none" />
+                  required
+                />
               </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-[10px] font-bold uppercase tracking-widest text-slate-900 dark:text-slate-300 ml-1">Security Key</Label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="h-12 bg-white dark:bg-muted/50 border-slate-200 dark:border-border rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none focus:ring-primary/20 text-slate-900 dark:text-foreground pr-10 shadow-none" />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
+            </div>
+            
+            <div className="space-y-2 group">
+              <Label htmlFor="password" className="text-[10px] uppercase font-black tracking-widest text-slate-500 dark:text-muted-foreground transition-colors group-focus-within:text-primary pl-1">Secure Key</Label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 dark:text-muted-foreground/30 transition-colors group-focus-within:text-primary" />
+                <Input 
+                  id="password" 
+                  type="password" 
+                  placeholder="••••••••"
+                  className="pl-10 h-14 rounded-2xl bg-slate-50 dark:bg-[#202635] border-none focus-visible:ring-2 focus-visible:ring-primary/30 transition-all font-medium"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
               </div>
-
-              <Button
-                type="submit"
-                className="w-full h-12 bg-slate-900 dark:bg-white dark:text-slate-900 hover:bg-slate-800 text-white rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none font-bold transition-all active:scale-[0.98] mt-4 border-none shadow-none"
-                disabled={isSubmitting}>
-                {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Authenticate Access"}
-              </Button>
-            </form>
+            </div>
           </CardContent>
-        </Card>
+          
+          <CardFooter className="pt-6 pb-10 px-10">
+            <Button 
+              type="submit" 
+              className="w-full h-14 rounded-2xl bg-primary hover:bg-primary/90 text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-primary/20 active:scale-95 transition-all disabled:opacity-70"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <div className="flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Verifying Session...</span>
+                </div>
+              ) : (
+                "Authorize Entry"
+              )}
+            </Button>
+          </CardFooter>
+        </form>
+      </Card>
+      
+      <div className="absolute bottom-10 text-center">
+         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest opacity-30">
+           System.Version_2.4 // Protected by Global Admin Protocol
+         </p>
       </div>
-    </div>);
+    </div>
+  );
 }

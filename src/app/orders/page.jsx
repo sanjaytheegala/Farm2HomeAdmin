@@ -49,10 +49,30 @@ export default function OrdersPage() {
     return fullName || user.displayName || user.email || 'Unknown User';
   };
 
-  // Filter orders by view: consumer orders use customerId, farmer orders use farmerId
+  // Filter and Sort orders by priority: Processing (1) > Shipped (2) > Delivered (3)
   const filteredOrders = (orders || []).filter((order) => {
     if (view === "consumer") return !!order.customerId;
     return !!order.farmerId;
+  }).sort((a, b) => {
+    const priority = {
+      'processing': 1,
+      'shipped': 2,
+      'delivered': 99 // Terminal status, should be last
+    };
+    
+    const statusA = a.status?.toLowerCase() || 'pending';
+    const statusB = b.status?.toLowerCase() || 'pending';
+    
+    // Logic: Explicit priority first, then 5 for unknown/other, then 99 for delivered
+    const pA = priority[statusA] || 5;
+    const pB = priority[statusB] || 5;
+    
+    if (pA !== pB) return pA - pB;
+    
+    // Secondary sort by date (newest first)
+    const dateA = a.orderDate ? new Date(a.orderDate).getTime() : 0;
+    const dateB = b.orderDate ? new Date(b.orderDate).getTime() : 0;
+    return dateB - dateA;
   });
 
   const getStatusIcon = (status) => {

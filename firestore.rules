@@ -5,15 +5,14 @@ service cloud.firestore {
     // Helper Functions
     function isSignedIn() { return request.auth != null; }
     function isAdmin() {
-      return isSignedIn() && (
-        exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid)) ||
-        request.auth.token.email == 'eagletheegala@gmail.com' ||
-        request.auth.uid == '9D6tcHS3AYRyez91BjcQHu0Bw5h2'
-      );
+      // Admins are users whose uid has an entry in roles_admin/{uid}
+      // (No hardcoded bypasses).
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
     function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
 
-    // Grant absolute power to administrators
+    // Grant absolute power to administrators across the entire document tree
     match /{document=**} {
       allow read, write: if isAdmin();
     }
@@ -22,27 +21,61 @@ service cloud.firestore {
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
       allow list: if isAdmin();
-      allow create: if isSignedIn() && request.auth.uid == userId && request.resource.data.uid == request.auth.uid;
-      allow update: if (isOwner(userId) || isAdmin()) && request.resource.data.uid == resource.data.uid;
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if (isOwner(userId) || isAdmin())
+        && request.resource.data.uid == resource.data.uid;
       allow delete: if isAdmin();
 
-      match /cart/{itemId} { allow read, write: if isOwner(userId); }
-      match /favorites/{productId} { allow read, write: if isOwner(userId); }
+      // Cart Persistence
+      match /cart/{itemId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Favorites Persistence
+      match /favorites/{productId} {
+        allow read, write: if isOwner(userId);
+      }
     }
 
     // 2. Crops Collection
     match /crops/{cropId} {
       allow read: if true;
       allow create: if isSignedIn() && request.resource.data.farmerId == request.auth.uid;
-      allow update: if isAdmin() || (isSignedIn() && resource.data.farmerId == request.auth.uid && request.resource.data.farmerId == resource.data.farmerId);
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && resource.data.farmerId == request.auth.uid
+        && request.resource.data.farmerId == resource.data.farmerId
+      );
       allow delete: if isAdmin() || (isSignedIn() && resource.data.farmerId == request.auth.uid);
     }
 
     // 3. Orders Collection
     match /orders/{orderId} {
       allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
-      allow read: if isSignedIn() && (isAdmin() || (resource != null && (resource.data.customerId == request.auth.uid || resource.data.farmerId == request.auth.uid)));
-      allow update: if isAdmin() || (isSignedIn() && resource.data.farmerId == request.auth.uid && request.resource.data.customerId == resource.data.customerId && request.resource.data.farmerId == resource.data.farmerId);
+      
+      allow read: if isSignedIn() && (
+        isAdmin() || 
+        (resource != null && (resource.data.customerId == request.auth.uid || resource.data.farmerId == request.auth.uid))
+      );
+      
+      // Farmer can update order status — but ONLY one step forward in sequence.
+      // Prevents jumping from pending → delivered directly.
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && resource.data.farmerId == request.auth.uid
+        && request.resource.data.customerId == resource.data.customerId
+        && request.resource.data.farmerId == resource.data.farmerId
+        && (
+          // pending → confirmed
+          (resource.data.status == 'pending'   && request.resource.data.status == 'confirmed')
+          // confirmed → shipped
+          || (resource.data.status == 'confirmed' && request.resource.data.status == 'shipped')
+          // shipped → delivered
+          || (resource.data.status == 'shipped'   && request.resource.data.status == 'delivered')
+        )
+      );
       allow delete: if isAdmin();
     }
 
@@ -52,70 +85,136 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // 5. Market Demands
+    // 5. Market Demands (consumer crop requests)
     match /market_demands/{demandId} {
+      // Any signed-in user can read (farmers browse open demands, consumers see their own)
       allow read: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.consumerId == request.auth.uid;
-      allow update: 
-        if isAdmin()
-        || (isSignedIn() && resource.data.consumerId == request.auth.uid && request.resource.data.consumerId == resource.data.consumerId)
-        || (isSignedIn() && resource.data.status == 'open' && request.resource.data.status == 'quoted' && request.resource.data.farmerId == request.auth.uid && request.resource.data.consumerId == resource.data.consumerId);
+      // Only consumers can create their own demand
+      allow create: if isSignedIn()
+        && request.resource.data.consumerId == request.auth.uid
+        && request.resource.data.quantityKg is number
+        && request.resource.data.quantityKg > 0
+        && request.resource.data.quantityKg <= 50;
+
+      allow update: if isAdmin()
+        // ── Consumer updates their own open demand (edit/delete before offer) ──
+        || (
+          isSignedIn()
+          && resource.data.consumerId == request.auth.uid
+          && request.resource.data.consumerId == resource.data.consumerId
+          // Consumer cannot change committedFarmerId once a farmer is attached
+          && request.resource.data.committedFarmerId == resource.data.committedFarmerId
+        )
+        // ── Farmer submits a NEW offer on an open demand ──
+        || (
+          isSignedIn()
+          && resource.data.status == 'open'
+          && request.resource.data.status == 'quoted'
+          && request.resource.data.consumerId == resource.data.consumerId
+          && request.resource.data.committedFarmerId == request.auth.uid
+        )
+        // ── Farmer updates/withdraws their own QUOTED offer (price edit allowed) ──
+        || (
+          isSignedIn()
+          && resource.data.committedFarmerId == request.auth.uid
+          && resource.data.status == 'quoted'
+          // Farmer can only touch offer fields — not consumerId or status
+          && request.resource.data.consumerId == resource.data.consumerId
+          && request.resource.data.committedFarmerId == resource.data.committedFarmerId
+        )
+        // ── Farmer advances status AFTER deal is closed (dispatch flow) ──
+        // Price fields are LOCKED once deal_closed — prevents price manipulation
+        || (
+          isSignedIn()
+          && resource.data.committedFarmerId == request.auth.uid
+          && resource.data.status != 'open'
+          && resource.data.status != 'quoted'
+          // Lock price fields after deal is accepted
+          && request.resource.data.farmerOfferPrice == resource.data.farmerOfferPrice
+          && request.resource.data.farmerOfferDisplay == resource.data.farmerOfferDisplay
+          && request.resource.data.farmerOfferUnit == resource.data.farmerOfferUnit
+          && request.resource.data.consumerId == resource.data.consumerId
+          && request.resource.data.committedFarmerId == resource.data.committedFarmerId
+          // Allowed status transitions: deal_closed→in_progress only
+          && (
+            resource.data.status == 'deal_closed' && request.resource.data.status == 'in_progress'
+            || resource.data.status == request.resource.data.status
+          )
+        );
       allow delete: if isAdmin() || (isSignedIn() && resource.data.consumerId == request.auth.uid);
     }
 
     // 6. Complaints
     match /complaints/{complaintId} {
+      // Any signed-in user can file a complaint (create)
       allow create: if isSignedIn() && request.resource.data.reporterId == request.auth.uid;
-      allow get: if isAdmin() || (isSignedIn() && resource.data.reporterId == request.auth.uid);
-      allow list: if isAdmin();
+      // Reporter can read their own complaints; admin can read all
+      allow read: if isAdmin() || (isSignedIn() && resource.data.reporterId == request.auth.uid);
+      // Only admin can update (change status: open → reviewed → resolved)
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }
 
     // 7. Reviews
     match /reviews/{reviewId} {
-      allow create: if isSignedIn() && request.resource.data.consumerId == request.auth.uid;
-      allow read: if isSignedIn();
+      // Only the consumer who made the deal can submit a review
+      // AND only if the demand hasn't already been reviewed (prevents spam)
+      allow create: if isSignedIn()
+        && request.resource.data.consumerId == request.auth.uid
+        && request.resource.data.demandId is string
+        && !get(/databases/$(database)/documents/market_demands/$(request.resource.data.demandId)).data.reviewed;
+      // Public read so homepage can display original user reviews
+      allow read: if true;
+      // Admin-only updates/deletes (moderation)
       allow update, delete: if isAdmin();
     }
 
-    // 8. Roles Admin
     match /roles_admin/{uid} {
       allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
       allow write: if false;
     }
 
-    // 9. Profile Photos
+    // Profile Photos
     match /profile_photos/{userId} {
       allow read: if true;
       allow write: if isOwner(userId);
     }
 
-    // 10. Resource Tools
+    // 8. Resource Tools (farming equipment listed for rent)
     match /resource_tools/{toolId} {
       allow read: if true;
       allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
-      allow update: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId);
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+      );
       allow delete: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
     }
 
-    // 11. Resource Requests
+    // 9. Resource Requests (tool rental requests posted by users)
     match /resource_requests/{requestId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.requesterId == request.auth.uid;
-      allow update: if isAdmin() || (isSignedIn() && resource.data.requesterId == request.auth.uid) || (isSignedIn() && resource.data.status == 'Pending' && request.resource.data.requesterId == resource.data.requesterId);
+      // Only the requester themselves can update their own request (immutable requesterId)
+      allow update: if isAdmin()
+        || (isSignedIn()
+            && resource.data.requesterId == request.auth.uid
+            && request.resource.data.requesterId == resource.data.requesterId);
       allow delete: if isAdmin() || (isSignedIn() && resource.data.requesterId == request.auth.uid);
     }
 
-    // 12. Rental Requests
+    // 10. Rental Requests (used by ResourceSharePage / FarmerDashboard / App notifications)
     match /rental_requests/{requestId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.requesterId == request.auth.uid;
-      allow update: if isAdmin() || (isSignedIn() && resource.data.requesterId == request.auth.uid) || (isSignedIn() && resource.data.toolOwnerId == request.auth.uid);
+      allow update: if isAdmin()
+        || (isSignedIn() && resource.data.requesterId == request.auth.uid)
+        || (isSignedIn() && resource.data.toolOwnerId == request.auth.uid);
       allow delete: if isAdmin() || (isSignedIn() && resource.data.requesterId == request.auth.uid);
     }
 
-    // 13. Resource Reports
+    // 11. Resource Reports (complaints for rental flows)
     match /resource_reports/{reportId} {
       allow create: if isSignedIn() && request.resource.data.reporterId == request.auth.uid;
       allow read: if isAdmin() || (isSignedIn() && resource.data.reporterId == request.auth.uid);

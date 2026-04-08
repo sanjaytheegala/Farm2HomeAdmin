@@ -4,13 +4,14 @@
 import React, { useState, useEffect, useCallback, useRef, use } from "react";
 import { collection, doc } from "firebase/firestore";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase/index";
-import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   Table,
   TableBody,
@@ -30,6 +31,7 @@ import {
 "@/components/ui/dropdown-menu";
 import {
   Search,
+  Pencil,
   Trash2,
   Loader2,
   TrendingUp,
@@ -68,6 +70,16 @@ export default function CropsPage({
   const [aiPrices, setAiPrices] = useState({});
   const [loadingCrops, setLoadingCrops] = useState({});
   const [failedLookups, setFailedLookups] = useState(new Set());
+  const [editingCrop, setEditingCrop] = useState(null);
+  const [editForm, setEditForm] = useState({
+    cropName: "",
+    price: "",
+    quantity: "",
+    district: "",
+    state: "",
+    unit: "",
+    status: ""
+  });
   const [sortConfig, setSortConfig] = useState({
     field: "cropName",
     direction: "asc"
@@ -207,6 +219,37 @@ export default function CropsPage({
     }
   };
 
+  const openEditCrop = (crop) => {
+    setEditingCrop(crop);
+    setEditForm({
+      cropName: crop.cropName || "",
+      price: crop.price?.toString() || "",
+      quantity: crop.quantity || "",
+      district: crop.district || "",
+      state: crop.state || "",
+      unit: crop.unit || "",
+      status: crop.status || ""
+    });
+  };
+
+  const handleSaveCrop = () => {
+    if (!editingCrop) return;
+
+    const cropRef = doc(firestore, "crops", editingCrop.id);
+    updateDocumentNonBlocking(cropRef, {
+      cropName: editForm.cropName.trim(),
+      price: editForm.price === "" ? editForm.price : Number(editForm.price),
+      quantity: editForm.quantity,
+      district: editForm.district.trim(),
+      state: editForm.state.trim(),
+      unit: editForm.unit.trim(),
+      status: editForm.status.trim()
+    });
+
+    toast({ title: "Crop Updated", description: "Inventory changes saved." });
+    setEditingCrop(null);
+  };
+
   const isLoading = view === "farmer" ? isCropsLoading : isOrdersLoading;
 
   return (
@@ -240,7 +283,6 @@ export default function CropsPage({
                 <DropdownMenuRadioItem value="cropName" className="text-sm font-medium py-2.5 cursor-pointer">Item Name</DropdownMenuRadioItem>
                 {view === "farmer" && <>
                   <DropdownMenuRadioItem value="price" className="text-sm font-medium py-2.5 cursor-pointer">Farmer Price</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="marketPrice" className="text-sm font-medium py-2.5 cursor-pointer">Market Price</DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="quantity" className="text-sm font-medium py-2.5 cursor-pointer">Quantity</DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="status" className="text-sm font-medium py-2.5 cursor-pointer">Status</DropdownMenuRadioItem>
                 </>}
@@ -307,7 +349,6 @@ export default function CropsPage({
               <TableRow className="hover:bg-transparent border-b dark:border-border">
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground py-5 pl-8">Item Name</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Farmer Price</TableHead>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Market Price</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Qty</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Location</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest text-slate-500 dark:text-muted-foreground">Status</TableHead>
@@ -316,7 +357,6 @@ export default function CropsPage({
             </TableHeader>
             <TableBody>
               {sortedAndFilteredCrops.map((crop) => {
-              const officialRate = getMarketValue(crop.cropName, crop.district);
               const isSearching = loadingCrops[crop.cropName];
               const hasFailed = failedLookups.has(crop.cropName);
 
@@ -325,30 +365,6 @@ export default function CropsPage({
                     <TableCell className="font-bold text-slate-900 dark:text-foreground py-5 pl-8">{crop.cropName}</TableCell>
                     <TableCell className="text-sm font-bold text-slate-800 dark:text-sidebar-foreground">
                       ₹{crop.price}/{crop.unit || 'kg'}
-                    </TableCell>
-                    <TableCell>
-                      {officialRate ?
-                    <div
-                        className="flex items-center gap-2 text-green-600 dark:text-[#4ade80] font-bold bg-green-50 dark:bg-green-500/10 px-3 py-1 rounded-tr-lg rounded-bl-lg rounded-tl-none rounded-br-none w-fit border border-green-100 dark:border-green-500/20 shadow-sm cursor-pointer"
-                        onClick={() => handleAISearch(crop.cropName, crop.district)}>
-                          <TrendingUp className="h-3 w-3" />
-                          ₹{officialRate}/kg
-                          <Badge variant="outline" className="ml-1 text-[8px] h-3 px-1 border-green-200 dark:border-green-500/30 text-green-600/70 dark:text-green-400/70 rounded-tr-sm rounded-bl-sm rounded-tl-none rounded-br-none">LIVE AI</Badge>
-                        </div> :
-                    isSearching ?
-                    <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-primary/60 animate-pulse">
-                          <Loader2 className="h-3 w-3 animate-spin" />
-                          Searching...
-                        </div> :
-                    hasFailed ?
-                    <button
-                        onClick={() => handleAISearch(crop.cropName, crop.district)}
-                        className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-primary transition-colors">
-                        Retry Lookup
-                      </button> :
-
-                    <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Fetching AI Rate...</div>
-                    }
                     </TableCell>
                     <TableCell className="text-sm font-mono font-bold text-slate-600 dark:text-muted-foreground">{crop.quantity}</TableCell>
                     <TableCell>
@@ -371,21 +387,29 @@ export default function CropsPage({
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right pr-8">
-                      <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-9 w-9 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none"
-                      onClick={() => handleDelete(crop)}>
-                      
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <div className="flex items-center justify-end gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-9 w-9 text-blue-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none"
+                          onClick={() => openEditCrop(crop)}>
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-9 w-9 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-tr-xl rounded-bl-xl rounded-tl-none rounded-br-none"
+                          onClick={() => handleDelete(crop)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>);
 
             })}
               {(!sortedAndFilteredCrops || sortedAndFilteredCrops.length === 0) &&
             <TableRow>
-                  <TableCell colSpan={7} className="h-48 text-center">
+                  <TableCell colSpan={6} className="h-48 text-center">
                     <div className="flex flex-col items-center gap-3">
                       <Info className="h-8 w-8 text-slate-300 dark:text-slate-700" />
                       <span className="text-sm font-medium text-slate-400 dark:text-slate-600">No active inventory recorded in this view.</span>
@@ -454,6 +478,55 @@ export default function CropsPage({
           </Table>
         }
       </Card>
+
+      <Dialog open={!!editingCrop} onOpenChange={(open) => !open && setEditingCrop(null)}>
+        <DialogContent className="sm:max-w-lg rounded-tr-[3rem] rounded-bl-[3rem] rounded-tl-none rounded-br-none border-none bg-white dark:bg-card">
+          <DialogHeader>
+            <DialogTitle className="text-slate-900 dark:text-foreground">Edit Crop</DialogTitle>
+          </DialogHeader>
+
+          <div className="grid gap-4 py-2">
+            <div className="grid gap-2">
+              <Label htmlFor="cropName">Crop Name</Label>
+              <Input id="cropName" value={editForm.cropName} onChange={(e) => setEditForm((prev) => ({ ...prev, cropName: e.target.value }))} />
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-2">
+                <Label htmlFor="price">Farmer Price</Label>
+                <Input id="price" type="number" value={editForm.price} onChange={(e) => setEditForm((prev) => ({ ...prev, price: e.target.value }))} />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="quantity">Quantity</Label>
+                <Input id="quantity" value={editForm.quantity} onChange={(e) => setEditForm((prev) => ({ ...prev, quantity: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-2">
+                <Label htmlFor="district">District</Label>
+                <Input id="district" value={editForm.district} onChange={(e) => setEditForm((prev) => ({ ...prev, district: e.target.value }))} />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="state">State</Label>
+                <Input id="state" value={editForm.state} onChange={(e) => setEditForm((prev) => ({ ...prev, state: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-2">
+                <Label htmlFor="unit">Unit</Label>
+                <Input id="unit" value={editForm.unit} onChange={(e) => setEditForm((prev) => ({ ...prev, unit: e.target.value }))} />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="status">Status</Label>
+                <Input id="status" value={editForm.status} onChange={(e) => setEditForm((prev) => ({ ...prev, status: e.target.value }))} />
+              </div>
+            </div>
+            <div className="flex justify-end gap-3 pt-2">
+              <Button variant="outline" onClick={() => setEditingCrop(null)}>Cancel</Button>
+              <Button onClick={handleSaveCrop}>Save Changes</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </main>);
 
 }

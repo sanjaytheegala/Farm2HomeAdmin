@@ -3,7 +3,9 @@ import {
 
   signInAnonymously,
   createUserWithEmailAndPassword,
-  signInWithEmailAndPassword } from
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup } from
 'firebase/auth';
 
 /** 
@@ -31,6 +33,14 @@ export function initiateEmailSignUp(authInstance, email, password, onError) {
 export function initiateEmailSignIn(authInstance, email, password, onError) {
   // CRITICAL: Call signInWithEmailAndPassword directly. Do NOT use 'await signInWithEmailAndPassword(...)'.
   signInWithEmailAndPassword(authInstance, email, password).catch((error) => {
+    if (onError) onError(error);
+  });
+}
+
+/** Initiate Google sign-in (non-blocking). */
+export function initiateGoogleSignIn(authInstance, onError) {
+  const provider = new GoogleAuthProvider();
+  signInWithPopup(authInstance, provider).catch((error) => {
     if (onError) onError(error);
   });
 }
